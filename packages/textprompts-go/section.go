@@ -574,19 +574,8 @@ func collectXMLBlocks(lines []string, bodyStartLine int) (blocks []xmlBlock, unc
 		}
 
 		if token, ok := parseXMLStartToken(line, lineNum); ok && !tokenIsAnchor(token) && !tokenIsSelfClosing(token) {
-			if closeStart, ok := findClosingTagStart(line, token.tagName, token.openEndCol); ok {
-				blocks = append(blocks, xmlBlock{
-					tagName:       token.tagName,
-					attrs:         token.attrs,
-					startLine:     token.startLine,
-					endLine:       lineNum,
-					openEndCol:    token.openEndCol,
-					closeStartCol: closeStart,
-				})
-			} else {
-				stack = append(stack, token)
-				unclosed[token.startLine] = token
-			}
+			stack = append(stack, token)
+			unclosed[token.startLine] = token
 		}
 
 		searchFrom := 0

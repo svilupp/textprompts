@@ -979,3 +979,18 @@ func copyIntSlice(src []int) []int {
 
 	return dst
 }
+
+func TestNestedInlineXMLPreservesParentBody(t *testing.T) {
+	for _, tag := range []string{"section", "note"} {
+		child := "<" + tag + " id=\"inner\">middle</" + tag + ">"
+		doc := "<section id=\"outer\">\n" + child + "\nKeep this final instruction.\n</section>"
+		body, ok := GetSectionText(doc, "outer")
+		if !ok || body != "\n"+child+"\nKeep this final instruction.\n" {
+			t.Fatalf("outer body = %q, found = %v", body, ok)
+		}
+		body, ok = GetSectionText(doc, "inner")
+		if !ok || body != "middle" {
+			t.Fatalf("inner body = %q, found = %v", body, ok)
+		}
+	}
+}

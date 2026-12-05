@@ -625,5 +625,91 @@
       "frontmatter": null,
       "totalChars": 98
     }
+  },
+  {
+    "name": "nested-same-name-inline-xml",
+    "document": "<section id=\"outer\">\n<section id=\"inner\">middle</section>\nKeep this final instruction.\n</section>",
+    "expected": {
+      "sections": [
+        {
+          "kind": "xml",
+          "tagName": "section",
+          "heading": "Outer",
+          "anchorId": "outer",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [
+            1
+          ],
+          "charCount": 67,
+          "links": []
+        },
+        {
+          "kind": "xml",
+          "tagName": "section",
+          "heading": "Inner",
+          "anchorId": "inner",
+          "level": 2,
+          "startLine": 2,
+          "endLine": 2,
+          "parentIdx": 0,
+          "children": [],
+          "charCount": 6,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "outer": 0,
+        "inner": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 97
+    }
+  },
+  {
+    "name": "nested-different-name-inline-xml",
+    "document": "<section id=\"outer\">\n<note id=\"inner\">middle</note>\nKeep this final instruction.\n</section>",
+    "expected": {
+      "sections": [
+        {
+          "kind": "xml",
+          "tagName": "section",
+          "heading": "Outer",
+          "anchorId": "outer",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [
+            1
+          ],
+          "charCount": 61,
+          "links": []
+        },
+        {
+          "kind": "xml",
+          "tagName": "note",
+          "heading": "Inner",
+          "anchorId": "inner",
+          "level": 2,
+          "startLine": 2,
+          "endLine": 2,
+          "parentIdx": 0,
+          "children": [],
+          "charCount": 6,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "outer": 0,
+        "inner": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 91
+    }
   }
 ]
