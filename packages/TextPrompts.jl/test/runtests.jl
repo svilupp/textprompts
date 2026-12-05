@@ -793,6 +793,21 @@ const FIXTURES_DIR = joinpath(@__DIR__, "fixtures")
                 end
             end
 
+            @testset "YAML collections remain structural" begin
+                extras = Dict{String,Any}(
+                    "tags" => ["a", "b"],
+                    "settings" => Dict("tone" => "warm", "enabled" => true),
+                    "nested" => Any[Dict("a.b" => Any[1, false, nothing]), Dict()],
+                    "empty" => Any[])
+                original = Prompt("test.txt", PromptMeta(title="Collections", extras=extras), "Body")
+                path = joinpath(tmpdir, "collections.txt")
+                save_prompt(path, original; format=:yaml)
+                loaded = load_prompt(path; meta=:allow)
+                @test loaded.meta.extras == extras
+                @test loaded.meta.extras["tags"] isa Vector
+                @test loaded.meta.extras["settings"] isa Dict
+            end
+
             @testset "invalid format" begin
                 @test_throws ArgumentError save_prompt(joinpath(tmpdir, "x.txt"), "body"; format=:xml)
             end

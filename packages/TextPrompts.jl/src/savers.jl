@@ -29,6 +29,12 @@ function _serialize_yaml_value(value)::String
         return string(value)
     elseif value isa AbstractString
         return _quote_yaml(value)
+    elseif value isa AbstractVector
+        return "[" * join(_serialize_yaml_value.(value), ", ") * "]"
+    elseif value isa AbstractDict
+        entries = sort(collect(value); by=first)
+        return "{" * join([_quote_yaml(string(k)) * ": " * _serialize_yaml_value(v)
+                           for (k, v) in entries], ", ") * "}"
     else
         # For complex types, fall back to repr
         return _quote_yaml(repr(value))

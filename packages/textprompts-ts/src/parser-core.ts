@@ -20,11 +20,8 @@ import { parseYaml } from "./yaml";
 const DELIM = "---";
 
 const splitFrontMatter = (text: string): { header: string | null; body: string } => {
-  if (!text.startsWith(DELIM)) {
+  if (text !== DELIM && !text.startsWith(`${DELIM}\n`)) {
     return { header: null, body: text };
-  }
-  if (text.length > DELIM.length && text[DELIM.length] !== "\n") {
-    throw new MalformedHeaderError("Opening delimiter '---' must be on its own line");
   }
   const lines = text.split("\n");
   const closingLineIndex = lines.findIndex((line, index) => index > 0 && line === DELIM);
@@ -146,9 +143,17 @@ const reconcileBodyAndDecls = (
 
   // Same name as variable AND flag in body usage.
   for (const name of refs.variables) {
-    if (refs.flags.has(name) || refs.switches.has(name)) {
+    if (refs.flags.has(name) || refs.switches.has(name) || Object.hasOwn(meta.flags, name)) {
       throw new SemanticError(
         `Name '${name}' is used as both a flag and a variable in the prompt body`,
+        { code: "E_FLAG_AND_VARIABLE_COLLISION", path: sourcePath },
+      );
+    }
+  }
+  for (const name of new Set([...refs.flags, ...refs.switches.keys()])) {
+    if (Object.hasOwn(meta.variables, name)) {
+      throw new SemanticError(
+        `Name '${name}' is declared as a variable but used as a flag in the prompt body`,
         { code: "E_FLAG_AND_VARIABLE_COLLISION", path: sourcePath },
       );
     }
@@ -201,7 +206,9 @@ const reconcileBodyAndDecls = (
     }
   }
 
-  for (const [name, caseValues] of refs.switches) {
+  for (const node of refs.switchNodes) {
+    const name = node.flag;
+    const caseValues = new Set(node.cases.map((branch) => branch.value));
     const decl: FlagDecl | undefined = declFlags[name];
     if (decl === undefined) continue;
     if (decl.kind === "boolean") {
@@ -221,7 +228,7 @@ const reconcileBodyAndDecls = (
     }
     // Exhaustiveness: every declared value must appear in cases, unless an
     // {else} branch is present.
-    const hasElse = refs.switchesWithElse.has(name);
+    const hasElse = node.elseBody !== undefined;
     if (!hasElse) {
       const missing = decl.values.filter((v) => !caseValues.has(v));
       if (missing.length > 0) {
