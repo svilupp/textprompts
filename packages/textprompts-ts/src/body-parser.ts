@@ -297,6 +297,7 @@ const checkFormAt = (
   index: number,
   form: "inline" | "block",
   context: string,
+  openerLine: number,
 ): void => {
   const surround = isKeywordAloneOnLine(state.tokens, index);
   if (form === "block" && !surround.alone) {
@@ -308,22 +309,14 @@ const checkFormAt = (
       tok.column,
     );
   }
-  if (form === "inline") {
-    // Inline: every related keyword must be on the same line as the opener.
-    // If the preceding text token contains a newline, the keyword is on a
-    // later line.
-    if (index > 0) {
-      const prev = state.tokens[index - 1];
-      if (prev !== undefined && prev.kind === "Text" && prev.value.includes("\n")) {
-        throw makeError(
-          state,
-          `Mixed inline/block form in ${context}: inline-form '${describeToken(tok)}' must be on the same line as the opener`,
-          "E_MIXED_FORM",
-          tok.line,
-          tok.column,
-        );
-      }
-    }
+  if (form === "inline" && tok.line !== openerLine) {
+    throw makeError(
+      state,
+      `Mixed inline/block form in ${context}: inline-form '${describeToken(tok)}' must be on the same line as the opener`,
+      "E_MIXED_FORM",
+      tok.line,
+      tok.column,
+    );
   }
 };
 
@@ -380,7 +373,14 @@ const parseIf = (state: ParserState, opener: Token, form: "inline" | "block"): B
     );
   }
 
-  checkFormAt(state, stopTok, state.i, form, `{if ${negated ? "!" : ""}${opener.value}}`);
+  checkFormAt(
+    state,
+    stopTok,
+    state.i,
+    form,
+    `{if ${negated ? "!" : ""}${opener.value}}`,
+    opener.line,
+  );
 
   // Block-form: trim trailing whitespace on stopTok's line from the last
   // text node of this branch.
@@ -420,6 +420,7 @@ const parseIf = (state: ParserState, opener: Token, form: "inline" | "block"): B
       state.i,
       form,
       `{if ${negated ? "!" : ""}${opener.value}}`,
+      opener.line,
     );
     elseBody =
       form === "block" ? trimLastTextTrailingWhitespace(elseResult.nodes) : elseResult.nodes;
@@ -546,7 +547,7 @@ const parseSwitch = (
           tok.column,
         );
       }
-      checkFormAt(state, tok, state.i, form, `{switch ${opener.value}}`);
+      checkFormAt(state, tok, state.i, form, `{switch ${opener.value}}`, opener.line);
       if (seenCases.has(tok.value)) {
         throw makeError(
           state,
@@ -586,7 +587,7 @@ const parseSwitch = (
           tok.column,
         );
       }
-      checkFormAt(state, tok, state.i, form, `{switch ${opener.value}}`);
+      checkFormAt(state, tok, state.i, form, `{switch ${opener.value}}`, opener.line);
       state.i += 1;
       if (form === "block") {
         const next = state.tokens[state.i];
@@ -650,7 +651,7 @@ const parseSwitch = (
       opener.column,
     );
   }
-  checkFormAt(state, endTok, state.i, form, `{switch ${opener.value}}`);
+  checkFormAt(state, endTok, state.i, form, `{switch ${opener.value}}`, opener.line);
   state.i += 1;
 
   if (cases.length === 0) {
