@@ -1,3 +1,5 @@
+import { parseToml } from "./toml";
+
 const SECTION_KIND_PREAMBLE = "preamble";
 const SECTION_KIND_MARKDOWN = "markdown";
 const SECTION_KIND_XML = "xml";
@@ -470,6 +472,14 @@ const detectFrontmatter = (lines: string[], result: ParseResult): number => {
   for (let idx = 1; idx < lines.length; idx += 1) {
     if (lines[idx].trim() === delimiter) {
       const raw = lines.slice(1, idx).join("\n");
+      if (delimiter === "---") {
+        try {
+          parseToml(raw);
+          format = "toml";
+        } catch {
+          format = "yaml";
+        }
+      }
       result.frontmatter = {
         raw,
         format,
@@ -984,7 +994,7 @@ const updateFenceState = (line: string, state: FenceState): boolean => {
     return true;
   }
 
-  if (state.marker === marker && count >= state.count) {
+  if (state.marker === marker && count >= state.count && /^[ \t]*$/.test(trimmed.slice(count))) {
     state.active = false;
     state.marker = "";
     state.count = 0;

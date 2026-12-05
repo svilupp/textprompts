@@ -5,7 +5,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: "pipe", encoding: "utf8" });
+const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: "pipe", encoding: "utf8", env: { ...process.env, TEXTPROMPTS_ESBUILD: join(root, "node_modules/.bin/esbuild") } });
 const scratch = mkdtempSync(join(tmpdir(), "textprompts-package-"));
 try {
   run("npm", ["run", "build"], root);

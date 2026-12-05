@@ -43,3 +43,5 @@ export {
   renderToc,
   sliceSectionContent,
 } from "./sections";
+
+export { stringifyMetadata } from "./metadata-json";

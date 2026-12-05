@@ -26,7 +26,6 @@
   "files": [
     "dist"
   ],
-  "sideEffects": false,
   "scripts": {
     "clean": "rm -rf dist",
     "build": "tsup",
@@ -49,7 +48,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@iarna/toml": "^2.2.5",
+    "smol-toml": "^1.9.1",
     "yaml": "^2.4.0"
   },
   "devDependencies": {
@@ -58,6 +57,7 @@
     "@types/bun": "^1.0.7",
     "@types/node": "^20.11.30",
     "ai": "^4.0.0",
+    "esbuild": "^0.27.1",
     "openai": "^4.73.0",
     "oxlint": "^1.50.0",
     "tsup": "^7.2.0",
