@@ -711,5 +711,105 @@
       "frontmatter": null,
       "totalChars": 91
     }
+  },
+  {
+    "name": "section-links-shared-closing-line-section",
+    "document": "<section id=\"outer\">\n<section id=\"inner\">child</section>[tail](tail.md#here)</section>",
+    "expected": {
+      "sections": [
+        {
+          "kind": "xml",
+          "tagName": "section",
+          "heading": "Outer",
+          "anchorId": "outer",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 2,
+          "parentIdx": -1,
+          "children": [
+            1
+          ],
+          "charCount": 56,
+          "links": [
+            {
+              "target": "tail.md#here",
+              "fragment": "here",
+              "label": "tail",
+              "line": 2
+            }
+          ]
+        },
+        {
+          "kind": "xml",
+          "tagName": "section",
+          "heading": "Inner",
+          "anchorId": "inner",
+          "level": 2,
+          "startLine": 2,
+          "endLine": 2,
+          "parentIdx": 0,
+          "children": [],
+          "charCount": 5,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "outer": 0,
+        "inner": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 86
+    }
+  },
+  {
+    "name": "section-links-shared-closing-line-note",
+    "document": "<section id=\"outer\">\n<note id=\"inner\">child</note>[tail](tail.md#here)</section>",
+    "expected": {
+      "sections": [
+        {
+          "kind": "xml",
+          "tagName": "section",
+          "heading": "Outer",
+          "anchorId": "outer",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 2,
+          "parentIdx": -1,
+          "children": [
+            1
+          ],
+          "charCount": 50,
+          "links": [
+            {
+              "target": "tail.md#here",
+              "fragment": "here",
+              "label": "tail",
+              "line": 2
+            }
+          ]
+        },
+        {
+          "kind": "xml",
+          "tagName": "note",
+          "heading": "Inner",
+          "anchorId": "inner",
+          "level": 2,
+          "startLine": 2,
+          "endLine": 2,
+          "parentIdx": 0,
+          "children": [],
+          "charCount": 5,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "outer": 0,
+        "inner": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 80
+    }
   }
 ]
