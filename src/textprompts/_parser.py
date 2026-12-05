@@ -275,6 +275,7 @@ def parse_file(
             }
         )
         prompt._ast = ast
+        prompt._ast_source = str(prompt.prompt)
         prompt._validation_meta = validation_meta
         return prompt
 
@@ -395,6 +396,7 @@ def parse_file(
         }
     )
     prompt._ast = ast
+    prompt._ast_source = str(prompt.prompt)
     prompt._validation_meta = validation_meta
     return prompt
 
@@ -485,6 +487,7 @@ def parse_string(
             }
         )
         prompt._ast = ast
+        prompt._ast_source = str(prompt.prompt)
         prompt._validation_meta = validation_meta
         return prompt
 
@@ -584,5 +587,6 @@ def parse_string(
         }
     )
     prompt._ast = ast
+    prompt._ast_source = str(prompt.prompt)
     prompt._validation_meta = validation_meta
     return prompt
