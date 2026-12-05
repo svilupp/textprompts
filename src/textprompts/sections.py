@@ -469,23 +469,8 @@ def _collect_xml_blocks(
 
         token, ok = _parse_xml_start_token(line, line_num)
         if ok and not _token_is_anchor(token) and not _token_is_self_closing(token):
-            close_start, found = _find_closing_tag_start(
-                line, token.tag_name, token.open_end_col
-            )
-            if found:
-                blocks.append(
-                    _XMLBlock(
-                        tag_name=token.tag_name,
-                        attrs=token.attrs,
-                        start_line=token.start_line,
-                        end_line=line_num,
-                        open_end_col=token.open_end_col,
-                        close_start_col=close_start,
-                    )
-                )
-            else:
-                stack.append(token)
-                unclosed[token.start_line] = token
+            stack.append(token)
+            unclosed[token.start_line] = token
 
         search_from = 0
         while stack:

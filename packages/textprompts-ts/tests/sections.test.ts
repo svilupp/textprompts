@@ -255,3 +255,12 @@ test("extracts section bodies with normalized lookups", () => {
   expect(getSectionText(doc, "default_agent")).toBe("You are helpful.");
   expect(getSectionText(doc, "user-template")).toBe("User: {question}");
 });
+
+ test("nested inline XML preserves the parent's final instruction", () => {
+  for (const tag of ["section", "note"]) {
+    const child = `<${tag} id="inner">middle</${tag}>`;
+    const doc = `<section id="outer">\n${child}\nKeep this final instruction.\n</section>`;
+    expect(getSectionText(doc, "outer")).toBe(`${child}\nKeep this final instruction.`);
+    expect(getSectionText(doc, "inner")).toBe("middle");
+  }
+});

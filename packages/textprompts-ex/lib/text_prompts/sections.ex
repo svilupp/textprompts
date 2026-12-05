@@ -793,26 +793,11 @@ defmodule TextPrompts.Sections do
           if token_is_anchor(token) or token_is_self_closing(token) do
             st
           else
-            case find_closing_tag_start(line, token.tag_name, token.open_end_col) do
-              {:ok, close_start} ->
-                block = %{
-                  tag_name: token.tag_name,
-                  attrs: token.attrs,
-                  start_line: token.start_line,
-                  end_line: line_num,
-                  open_end_col: token.open_end_col,
-                  close_start_col: close_start
-                }
-
-                %{st | blocks: [block | st.blocks]}
-
-              :not_found ->
-                %{
-                  st
-                  | stack: st.stack ++ [token],
-                    unclosed: Map.put(st.unclosed, token.start_line, token)
-                }
-            end
+            %{
+              st
+              | stack: st.stack ++ [token],
+                unclosed: Map.put(st.unclosed, token.start_line, token)
+            }
           end
 
         :nomatch ->

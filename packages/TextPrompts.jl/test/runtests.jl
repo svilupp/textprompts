@@ -876,6 +876,15 @@ const FIXTURES_DIR = joinpath(@__DIR__, "fixtures")
             @test body == "You are helpful."
         end
 
+        @testset "nested inline XML preserves its parent body" begin
+            for tag in ["section", "note"]
+                child = "<$(tag) id=\"inner\">middle</$(tag)>"
+                doc = "<section id=\"outer\">\n$(child)\nKeep this final instruction.\n</section>"
+                @test get_section_text(doc, "outer") == child * "\nKeep this final instruction."
+                @test get_section_text(doc, "inner") == "middle"
+            end
+        end
+
         @testset "markdown section extraction" begin
             text = "## First\n\nContent one.\n\n## Second\n\nContent two."
             body = get_section_text(text, "first")
