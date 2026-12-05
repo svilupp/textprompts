@@ -188,6 +188,139 @@ defmodule TextPrompts.SaverTest do
     end
   end
 
+  describe "recursive TOML extras" do
+    for format <- [:toml, :yaml] do
+      test "loaded settings and scalar-list control survive #{format}" do
+        input = tmp_path(".yaml")
+        output = tmp_path()
+
+        on_exit(fn ->
+          File.rm(input)
+          File.rm(output)
+        end)
+
+        File.write!(
+          input,
+          "---\ntitle: T\nsettings:\n  tone: warm\n  nested:\n    enabled: true\ntags: [a, b]\n---\nHello {name}\n"
+        )
+
+        original = TextPrompts.load!(input)
+        assert :ok = TextPrompts.save(output, original, format: unquote(format))
+        loaded = TextPrompts.load!(output)
+        assert loaded.meta.extras == original.meta.extras
+        assert loaded.prompt == original.prompt
+
+        assert {:ok, "Hello Ada\n"} =
+                 TextPrompts.PromptString.format(TextPrompts.PromptString.new(loaded.prompt),
+                   name: "Ada"
+                 )
+      end
+    end
+
+    test "TOML collections and literal key segments round-trip" do
+      path = tmp_path()
+      on_exit(fn -> File.rm(path) end)
+
+      keys = [
+        "team.name",
+        "space key",
+        "quote\"key",
+        "slash\\key",
+        "",
+        "café",
+        "line\nkey",
+        "tab\tkey",
+        "bare_key"
+      ]
+
+      nested = Map.new(keys, &{&1, %{"inner.key" => [%{"tone" => "warm"}, %{}]}})
+
+      extras =
+        Map.merge(nested, %{
+          "list" => [[1, 2], [3]],
+          "empty" => [],
+          "map" => %{},
+          "number" => 7,
+          "float" => 0.5,
+          "bool" => false
+        })
+
+      prompt = %Prompt{
+        path: path,
+        prompt: "body\n",
+        meta: %PromptMeta{title: "T", extras: extras}
+      }
+
+      assert :ok = TextPrompts.save(path, prompt, format: :toml)
+      assert TextPrompts.load!(path).meta.extras == extras
+    end
+
+    test "TOML top-level nil is omitted and other valid scalars survive" do
+      path = tmp_path()
+      on_exit(fn -> File.rm(path) end)
+
+      extras = %{
+        "omitted" => nil,
+        "int" => 42,
+        "float" => 0.5,
+        "bool" => true,
+        "text" => "line\nwith\ttab",
+        "date" => ~D[2024-06-15],
+        "datetime" => ~U[2024-06-15 12:34:56Z]
+      }
+
+      prompt = %Prompt{path: path, prompt: "body", meta: %PromptMeta{title: "T", extras: extras}}
+      assert :ok = TextPrompts.save(path, prompt, format: :toml)
+
+      expected =
+        extras
+        |> Map.delete("omitted")
+        |> Map.put("date", "2024-06-15")
+        |> Map.put("datetime", "2024-06-15T12:34:56Z")
+
+      assert TextPrompts.load!(path).meta.extras == expected
+    end
+
+    test "failed TOML save! leaves a missing destination absent" do
+      path = tmp_path()
+
+      prompt = %Prompt{
+        path: path,
+        prompt: "body",
+        meta: %PromptMeta{extras: %{"bad" => {:tuple}}}
+      }
+
+      assert_raise TextPrompts.Error.InvalidMetadata, fn ->
+        TextPrompts.save!(path, prompt, format: :toml)
+      end
+
+      refute File.exists?(path)
+    end
+
+    test "unsupported TOML values return typed errors before overwriting" do
+      for extras <- [
+            %{"bad" => {:tuple}},
+            %{"settings" => %{"bad" => {:tuple}}},
+            %{"items" => [1, nil]},
+            %{"items" => [1, true]},
+            %{"items" => [[%{"a" => 1}]]},
+            %{"settings" => %{"null" => nil}},
+            %{"settings" => %{1 => "non-string key"}},
+            %{"items" => [%{"bad" => self()}]}
+          ] do
+        path = tmp_path()
+        on_exit(fn -> File.rm(path) end)
+        File.write!(path, "original")
+        prompt = %Prompt{path: path, prompt: "body", meta: %PromptMeta{extras: extras}}
+
+        assert {:error, %TextPrompts.Error.InvalidMetadata{path: ^path}} =
+                 TextPrompts.save(path, prompt, format: :toml)
+
+        assert File.read!(path) == "original"
+      end
+    end
+  end
+
   describe "save bare strings" do
     test "writes string body without frontmatter" do
       path = tmp_path()
