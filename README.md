@@ -21,6 +21,7 @@ Tired of fancy UIs for prompt management that just make your system harder to de
 
 - **Python** (this package): Available on PyPI as `textprompts`
 - **Node/TypeScript**: Available in `packages/textprompts-ts` folder
+- **Rust**: [Library, CLI and local installation](packages/textprompts-rs/README.md) · [Rust guide](packages/textprompts-rs/docs/guide.md)
 - **Julia**: Available in `packages/TextPrompts.jl` folder
 - **Go** (alpha): Available in `packages/textprompts-go` folder ([docs](https://pkg.go.dev/github.com/svilupp/textprompts/packages/textprompts-go))
 - **Elixir**: Available on Hex as `textprompts` ([package](https://hex.pm/packages/textprompts), [docs](https://hexdocs.pm/textprompts), source in `packages/textprompts-ex`)
