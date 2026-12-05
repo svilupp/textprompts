@@ -1082,7 +1082,7 @@ func updateFenceState(line string, state *fenceState) bool {
 		return true
 	}
 
-	if state.marker == marker && count >= state.count {
+	if state.marker == marker && count >= state.count && strings.Trim(trimmed[count:], " \t") == "" {
 		state.active = false
 		state.marker = 0
 		state.count = 0
