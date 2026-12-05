@@ -1,3 +1,4 @@
+import re
 from datetime import date
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, Optional
@@ -28,6 +29,23 @@ from .reconcile import reconcile
 from .source import prepare_source
 from .syntax.lexer import tokenize
 from .syntax.parser import parse_body
+
+
+class _PromptYamlLoader(yaml.SafeLoader):
+    """Resolve YAML booleans as true/false, matching the TypeScript port."""
+
+
+_PromptYamlLoader.yaml_implicit_resolvers = {
+    first: [
+        (tag, pattern) for tag, pattern in resolvers if tag != "tag:yaml.org,2002:bool"
+    ]
+    for first, resolvers in yaml.SafeLoader.yaml_implicit_resolvers.items()
+}
+_PromptYamlLoader.add_implicit_resolver(
+    "tag:yaml.org,2002:bool",
+    re.compile(r"^(?:true|True|TRUE|false|False|FALSE)$"),
+    list("tTfF"),
+)
 
 DELIM = "---"
 FrontmatterFormat = Literal["toml", "yaml", "auto"]
@@ -165,7 +183,7 @@ def _parse_header(
 
     def _try_yaml() -> dict[str, Any]:
         try:
-            result = yaml.safe_load(header_txt)
+            result = yaml.load(header_txt, Loader=_PromptYamlLoader)
         except yaml.YAMLError as yaml_err:
             raise _YamlParseError(str(yaml_err)) from yaml_err
         if result is None:
