@@ -38,7 +38,7 @@ A parsed section of a document (markdown heading, XML tag, or preamble).
 - `level::Int`: Heading level (1-6 for markdown, nesting depth for XML, 0 for preamble)
 - `start_line::Int`: 1-based start line number
 - `end_line::Int`: 1-based end line number
-- `char_count::Int`: Character count of the section body
+- `char_count::Int`: UTF-8 byte count of the section body
 - `parent_idx::Int`: 0-based index of the parent section (-1 for top-level)
 - `children::Vector{Int}`: 0-based indices of child sections
 - `links::Vector{Link}`: Links found within the section
@@ -87,7 +87,7 @@ The result of parsing a document into sections via [`parse_sections`](@ref).
 - `anchors::Dict{String, Int}`: Map from anchor ID to 0-based section index
 - `duplicate_anchors::Dict{String, Vector{Int}}`: Anchor IDs that appear more than once
 - `frontmatter::Union{FrontmatterBlock, Nothing}`: Parsed front-matter block, if present
-- `total_chars::Int`: Total character count of the document body (excluding front-matter)
+- `total_chars::Int`: UTF-8 byte count of the document body (excluding front-matter)
 """
 struct ParseResult
     sections::Vector{Section}
@@ -669,7 +669,7 @@ function parse_sections(text::Union{AbstractString, Vector{UInt8}})::ParseResult
 
     # Step 9: Compute totalChars
     total_chars = if content_start <= nlines
-        length(join(lines[content_start:nlines], "\n"))
+        ncodeunits(join(lines[content_start:nlines], "\n"))
     else
         0
     end
@@ -791,11 +791,11 @@ function _build_hierarchy!(sections::Vector{Section})
     end
 end
 
-"""Compute char_count for each section."""
+"""Compute UTF-8 byte counts for each section body, matching the shared format."""
 function _compute_char_counts!(sections::Vector{Section}, lines::Vector{<:AbstractString})
     for s in sections
         if s.kind == SECTION_KIND_PREAMBLE
-            s.char_count = length(join(lines[s.start_line:s.end_line], "\n"))
+            s.char_count = ncodeunits(join(lines[s.start_line:s.end_line], "\n"))
 
         elseif s.kind == SECTION_KIND_MARKDOWN
             # Find the heading line within the section
@@ -816,12 +816,12 @@ function _compute_char_counts!(sections::Vector{Section}, lines::Vector{<:Abstra
                 end
 
                 if content_start <= content_end
-                    s.char_count = length(join(lines[content_start:content_end], "\n")) + xml_adjustment
+                    s.char_count = ncodeunits(join(lines[content_start:content_end], "\n")) + xml_adjustment
                 else
                     s.char_count = content_start <= s.end_line ? xml_adjustment : 0
                 end
             else
-                s.char_count = length(join(lines[s.start_line:s.end_line], "\n"))
+                s.char_count = ncodeunits(join(lines[s.start_line:s.end_line], "\n"))
             end
 
         elseif s.kind == SECTION_KIND_XML
@@ -830,13 +830,13 @@ function _compute_char_counts!(sections::Vector{Section}, lines::Vector{<:Abstra
 
             # Extract opening tag length
             open_m = match(_RE_OPEN_TAG, lines[s.start_line])
-            open_len = isnothing(open_m) ? 0 : length(open_m.match)
+            open_len = isnothing(open_m) ? 0 : ncodeunits(open_m.match)
 
             # Extract closing tag length
             close_m = match(_RE_CLOSE_TAG, lines[s.end_line])
-            close_len = isnothing(close_m) ? 0 : length(close_m.match)
+            close_len = isnothing(close_m) ? 0 : ncodeunits(close_m.match)
 
-            s.char_count = max(0, length(full_text) - open_len - close_len)
+            s.char_count = max(0, ncodeunits(full_text) - open_len - close_len)
         end
     end
 end

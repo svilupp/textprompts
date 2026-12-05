@@ -462,5 +462,132 @@
       },
       "totalChars": 27
     }
+  },
+  {
+    "name": "utf8-byte-counts-markdown",
+    "document": "# Intro\nA😀é",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Intro",
+          "anchorId": "intro",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 2,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 7,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "intro": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 15
+    }
+  },
+  {
+    "name": "utf8-byte-counts-preamble",
+    "document": "Preamble😀\n# Intro\né",
+    "expected": {
+      "sections": [
+        {
+          "kind": "preamble",
+          "tagName": "",
+          "heading": "",
+          "anchorId": "",
+          "level": 0,
+          "startLine": 1,
+          "endLine": 1,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 12,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Intro",
+          "anchorId": "intro",
+          "level": 1,
+          "startLine": 2,
+          "endLine": 3,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 2,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "intro": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 23
+    }
+  },
+  {
+    "name": "utf8-byte-counts-xml",
+    "document": "<note title=\"Résumé\">é😀</note>",
+    "expected": {
+      "sections": [
+        {
+          "kind": "xml",
+          "tagName": "note",
+          "heading": "Résumé",
+          "anchorId": "note",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 1,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 6,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "note": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 36
+    }
+  },
+  {
+    "name": "utf8-byte-counts-frontmatter",
+    "document": "---\ntitle: Café\n---\n# Intro\nA😀é",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Intro",
+          "anchorId": "intro",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 7,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "intro": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title: Café",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Café"
+      },
+      "totalChars": 15
+    }
   }
 ]
