@@ -550,24 +550,8 @@ const collectXMLBlocks = (
       !tokenIsAnchor(startToken.token) &&
       !tokenIsSelfClosing(startToken.token)
     ) {
-      const [closeStart, found] = findClosingTagStart(
-        line,
-        startToken.token.tagName,
-        startToken.token.openEndCol,
-      );
-      if (found) {
-        blocks.push({
-          tagName: startToken.token.tagName,
-          attrs: startToken.token.attrs,
-          startLine: startToken.token.startLine,
-          endLine: lineNum,
-          openEndCol: startToken.token.openEndCol,
-          closeStartCol: closeStart,
-        });
-      } else {
-        stack.push(startToken.token);
-        unclosed[startToken.token.startLine] = startToken.token;
-      }
+      stack.push(startToken.token);
+      unclosed[startToken.token.startLine] = startToken.token;
     }
 
     let searchFrom = 0;
