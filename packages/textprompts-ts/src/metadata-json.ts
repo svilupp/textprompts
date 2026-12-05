@@ -14,7 +14,7 @@ export const stringifyMetadata = (meta: PromptMeta): string => {
       const indent = "  ".repeat(depth + 1);
       const closeIndent = "  ".repeat(depth);
       if (Array.isArray(value)) {
-        const items = value.map((item) => serialize(item, depth + 1) ?? "null");
+        const items = Array.from(value, (item) => serialize(item, depth + 1) ?? "null");
         return items.length ? `[\n${indent}${items.join(`,\n${indent}`)}\n${closeIndent}]` : "[]";
       }
       const items: string[] = [];

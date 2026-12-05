@@ -66,3 +66,21 @@ test("ordinary metadata JSON retains native JSON semantics", () => {
   const prompt = new Prompt({ path: "x", prompt: "Body", meta: { title: "T", extras: { small: 12345, nested: [true, "quoted \"value\"", null], date: new Date("2024-01-01Z") } } });
   expect(stringifyMetadata(prompt.meta)).toBe(JSON.stringify(prompt.meta, null, 2));
 });
+
+test("sparse metadata arrays emit JSON nulls alongside bigint tokens", () => {
+  const mixed = Array<number | bigint>(4);
+  mixed[0] = 1;
+  mixed[2] = 9007199254740993n;
+  const prompt = new Prompt({
+    path: "sparse",
+    prompt: "Body",
+    meta: { extras: { empty: Array(2), mixed } },
+  });
+  const expected = JSON.stringify(
+    prompt.meta,
+    (_key, value) => typeof value === "bigint" ? "INT64" : value,
+    2,
+  ).replace('"INT64"', "9007199254740993");
+  expect(stringifyMetadata(prompt.meta)).toBe(expected);
+  expect(JSON.parse(expected).extras.empty).toEqual([null, null]);
+});
