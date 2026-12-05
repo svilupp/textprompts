@@ -170,6 +170,7 @@ class Prompt(BaseModel):
 
     def format(
         self,
+        /,
         *args: Any,
         flags: Union[dict[str, Any], None] = None,
         **variables: Any,

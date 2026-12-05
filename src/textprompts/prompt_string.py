@@ -49,6 +49,7 @@ class PromptString(str):
     # is by design; PromptString is a typed wrapper, not a drop-in ``str``.
     def format(  # type: ignore[override]
         self,
+        /,
         *args: Any,
         flags: Union[dict[str, Any], None] = None,
         **variables: Any,
