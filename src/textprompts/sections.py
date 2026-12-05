@@ -886,7 +886,11 @@ def _update_fence_state(line: str, state: _FenceState) -> bool:
         state.count = count
         return True
 
-    if state.marker == marker and count >= state.count:
+    if (
+        state.marker == marker
+        and count >= state.count
+        and trimmed[count:].strip(" \t") == ""
+    ):
         state.active = False
         state.marker = ""
         state.count = 0

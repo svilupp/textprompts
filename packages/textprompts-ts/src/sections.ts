@@ -1010,7 +1010,7 @@ const updateFenceState = (line: string, state: FenceState): boolean => {
     return true;
   }
 
-  if (state.marker === marker && count >= state.count) {
+  if (state.marker === marker && count >= state.count && /^[ \t]*$/.test(trimmed.slice(count))) {
     state.active = false;
     state.marker = "";
     state.count = 0;
