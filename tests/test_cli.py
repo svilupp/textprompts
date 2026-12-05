@@ -1,4 +1,6 @@
 import json
+import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock, patch
@@ -59,7 +61,7 @@ Test content""")
 
         captured = capsys.readouterr()
         output = json.loads(captured.out)
-        assert output["title"] == "test"  # Uses filename since meta="ignore"
+        assert output["title"] == "Test Title"
 
     def test_main_handles_missing_file(self, capsys: Any) -> None:
         """Test that main() handles missing file gracefully."""
@@ -115,3 +117,17 @@ Test content""")
         output = json.loads(captured.out)
         assert isinstance(output, dict)
         assert output["title"] == "test"  # Should have filename as title
+
+
+def test_cli_json_uses_default_mode_and_honors_override(tmp_path, monkeypatch):
+    prompt = tmp_path / "missing.txt"
+    prompt.write_text("Body")
+    monkeypatch.setenv("TEXTPROMPTS_METADATA_MODE", "strict")
+    command = [sys.executable, "-m", "textprompts", str(prompt), "--json"]
+    strict = subprocess.run(command, capture_output=True, text=True)
+    assert strict.returncode == 1
+    assert "metadata" in strict.stderr.lower()
+    allowed = subprocess.run(
+        [*command, "--metadata", "allow"], capture_output=True, text=True, check=True
+    )
+    assert json.loads(allowed.stdout)["title"] == "missing"
