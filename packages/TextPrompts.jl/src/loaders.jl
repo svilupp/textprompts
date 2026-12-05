@@ -123,7 +123,7 @@ Load a specific section from a prompt file by its anchor ID.
 - `meta`: Metadata mode (see `load_prompt` for details)
 
 # Returns
-A `Prompt` object containing only the section's content.
+A `Prompt` object containing the section's content and the original file metadata.
 
 # Throws
 - `FileMissingError`: If file doesn't exist
@@ -154,6 +154,6 @@ function load_section(path, anchor_id::AbstractString; meta=nothing)::Prompt
     end
 
     metadata_mode = parse_metadata_mode(meta)
-    return parse_string(section_text; path=path_str, metadata_mode=metadata_mode)
+    return parse_string(content; path=path_str, metadata_mode=metadata_mode, body_override=section_text)
 end
 

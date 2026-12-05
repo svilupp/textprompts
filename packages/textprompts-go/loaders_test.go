@@ -244,8 +244,8 @@ Beta line.`
 	if markdownPrompt.Path == "" {
 		t.Fatal("LoadSection() should set prompt path")
 	}
-	if markdownPrompt.Meta.Title == nil || *markdownPrompt.Meta.Title != "prompt" {
-		t.Fatalf("LoadSection() title = %v, want prompt", markdownPrompt.Meta.Title)
+	if markdownPrompt.Meta.Title == nil || *markdownPrompt.Meta.Title != "Demo" {
+		t.Fatalf("LoadSection() title = %v, want Demo", markdownPrompt.Meta.Title)
 	}
 	if got := markdownPrompt.Prompt.String(); got != "Alpha line.\nBeta line." {
 		t.Fatalf("LoadSection() markdown body = %q, want %q", got, "Alpha line.\nBeta line.")

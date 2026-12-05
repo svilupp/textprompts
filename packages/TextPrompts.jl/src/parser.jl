@@ -375,7 +375,7 @@ A `Prompt` object with parsed metadata and content.
 - `InvalidMetadataError`: If TOML parsing fails
 - `MissingMetadataError`: If required fields missing in strict mode
 """
-function parse_string(content::AbstractString; path::AbstractString="<string>", metadata_mode::MetadataMode)::Prompt
+function parse_string(content::AbstractString; path::AbstractString="<string>", metadata_mode::MetadataMode, body_override::Union{Nothing, AbstractString}=nothing)::Prompt
     # Check for empty content
     if isempty(strip(content))
         throw(EmptyContentError(path))
@@ -387,7 +387,7 @@ function parse_string(content::AbstractString; path::AbstractString="<string>", 
     # Handle based on metadata mode
     if metadata_mode == IGNORE
         # Treat entire content as body
-        body = _dedent(strip(content))
+        body = _dedent(strip(isnothing(body_override) ? content : body_override))
         meta = PromptMeta(title=filename_stem)
         return Prompt(path, meta, body)
     end
@@ -407,7 +407,7 @@ function parse_string(content::AbstractString; path::AbstractString="<string>", 
         end
     end
 
-    body = _dedent(strip(body))
+    body = _dedent(strip(isnothing(body_override) ? body : body_override))
 
     # Check for empty body after extracting metadata
     if isempty(body)

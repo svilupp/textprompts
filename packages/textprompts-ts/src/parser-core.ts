@@ -271,10 +271,11 @@ const cloneMetaForValidation = (meta: PromptMeta): PromptMeta => ({
 // Top-level parseString.
 // ---------------------------------------------------------------------------
 
-export const parseString = (
+const parseContent = (
   content: string,
   sourcePath: string,
   options: PromptLoadOptions | MetadataMode | string | null = {},
+  selectedBody?: string,
 ): Prompt => {
   // Backwards-tolerant: accept a bare MetadataMode string as the legacy
   // positional shape some internal callers used. Public users pass an object.
@@ -297,7 +298,7 @@ export const parseString = (
     // SPEC §2.5: empty-prompt only fires when the entire file (after newline +
     // BOM normalization) is whitespace-only. A file containing only a
     // frontmatter-looking block IS the body and is therefore non-empty.
-    const prepared = prepareSource(normalized, { dedent: true });
+    const prepared = prepareSource(selectedBody ?? normalized, { dedent: true });
     if (prepared.trim().length === 0) {
       throw new ParseError("prompt file is empty", {
         code: "E_EMPTY_PROMPT",
@@ -368,7 +369,7 @@ export const parseString = (
   }
 
   // Empty-body check before reconciliation.
-  const preparedBody = prepareSource(body, { dedent: true });
+  const preparedBody = prepareSource(selectedBody ?? body, { dedent: true });
   if (preparedBody.trim().length === 0) {
     throw new ParseError("prompt file is empty", {
       code: "E_EMPTY_PROMPT",
@@ -386,3 +387,17 @@ export const parseString = (
   const ps = new PromptString(preparedBody, validationMeta, sourcePath);
   return new Prompt({ path: sourcePath, meta, prompt: ps });
 };
+
+export const parseString = (
+  content: string,
+  sourcePath: string,
+  options: PromptLoadOptions | MetadataMode | string | null = {},
+): Prompt => parseContent(content, sourcePath, options);
+
+/** Parse the original file header while reconciling only the selected body. */
+export const parseSectionString = (
+  content: string,
+  selectedBody: string,
+  sourcePath: string,
+  options: PromptLoadOptions = {},
+): Prompt => parseContent(content, sourcePath, options, selectedBody);
