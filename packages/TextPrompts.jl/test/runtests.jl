@@ -790,6 +790,27 @@ const FIXTURES_DIR = joinpath(@__DIR__, "fixtures")
                 @test String(loaded) == String(original)
             end
 
+            @testset "YAML strings retain scalar types" begin
+                strings = ["0123", "123", "1.5", "1e3", ".inf", ".NaN", "TRUE", "~",
+                           "2024-06-15", "12:34:56", "-4", "0x10", "", "plain", "a\tb"]
+                extras = Dict{String,Any}("value$(i)" => value for (i, value) in enumerate(strings))
+                extras["integer"] = 123
+                extras["float"] = 1.5
+                extras["boolean"] = true
+                original = Prompt("test.txt", PromptMeta(title="0123", version="1.0", extras=extras), "Body")
+                for format in (:yaml, :toml)
+                    path = joinpath(tmpdir, "scalars-$(format).txt")
+                    save_prompt(path, original; format=format)
+                    loaded = load_prompt(path; meta=:allow)
+                    @test loaded.meta.title === "0123"
+                    @test loaded.meta.extras == extras
+                    @test all(loaded.meta.extras["value$(i)"] isa String for i in eachindex(strings))
+                    @test loaded.meta.extras["integer"] isa Integer
+                    @test loaded.meta.extras["float"] isa AbstractFloat
+                    @test loaded.meta.extras["boolean"] isa Bool
+                end
+            end
+
             @testset "YAML collections remain structural" begin
                 extras = Dict{String,Any}(
                     "tags" => ["a", "b"],
