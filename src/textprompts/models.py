@@ -66,6 +66,7 @@ class Prompt(BaseModel):
     # and by ``Prompt.from_string``. ``format()`` re-parses on demand if the
     # cache is empty (e.g. when a Prompt is built manually via the constructor).
     _ast: Union[tuple["Node", ...], None] = PrivateAttr(default=None)
+    _ast_source: Union[str, None] = PrivateAttr(default=None)
     # Validation snapshot taken before implicit-flag materialization (SPEC §4.5).
     # ``meta.flags`` is augmented with body-only flag decls for introspection,
     # but ``format()``'s value-set validation must continue to use the
@@ -158,7 +159,8 @@ class Prompt(BaseModel):
 
     def _get_ast(self) -> tuple["Node", ...]:
         """Return the cached AST, parsing on demand if missing."""
-        if self._ast is not None:
+        source = str(self.prompt)
+        if self._ast is not None and self._ast_source == source:
             return self._ast
         from .syntax.lexer import tokenize
         from .syntax.parser import parse_body
@@ -166,6 +168,7 @@ class Prompt(BaseModel):
         tokens = tokenize(str(self.prompt))
         ast = tuple(parse_body(tokens))
         self._ast = ast
+        self._ast_source = source
         return ast
 
     def format(
