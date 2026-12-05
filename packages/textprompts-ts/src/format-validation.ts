@@ -180,7 +180,13 @@ export const validateInputs = (
           code: "E_MISSING_FLAG",
         });
       }
-      checkFlagValue(name, flagsObj[name], meta.flags?.[name], "if", refs);
+      checkFlagValue(
+        name,
+        flagsObj[name],
+        Object.hasOwn(meta.flags, name) ? meta.flags[name] : undefined,
+        "if",
+        refs,
+      );
     }
 
     // Switch-usage flags ({switch foo}).
@@ -190,7 +196,13 @@ export const validateInputs = (
           code: "E_MISSING_FLAG",
         });
       }
-      checkFlagValue(name, flagsObj[name], meta.flags?.[name], "switch", refs);
+      checkFlagValue(
+        name,
+        flagsObj[name],
+        Object.hasOwn(meta.flags, name) ? meta.flags[name] : undefined,
+        "switch",
+        refs,
+      );
     }
   } else {
     // Prompt uses no flags. If caller passed `flags` anyway and it's not an
