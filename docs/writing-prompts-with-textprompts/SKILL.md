@@ -5,6 +5,8 @@ description: Author and edit textprompts prompt files. Use when writing or editi
 
 # Writing prompts with textprompts
 
+<!-- {% raw %} -->
+
 > **Status note.** This skill describes the conditional-syntax prompt-file format defined in `docs/specs/SPEC_conditional_syntax_v2.md`. The TypeScript port in `packages/textprompts-ts/` is the reference implementation; the Python engine (`src/textprompts/`) ships once the TS reference and the `docs/specs/fixtures/` corpus stabilize. Each language port versions independently — consult the port's own `CHANGELOG.md` for which release contains the syntax described here. The surface, syntax, and metadata model below are normative — see the SPEC for the full specification. Rule citations such as "(SPEC §5.2)" refer to that document.
 
 This skill teaches humans and LLMs how to write `.txt` prompt files in the textprompts format. The format is intentionally minimal: prose with `{name}` holes, optional frontmatter for metadata, and a small conditional syntax (`{if}`, `{switch}`) for feature-flag-style prompt management.
@@ -591,3 +593,5 @@ Before committing a prompt file, walk this list:
 - Switches on declared enums are exhaustive, or have an `{else}` catch-all.
 - For production prompts: frontmatter has non-empty `title`, `description`, `version`, every referenced flag is declared, and every declared flag has a non-empty `description` (`metadata="strict"` will check this).
 - No comments in the body. Documentation goes in frontmatter `description` fields and per-flag / per-variable `extras`.
+
+<!-- {% endraw %} -->
