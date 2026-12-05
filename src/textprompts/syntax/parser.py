@@ -79,6 +79,8 @@ def _is_keyword_alone_on_line(
             v = prev.value
             last_nl = v.rfind("\n")
             tail = v if last_nl == -1 else v[last_nl + 1 :]
+            if index > 1 and tokens[index - 2].line == tokens[index].line:
+                alone_before = False
             if tail != "" and tail.strip() != "":
                 alone_before = False
         else:
@@ -91,6 +93,8 @@ def _is_keyword_alone_on_line(
             v = nxt.value
             first_nl = v.find("\n")
             head = v if first_nl == -1 else v[:first_nl]
+            if index + 2 < len(tokens) and tokens[index + 2].line == tokens[index].line:
+                alone_after = False
             if head.strip() != "":
                 alone_after = False
         else:
