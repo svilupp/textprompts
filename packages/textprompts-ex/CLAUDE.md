@@ -54,7 +54,7 @@ packages/textprompts-ex/
 - **Telemetry is mandatory on load/save**. Wrap new IO entry points in `:telemetry.span([:text_prompts, :<op>], meta, fn ...)`. Event names use `:text_prompts` (atom prefix), not the package name.
 - **Sections parity is fixture-driven**. Any change to `sections.ex` must keep `test/text_prompts/sections/fixture_test.exs` green against `../../testdata/sections/cases.json`. Algorithm overview in the moduledoc (`sections.ex:6`).
 - **Anchor IDs are normalized** to lowercase ASCII alphanumeric with `_` separators, no leading/trailing `_`, empty input becomes `"section"`. Apply `normalize_anchor_id/1` to XML tags, `id=` attrs, headings, and `<a id="">` uniformly.
-- **Saver emit is minimal**. Scalars + scalar lists + extras flattened. Nested maps are skipped for TOML, best-effort for YAML. Anything more complex belongs outside the saver.
+- **Saver emit preserves metadata**. Both formats recursively emit scalars, lists and maps with string keys; extras become top-level fields. TOML keys are literal segments, including inline-table keys. TOML omits top-level nil for compatibility but rejects nested nil; YAML preserves null. Unsupported values or nested non-string map keys return a typed invalid-metadata error before writing. TOML output is checked for exact reload through the bundled parser; incompatible array shapes are rejected.
 - **Strict mode requires `title`, `description`, `version`** non-empty (`loader.ex:43`). The list lives in `@required_strict_fields`; keep in sync with the other ports if it ever changes.
 - **`:ignore` mode strips a leading `---...---` block** even if malformed (`loader.ex:225`). Title defaults to filename stem.
 - **No emojis in code, docs, or generated output.**
