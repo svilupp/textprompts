@@ -241,6 +241,11 @@ export const savePrompt = async (
   // when no override is given. The existing behavior emits empty strings.
   const normalized: PromptMeta = {
     ...meta,
+    // PromptString retains the declared-only validation view. Inferred
+    // introspection entries must not become authored restrictions on reload.
+    flags: Object.fromEntries(
+      Object.entries(meta.flags).filter(([name]) => Object.hasOwn(content.prompt.meta.flags, name)),
+    ),
     title: meta.title ?? "",
     description: meta.description ?? "",
     version: meta.version ?? "",
