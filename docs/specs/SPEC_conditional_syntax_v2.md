@@ -659,6 +659,40 @@ Previous question: {last_question}
 
 **Rationale:** this prevents the bug where a prompt appears valid until a flag flips later and activates a branch with missing wiring. If a variable is genuinely optional from the caller's perspective, pass it as an empty string or null explicitly — that's a decision visible at the call site.
 
+#### Portable variable spelling
+
+For JSON-compatible variable inputs, rendering follows the TypeScript reference's
+JavaScript `String(value)` spelling. Substitution remains single-pass: rendered
+values containing braces are literal output.
+
+| Input value | Rendered text |
+| --- | --- |
+| String | Its contents, unchanged |
+| Null | `null` |
+| Boolean | `true` or `false` |
+| Number | Base-10 JavaScript Number spelling, as described below |
+| Array | Elements joined with commas, recursively; a null element contributes an empty field |
+| Plain object | `[object Object]` |
+
+An empty array renders as an empty string. For example, `[true, null, [1, 2], {}]`
+renders as `true,,1,2,[object Object]`. Collections use these reference spellings;
+callers who want JSON text should serialize it explicitly and pass a string.
+
+Variable numbers use IEEE-754 binary64 semantics, including integer inputs.
+Their spelling follows [ECMAScript Number::toString, radix 10](https://tc39.es/ecma262/multipage/ecmascript-data-types-and-values.html#sec-numeric-types-number-tostring):
+shortest round-tripping decimal digits, no unnecessary `.0`, and `0` for either
+sign of zero. Nonzero magnitudes from `1e-6` (inclusive) to `1e21` (exclusive)
+use fixed notation; other magnitudes use lowercase `e`, an explicit `+` for a
+positive exponent, and no exponent padding. Thus `1.0`, `1e-7`, `1e20`, and
+`1e21` render as `1`, `1e-7`, `100000000000000000000`, and `1e+21`.
+Integers outside the exact binary64 range can round; pass exact numeric text as
+a string when every digit matters. The signed-64-bit frontmatter preservation
+contract (§11.2) is independent of variable number spelling.
+
+This portable subset covers JSON values, including finite numbers and ordinary
+acyclic arrays/objects. Language-specific objects and custom coercion behavior
+are outside the cross-port spelling contract.
+
 ### 5.3 Exhaustiveness for `{switch}`
 
 When `{switch tier}` is used, the set of `{case X}` branches must satisfy one of:
