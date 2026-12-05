@@ -52,6 +52,7 @@ defmodule TextPrompts.Sections do
   and punctuation runs collapse into a single `_`.
   """
 
+  alias TextPrompts.Frontmatter.Toml
   alias TextPrompts.Sections.{FrontmatterBlock, Link, ParseResult, Section}
 
   @kind_preamble "preamble"
@@ -697,6 +698,16 @@ defmodule TextPrompts.Sections do
     Enum.reduce_while(1..(line_count - 1)//1, {0, nil}, fn idx, _acc ->
       if String.trim(elem(lines, idx)) == delimiter do
         raw = Enum.map_join(1..(idx - 1)//1, "\n", &elem(lines, &1))
+
+        format =
+          if delimiter == "---" do
+            case Toml.parse(raw) do
+              {:ok, _} -> "toml"
+              {:error, _} -> "yaml"
+            end
+          else
+            format
+          end
 
         block = %FrontmatterBlock{
           raw: raw,

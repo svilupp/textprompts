@@ -464,6 +464,105 @@
     }
   },
   {
+    "name": "frontmatter-payload-toml",
+    "document": "---\ntitle = \"Example\"\n---\n# Body\nText",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Body",
+          "anchorId": "body",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "body": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title = \"Example\"",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Example"
+      },
+      "totalChars": 11
+    }
+  },
+  {
+    "name": "frontmatter-payload-yaml",
+    "document": "---\ntitle: Example\n---\n# Body\nText",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Body",
+          "anchorId": "body",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "body": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title: Example",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Example"
+      },
+      "totalChars": 11
+    }
+  },
+  {
+    "name": "frontmatter-payload-yaml-equals",
+    "document": "---\ntitle: \"Example = value\"\n---\n# Body\nText",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Body",
+          "anchorId": "body",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "body": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title: \"Example = value\"",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Example = value"
+      },
+      "totalChars": 11
+    }
+  },
+  {
     "name": "closing-fence-backtick-info-string",
     "document": "# Start\n```\n```python\n# Example\n```\n# Actual\nBody",
     "expected": {

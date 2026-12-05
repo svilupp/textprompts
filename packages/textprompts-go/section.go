@@ -503,8 +503,8 @@ func detectFrontmatter(lines []string, result *ParseResult) int {
 	var format string
 
 	switch first {
-	case "---":
-		delim = "---"
+	case FrontmatterDelimiter:
+		delim = FrontmatterDelimiter
 		format = frontmatterYAML
 	case "+++":
 		delim = "+++"
@@ -516,6 +516,11 @@ func detectFrontmatter(lines []string, result *ParseResult) int {
 	for i := 1; i < len(lines); i++ {
 		if strings.TrimSpace(lines[i]) == delim {
 			raw := strings.Join(lines[1:i], "\n")
+			if delim == FrontmatterDelimiter {
+				if _, err := parseTOMLHeader(raw); err == nil {
+					format = frontmatterTOML
+				}
+			}
 			result.Frontmatter = &FrontmatterBlock{
 				Raw:       raw,
 				Format:    format,
