@@ -1,5 +1,7 @@
 # File Format
 
+<!-- {% raw %} -->
+
 TextPrompts uses a simple file format with optional TOML or YAML frontmatter delimited by `---`.
 
 Both TOML and YAML are supported automatically — the parser tries TOML first and falls back to YAML if TOML parsing fails. This means existing TOML files continue to work without changes.
@@ -255,3 +257,5 @@ prompt = load_prompt("templates/system.prompt")
 # Load a .md file
 prompt = load_prompt("docs/guide.md")
 ```
+
+<!-- {% endraw %} -->
