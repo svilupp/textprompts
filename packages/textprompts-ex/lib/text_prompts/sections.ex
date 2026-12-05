@@ -697,6 +697,16 @@ defmodule TextPrompts.Sections do
       if String.trim(elem(lines, idx)) == delimiter do
         raw = Enum.map_join(1..(idx - 1)//1, "\n", &elem(lines, &1))
 
+        format =
+          if delimiter == "---" do
+            case TextPrompts.Frontmatter.Toml.parse(raw) do
+              {:ok, _} -> "toml"
+              {:error, _} -> "yaml"
+            end
+          else
+            format
+          end
+
         block = %FrontmatterBlock{
           raw: raw,
           format: format,

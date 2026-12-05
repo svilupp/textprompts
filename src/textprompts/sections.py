@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+import tomllib
 from dataclasses import dataclass, field
 
 SECTION_KIND_MARKDOWN = "markdown"
@@ -422,6 +423,12 @@ def _detect_frontmatter(lines: list[str], result: ParseResult) -> int:
     for idx, line in enumerate(lines[1:], start=1):
         if line.strip() == delimiter:
             raw = "\n".join(lines[1:idx])
+            if delimiter == "---":
+                try:
+                    tomllib.loads(raw)
+                    format_name = "toml"
+                except tomllib.TOMLDecodeError:
+                    format_name = "yaml"
             result.frontmatter = FrontmatterBlock(
                 raw=raw,
                 format=format_name,

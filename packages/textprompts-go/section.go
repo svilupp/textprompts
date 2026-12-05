@@ -516,6 +516,11 @@ func detectFrontmatter(lines []string, result *ParseResult) int {
 	for i := 1; i < len(lines); i++ {
 		if strings.TrimSpace(lines[i]) == delim {
 			raw := strings.Join(lines[1:i], "\n")
+			if delim == "---" {
+				if _, err := parseTOMLHeader(raw); err == nil {
+					format = frontmatterTOML
+				}
+			}
 			result.Frontmatter = &FrontmatterBlock{
 				Raw:       raw,
 				Format:    format,
