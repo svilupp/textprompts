@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'docs/**'
+      - '.github/workflows/docs.yml'
       - 'README.md'
       - 'packages/TextPrompts.jl/docs/**'
       - 'packages/TextPrompts.jl/src/**'
@@ -12,6 +13,7 @@ on:
     branches: [main]
     paths:
       - 'docs/**'
+      - '.github/workflows/docs.yml'
       - 'README.md'
       - 'packages/TextPrompts.jl/docs/**'
       - 'packages/TextPrompts.jl/src/**'
@@ -23,8 +25,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
-  cancel-in-progress: false
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build-python-docs:
