@@ -245,6 +245,18 @@ def save_prompt(
         raise TypeError(f"content must be str or Prompt, not {type(content).__name__}")
 
     meta = content.meta or PromptMeta()
+    if content._validation_meta is not None:
+        # Body-inferred flags remain available for introspection, but writing
+        # them as declarations would restrict enum fallback values on reload.
+        meta = meta.model_copy(
+            update={
+                "flags": {
+                    name: decl
+                    for name, decl in meta.flags.items()
+                    if name in content._validation_meta.flags
+                }
+            }
+        )
     if format == "yaml":
         serialized = _serialize_yaml_meta(meta)
     else:

@@ -262,7 +262,7 @@ export const parseFlagsAndVariables = (data: Record<string, unknown>): ParsedFro
   }
 
   for (const name of Object.keys(flags)) {
-    if (name in variables) {
+    if (Object.hasOwn(variables, name)) {
       throw new FrontmatterError(
         `name ${JSON.stringify(name)} is declared as both a flag and a variable`,
         { code: "E_DUPLICATE_NAME", path: name },
