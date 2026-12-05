@@ -109,6 +109,7 @@ const _RE_XML_COMMENT = r"^\s*<!--\s*@id:([a-zA-Z0-9._-]+)\s*-->\s*$"
 const _RE_OPEN_TAG = r"^\s*<([A-Za-z][A-Za-z0-9:._-]*)([^>]*)>"
 const _RE_CLOSE_TAG = r"</([A-Za-z][A-Za-z0-9:._-]*)\s*>"
 const _RE_TAG_ATTR = r"([A-Za-z_:][A-Za-z0-9:._-]*)\s*=\s*(\"([^\"]*)\"|'([^']*)')"
+const _RE_MARKDOWN_LINK = r"\[([^\]]*)\]\(([^)]+)\)"
 const _RE_LINK_INLINE = r"\[([^\]]*)\]\([^)]+\)"
 const _RE_HTML_TAG = r"</?[^>]+>"
 const _RE_MD_FORMATTING = r"[*_~`]"
@@ -648,6 +649,7 @@ function parse_sections(text::Union{AbstractString, Vector{UInt8}})::ParseResult
 
     # Step 7: Compute charCounts
     _compute_char_counts!(sections, lines)
+    _collect_section_links!(sections, lines)
 
     # Step 8: Build anchors map (0-based indices)
     anchors = Dict{String, Int}()
@@ -837,6 +839,45 @@ function _compute_char_counts!(sections::Vector{Section}, lines::Vector{<:Abstra
             close_len = isnothing(close_m) ? 0 : length(close_m.match)
 
             s.char_count = max(0, length(full_text) - open_len - close_len)
+        end
+    end
+end
+
+"""Collect links from each section's content window, excluding its own heading/tags."""
+function _collect_section_links!(sections::Vector{Section}, lines::Vector{<:AbstractString})
+    for section in sections
+        start_line = section.start_line
+        if section.kind == SECTION_KIND_MARKDOWN
+            heading_line = _find_markdown_heading_line(lines, start_line, section.end_line)
+            start_line = heading_line > 0 ? heading_line + 1 : start_line
+        end
+
+        for line_num in start_line:section.end_line
+            line = lines[line_num]
+            from = firstindex(line)
+            to = lastindex(line)
+            if section.kind == SECTION_KIND_XML
+                if line_num == section.start_line
+                    opening = match(_RE_OPEN_TAG, line)
+                    if !isnothing(opening)
+                        from = opening.offset + ncodeunits(opening.match)
+                    end
+                end
+                if line_num == section.end_line
+                    closing = match(Regex("</$(section.tag_name)\\s*>"), line, from)
+                    if !isnothing(closing)
+                        to = prevind(line, closing.offset)
+                    end
+                end
+            end
+
+            segment = from <= to ? SubString(line, from, to) : ""
+            for link in eachmatch(_RE_MARKDOWN_LINK, segment)
+                target = String(link[2])
+                parts = split(target, '#'; limit=2)
+                fragment = length(parts) == 2 ? String(parts[2]) : ""
+                push!(section.links, Link(target, fragment, String(link[1]), line_num))
+            end
         end
     end
 end

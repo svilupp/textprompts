@@ -825,6 +825,13 @@ const FIXTURES_DIR = joinpath(@__DIR__, "fixtures")
                         @test sec.char_count == exp_sec.charCount
                         @test sec.parent_idx == exp_sec.parentIdx
                         @test sec.children == collect(exp_sec.children)
+                        @test length(sec.links) == length(exp_sec.links)
+                        for (link, exp_link) in zip(sec.links, exp_sec.links)
+                            @test link.target == exp_link.target
+                            @test link.fragment == exp_link.fragment
+                            @test link.label == exp_link.label
+                            @test link.line == exp_link.line
+                        end
                     end
 
                     # Check anchors

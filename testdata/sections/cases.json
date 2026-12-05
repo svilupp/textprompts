@@ -462,5 +462,168 @@
       },
       "totalChars": 27
     }
+  },
+  {
+    "name": "section-links-markdown",
+    "document": "# Guide\nRead [policy](policy.md#changes) and [site](https://example.com).",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Guide",
+          "anchorId": "guide",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 2,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 65,
+          "links": [
+            {
+              "target": "policy.md#changes",
+              "fragment": "changes",
+              "label": "policy",
+              "line": 2
+            },
+            {
+              "target": "https://example.com",
+              "fragment": "",
+              "label": "site",
+              "line": 2
+            }
+          ]
+        }
+      ],
+      "anchors": {
+        "guide": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 73
+    }
+  },
+  {
+    "name": "section-links-xml-boundaries",
+    "document": "<note>[first](first.md#top)\n[last](last.md#end)</note>",
+    "expected": {
+      "sections": [
+        {
+          "kind": "xml",
+          "tagName": "note",
+          "heading": "Note",
+          "anchorId": "note",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 2,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 41,
+          "links": [
+            {
+              "target": "first.md#top",
+              "fragment": "top",
+              "label": "first",
+              "line": 1
+            },
+            {
+              "target": "last.md#end",
+              "fragment": "end",
+              "label": "last",
+              "line": 2
+            }
+          ]
+        }
+      ],
+      "anchors": {
+        "note": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 54
+    }
+  },
+  {
+    "name": "section-links-nested-preamble",
+    "document": "Read [intro](intro.md#top).\n# Guide [heading](heading.md)\n[local](#here)\n## Child\n[end](child.md#)",
+    "expected": {
+      "sections": [
+        {
+          "kind": "preamble",
+          "tagName": "",
+          "heading": "",
+          "anchorId": "",
+          "level": 0,
+          "startLine": 1,
+          "endLine": 1,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 27,
+          "links": [
+            {
+              "target": "intro.md#top",
+              "fragment": "top",
+              "label": "intro",
+              "line": 1
+            }
+          ]
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Guide [heading](heading.md)",
+          "anchorId": "guide_heading",
+          "level": 1,
+          "startLine": 2,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [
+            2
+          ],
+          "charCount": 40,
+          "links": [
+            {
+              "target": "#here",
+              "fragment": "here",
+              "label": "local",
+              "line": 3
+            },
+            {
+              "target": "child.md#",
+              "fragment": "",
+              "label": "end",
+              "line": 5
+            }
+          ]
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Child",
+          "anchorId": "child",
+          "level": 2,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": 1,
+          "children": [],
+          "charCount": 16,
+          "links": [
+            {
+              "target": "child.md#",
+              "fragment": "",
+              "label": "end",
+              "line": 5
+            }
+          ]
+        }
+      ],
+      "anchors": {
+        "guide_heading": 1,
+        "child": 2
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 98
+    }
   }
 ]
