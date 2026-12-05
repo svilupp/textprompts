@@ -24,6 +24,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from .ast import IfNode, Node, SwitchNode, TextNode, VariableNode
+from .values import variable_string
 
 
 def _render_nodes(
@@ -46,9 +47,9 @@ def _render_node(
         return node.value
     if isinstance(node, VariableNode):
         # Validation should have caught missing variables. Fall through to
-        # ``str(None)`` only as a defensive default.
+        # the explicit null spelling only as a defensive default.
         value = variables.get(node.name) if variables is not None else None
-        return str(value)
+        return variable_string(value)
     if isinstance(node, IfNode):
         raw = flags.get(node.flag) if flags is not None else None
         # Defensive: treat missing as falsy.
