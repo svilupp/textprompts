@@ -143,9 +143,17 @@ const reconcileBodyAndDecls = (
 
   // Same name as variable AND flag in body usage.
   for (const name of refs.variables) {
-    if (refs.flags.has(name) || refs.switches.has(name)) {
+    if (refs.flags.has(name) || refs.switches.has(name) || Object.hasOwn(meta.flags, name)) {
       throw new SemanticError(
         `Name '${name}' is used as both a flag and a variable in the prompt body`,
+        { code: "E_FLAG_AND_VARIABLE_COLLISION", path: sourcePath },
+      );
+    }
+  }
+  for (const name of new Set([...refs.flags, ...refs.switches.keys()])) {
+    if (Object.hasOwn(meta.variables, name)) {
+      throw new SemanticError(
+        `Name '${name}' is declared as a variable but used as a flag in the prompt body`,
         { code: "E_FLAG_AND_VARIABLE_COLLISION", path: sourcePath },
       );
     }
