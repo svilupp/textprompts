@@ -371,34 +371,25 @@ function _prescan_xml(lines::Vector{<:AbstractString}, content_start::Int)
                     info = _XmlOpenInfo(line_num, string(open_m[1]), attrs, raw_tag)
                     push!(all_opens, info)
                     push!(stack, (tag, line_num, info))
-
-                    # Check for closing tag on same line
-                    close_pattern = Regex("</$(open_m[1])\\s*>")
-                    if occursin(close_pattern, line)
-                        pop!(stack)
-                        xml_pairs[line_num] = line_num
-                    end
                 end
             end
         end
 
-        # Check for closing tags (only if not already handled by same-line close)
-        if !haskey(xml_pairs, line_num) || true  # always check for closing tags
-            for cm in eachmatch(_RE_CLOSE_TAG, line)
-                close_tag = lowercase(cm[1])
-                if close_tag == "a"
-                    continue
-                end
-                # Find matching open on stack (search from top)
-                for i in length(stack):-1:1
-                    if stack[i][1] == close_tag
-                        open_line = stack[i][2]
-                        if !haskey(xml_pairs, open_line)
-                            xml_pairs[open_line] = line_num
-                        end
-                        deleteat!(stack, i)
-                        break
+        # Match each closer once, including a same-line child closer.
+        for cm in eachmatch(_RE_CLOSE_TAG, line)
+            close_tag = lowercase(cm[1])
+            if close_tag == "a"
+                continue
+            end
+            # Find matching open on stack (search from top)
+            for i in length(stack):-1:1
+                if stack[i][1] == close_tag
+                    open_line = stack[i][2]
+                    if !haskey(xml_pairs, open_line)
+                        xml_pairs[open_line] = line_num
                     end
+                    deleteat!(stack, i)
+                    break
                 end
             end
         end
@@ -517,10 +508,11 @@ function parse_sections(text::Union{AbstractString, Vector{UInt8}})::ParseResult
         # Check for markdown heading
         level, heading, attr_id, is_heading = _parse_markdown_heading(line)
         if is_heading
+            event_start = !isempty(pending_anchor_id) && pending_anchor_line > 0 ? pending_anchor_line : line_num
             # Close any markdown sections at same or higher level
             while !isempty(md_open_stack) && md_open_stack[end][2] >= level
                 idx = md_open_stack[end][1]
-                sections[idx + 1].end_line = line_num - 1  # close at previous line
+                sections[idx + 1].end_line = event_start - 1  # exclude the next section's anchor
                 pop!(md_open_stack)
             end
 

@@ -589,5 +589,561 @@
       },
       "totalChars": 15
     }
+  },
+  {
+    "name": "anchored-sibling-html",
+    "document": "# One\nfirst\n<a id=\"two\"></a>\n# Two\nsecond",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "One",
+          "anchorId": "one",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 2,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 5,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Two",
+          "anchorId": "two",
+          "level": 1,
+          "startLine": 3,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 6,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "one": 0,
+        "two": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 41
+    }
+  },
+  {
+    "name": "anchored-sibling-comment",
+    "document": "# One\nfirst\n<!-- @id:two -->\n# Two\nsecond",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "One",
+          "anchorId": "one",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 2,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 5,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Two",
+          "anchorId": "two",
+          "level": 1,
+          "startLine": 3,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 6,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "one": 0,
+        "two": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 41
+    }
+  },
+  {
+    "name": "anchored-sibling-child",
+    "document": "# One\nfirst\n<a id=\"two\"></a>\n## Two\nsecond",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "One",
+          "anchorId": "one",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [
+            1
+          ],
+          "charCount": 36,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Two",
+          "anchorId": "two",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 5,
+          "parentIdx": 0,
+          "children": [],
+          "charCount": 6,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "one": 0,
+        "two": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 42
+    }
+  },
+  {
+    "name": "nested-same-name-inline-xml",
+    "document": "<section id=\"outer\">\n<section id=\"inner\">middle</section>\nKeep this final instruction.\n</section>",
+    "expected": {
+      "sections": [
+        {
+          "kind": "xml",
+          "tagName": "section",
+          "heading": "Outer",
+          "anchorId": "outer",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [
+            1
+          ],
+          "charCount": 67,
+          "links": []
+        },
+        {
+          "kind": "xml",
+          "tagName": "section",
+          "heading": "Inner",
+          "anchorId": "inner",
+          "level": 2,
+          "startLine": 2,
+          "endLine": 2,
+          "parentIdx": 0,
+          "children": [],
+          "charCount": 6,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "outer": 0,
+        "inner": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 97
+    }
+  },
+  {
+    "name": "nested-different-name-inline-xml",
+    "document": "<section id=\"outer\">\n<note id=\"inner\">middle</note>\nKeep this final instruction.\n</section>",
+    "expected": {
+      "sections": [
+        {
+          "kind": "xml",
+          "tagName": "section",
+          "heading": "Outer",
+          "anchorId": "outer",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [
+            1
+          ],
+          "charCount": 61,
+          "links": []
+        },
+        {
+          "kind": "xml",
+          "tagName": "note",
+          "heading": "Inner",
+          "anchorId": "inner",
+          "level": 2,
+          "startLine": 2,
+          "endLine": 2,
+          "parentIdx": 0,
+          "children": [],
+          "charCount": 6,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "outer": 0,
+        "inner": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 91
+    }
+  },
+  {
+    "name": "frontmatter-payload-toml",
+    "document": "---\ntitle = \"Example\"\n---\n# Body\nText",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Body",
+          "anchorId": "body",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "body": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title = \"Example\"",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Example"
+      },
+      "totalChars": 11
+    }
+  },
+  {
+    "name": "frontmatter-payload-yaml",
+    "document": "---\ntitle: Example\n---\n# Body\nText",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Body",
+          "anchorId": "body",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "body": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title: Example",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Example"
+      },
+      "totalChars": 11
+    }
+  },
+  {
+    "name": "frontmatter-payload-yaml-equals",
+    "document": "---\ntitle: \"Example = value\"\n---\n# Body\nText",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Body",
+          "anchorId": "body",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "body": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title: \"Example = value\"",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Example = value"
+      },
+      "totalChars": 11
+    }
+  },
+  {
+    "name": "closing-fence-backtick-info-string",
+    "document": "# Start\n```\n```python\n# Example\n```\n# Actual\nBody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Start",
+          "anchorId": "start",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 27,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Actual",
+          "anchorId": "actual",
+          "level": 1,
+          "startLine": 6,
+          "endLine": 7,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "start": 0,
+        "actual": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 49
+    }
+  },
+  {
+    "name": "closing-fence-backtick-space-tab-close",
+    "document": "# Start\n```\ncode\n``` \t\n# Actual\nBody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Start",
+          "anchorId": "start",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 14,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Actual",
+          "anchorId": "actual",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "start": 0,
+        "actual": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 36
+    }
+  },
+  {
+    "name": "closing-fence-backtick-text-suffix",
+    "document": "# Start\n```\n```x\n# Example\n```\n# Actual\nBody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Start",
+          "anchorId": "start",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 22,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Actual",
+          "anchorId": "actual",
+          "level": 1,
+          "startLine": 6,
+          "endLine": 7,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "start": 0,
+        "actual": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 44
+    }
+  },
+  {
+    "name": "closing-fence-tilde-info-string",
+    "document": "# Start\n~~~\n~~~python\n# Example\n~~~\n# Actual\nBody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Start",
+          "anchorId": "start",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 27,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Actual",
+          "anchorId": "actual",
+          "level": 1,
+          "startLine": 6,
+          "endLine": 7,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "start": 0,
+        "actual": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 49
+    }
+  },
+  {
+    "name": "closing-fence-tilde-space-tab-close",
+    "document": "# Start\n~~~\ncode\n~~~ \t\n# Actual\nBody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Start",
+          "anchorId": "start",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 14,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Actual",
+          "anchorId": "actual",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "start": 0,
+        "actual": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 36
+    }
+  },
+  {
+    "name": "closing-fence-tilde-text-suffix",
+    "document": "# Start\n~~~\n~~~x\n# Example\n~~~\n# Actual\nBody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Start",
+          "anchorId": "start",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 22,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Actual",
+          "anchorId": "actual",
+          "level": 1,
+          "startLine": 6,
+          "endLine": 7,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "start": 0,
+        "actual": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 44
+    }
   }
 ]
