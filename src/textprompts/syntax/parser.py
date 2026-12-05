@@ -245,6 +245,7 @@ def _check_form_at(
     index: int,
     form: str,
     context: str,
+    opener_line: int,
 ) -> None:
     """Verify a keyword token's surroundings match ``form``."""
     alone_before, _alone_after, alone = _is_keyword_alone_on_line(state.tokens, index)
@@ -255,19 +256,13 @@ def _check_form_at(
             line=tok.line,
             column=tok.col,
         )
-    if form == "inline":
-        # Inline: every related keyword must be on the same line as the opener.
-        # If the preceding text token contains a newline, the keyword is on a
-        # later line.
-        if index > 0:
-            prev = state.tokens[index - 1]
-            if prev.kind == "TEXT" and "\n" in prev.value:
-                raise _make_error(
-                    f"Mixed inline/block form in {context}: inline-form '{_describe(tok)}' must be on the same line as the opener",
-                    code="E_MIXED_FORM",
-                    line=tok.line,
-                    column=tok.col,
-                )
+    if form == "inline" and tok.line != opener_line:
+        raise _make_error(
+            f"Mixed inline/block form in {context}: inline-form '{_describe(tok)}' must be on the same line as the opener",
+            code="E_MIXED_FORM",
+            line=tok.line,
+            column=tok.col,
+        )
 
 
 def _parse_block_construct(state: _ParserState) -> tuple[Node, bool, str | None]:
@@ -313,7 +308,7 @@ def _parse_if(
             column=opener.col,
         )
 
-    _check_form_at(state, stop_tok, state.i, form, context)
+    _check_form_at(state, stop_tok, state.i, form, context, opener.line)
 
     body_list = body_nodes
     if form == "block":
@@ -335,7 +330,7 @@ def _parse_if(
                 line=opener.line,
                 column=opener.col,
             )
-        _check_form_at(state, else_stop, state.i, form, context)
+        _check_form_at(state, else_stop, state.i, form, context, opener.line)
         else_body_list = (
             _trim_last_text_trailing_whitespace(else_nodes)
             if form == "block"
@@ -442,7 +437,7 @@ def _parse_switch(
                     line=tok.line,
                     column=tok.col,
                 )
-            _check_form_at(state, tok, state.i, form, context)
+            _check_form_at(state, tok, state.i, form, context, opener.line)
             if tok.value in seen_cases:
                 raise _make_error(
                     f"Duplicate '{{case {tok.value}}}' in switch on '{opener.value}'",
@@ -477,7 +472,7 @@ def _parse_switch(
                     line=tok.line,
                     column=tok.col,
                 )
-            _check_form_at(state, tok, state.i, form, context)
+            _check_form_at(state, tok, state.i, form, context, opener.line)
             state.i += 1
             if form == "block" and state.i < len(state.tokens):
                 nxt = state.tokens[state.i]
@@ -531,7 +526,7 @@ def _parse_switch(
             line=opener.line,
             column=opener.col,
         )
-    _check_form_at(state, end_tok, state.i, form, context)
+    _check_form_at(state, end_tok, state.i, form, context, opener.line)
     state.i += 1
 
     if not cases:
