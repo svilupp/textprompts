@@ -363,10 +363,6 @@ function _prescan_xml(lines::Vector{<:AbstractString}, content_start::Int)
 
             # Skip <a> tags and self-closing tags
             if tag != "a" && !occursin(r"/\s*>", open_m.match * (endswith(line, "/>") ? "" : ""))
-                # Check for self-closing in the full matched portion
-                full_tag_end = open_m.offset + length(open_m.match) - 1
-                remaining = line[min(full_tag_end+1, lastindex(line)):end]
-
                 is_self_closing = endswith(strip(attrs_str), "/") || occursin("/>", open_m.match)
                 if !is_self_closing
                     attrs = _parse_tag_attrs(attrs_str)
