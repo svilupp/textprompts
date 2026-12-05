@@ -2,6 +2,9 @@ import type { MetadataMode } from "./config";
 import type { FlagDecl, VarDecl } from "./frontmatter-schema";
 import { PromptString } from "./prompt-string";
 
+// Replaced per module format in the packaged build; source uses the local loader.
+declare const __TEXTPROMPTS_NODE_ENTRY__: string | undefined;
+
 export type FrontmatterFormat = "auto" | "toml" | "yaml";
 
 /**
@@ -77,7 +80,8 @@ export class Prompt {
 
   static async fromPath(path: string, options?: PromptLoadOptions): Promise<Prompt> {
     // Dynamic import kept opaque so bundlers don't inline node:fs into core.
-    const mod = "./loaders";
+    const mod =
+      typeof __TEXTPROMPTS_NODE_ENTRY__ === "string" ? __TEXTPROMPTS_NODE_ENTRY__ : "./loaders";
     const { loadPrompt } = await import(/* @vite-ignore */ mod);
     return loadPrompt(path, options ?? {});
   }

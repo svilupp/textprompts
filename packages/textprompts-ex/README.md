@@ -10,7 +10,7 @@ Elixir port of the cross-language [`textprompts`](https://github.com/svilupp/tex
 
 ```elixir
 def deps do
-  [{:textprompts, "~> 0.1"}]
+  [{:text_prompts, "~> 0.1", hex: :textprompts}]
 end
 ```
 

@@ -14,6 +14,8 @@ const escapeTomlString = (value: string): string =>
 const tomlString = (value: string | null | undefined): string =>
   `"${escapeTomlString(value ?? "")}"`;
 
+const tomlKey = (key: string): string => (/^[A-Za-z0-9_-]+$/.test(key) ? key : tomlString(key));
+
 const tomlValue = (value: unknown): string | null => {
   if (value == null) return null;
   if (typeof value === "string") return tomlString(value);
@@ -31,6 +33,7 @@ const tomlValue = (value: unknown): string | null => {
     }
     return null;
   }
+  if (isPlainObject(value)) return tomlInlineTable(value);
   return null;
 };
 
@@ -39,7 +42,7 @@ const tomlInlineTable = (value: Record<string, unknown>): string | null => {
   for (const [k, v] of Object.entries(value)) {
     const serialized = tomlValue(v);
     if (serialized === null) return null;
-    parts.push(`${k} = ${serialized}`);
+    parts.push(`${tomlKey(k)} = ${serialized}`);
   }
   return `{ ${parts.join(", ")} }`;
 };
@@ -56,19 +59,8 @@ const isPlainObject = (v: unknown): v is Record<string, unknown> =>
 // ---------------------------------------------------------------------------
 
 const serializeTomlExtraLine = (key: string, value: unknown): string | null => {
-  if (value == null) return null;
-  if (typeof value === "string") return `${key} = ${tomlString(value)}`;
-  if (typeof value === "boolean") return `${key} = ${String(value)}`;
-  if (typeof value === "number") return `${key} = ${String(value)}`;
-  if (Array.isArray(value)) {
-    const v = tomlValue(value);
-    return v === null ? null : `${key} = ${v}`;
-  }
-  if (isPlainObject(value)) {
-    const inline = tomlInlineTable(value);
-    return inline === null ? null : `${key} = ${inline}`;
-  }
-  return null;
+  const serialized = tomlValue(value);
+  return serialized === null ? null : `${tomlKey(key)} = ${serialized}`;
 };
 
 const serializeTomlFlag = (name: string, decl: FlagDecl): string[] => {
@@ -241,6 +233,11 @@ export const savePrompt = async (
   // when no override is given. The existing behavior emits empty strings.
   const normalized: PromptMeta = {
     ...meta,
+    // PromptString retains the declared-only validation view. Inferred
+    // introspection entries must not become authored restrictions on reload.
+    flags: Object.fromEntries(
+      Object.entries(meta.flags).filter(([name]) => Object.hasOwn(content.prompt.meta.flags, name)),
+    ),
     title: meta.title ?? "",
     description: meta.description ?? "",
     version: meta.version ?? "",
