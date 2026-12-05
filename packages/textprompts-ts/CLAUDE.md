@@ -87,8 +87,9 @@ packages/textprompts-ts/
 - **Errors carry a stable string `code`** (e.g. `E_UNDECLARED_FLAG`,
   `E_NON_EXHAUSTIVE_SWITCH`, `E_EMPTY_PROMPT`). Treat the codes as part of the
   public contract; the conformance corpus pins them.
-- **`prompt.meta` is a plain JSON-serializable object** with always-present
-  `extras`, `flags`, `variables` records. No `Map`, no class instances.
+- **`prompt.meta` is a plain object** with always-present
+  `extras`, `flags`, `variables` records. Unsafe integers use `bigint`;
+  `stringifyMetadata` emits their exact JSON numeric tokens. No `Map`, no class instances.
 - **Frontmatter is TOML-first, YAML-fallback** in `auto` mode; `frontmatterFormat`
   locks the parser. `+++` delimiters are rejected on purpose. `ignore` mode does
   not parse the header at all (SPEC §4.6) — the entire file is the body, a
