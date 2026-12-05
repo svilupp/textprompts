@@ -962,4 +962,17 @@ const FIXTURES_DIR = joinpath(@__DIR__, "fixtures")
     end
 end
 
+@testset "Inline XML UTF-8 body boundaries" begin
+    for body in ["cafe", "café", "😀", "a\u0301", ""]
+        @test get_section_text("<note>" * body * "</note>", "note") == body
+    end
+end
+
+@testset "XML extraction with UTF-8 opening attributes" begin
+    for attr in ["café", "😀", "汉字", "résumé😀"]
+        @test get_section_text("<note title=\"$(attr)\">café</note>", "note") == "café"
+        @test get_section_text("<note title=\"$(attr)\">first\nmiddle\nlast</note>", "note") == "first\nmiddle\nlast"
+    end
+end
+
 include("section_metadata.jl")
