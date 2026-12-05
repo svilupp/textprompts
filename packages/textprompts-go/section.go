@@ -503,8 +503,8 @@ func detectFrontmatter(lines []string, result *ParseResult) int {
 	var format string
 
 	switch first {
-	case "---":
-		delim = "---"
+	case FrontmatterDelimiter:
+		delim = FrontmatterDelimiter
 		format = frontmatterYAML
 	case "+++":
 		delim = "+++"
@@ -516,6 +516,11 @@ func detectFrontmatter(lines []string, result *ParseResult) int {
 	for i := 1; i < len(lines); i++ {
 		if strings.TrimSpace(lines[i]) == delim {
 			raw := strings.Join(lines[1:i], "\n")
+			if delim == FrontmatterDelimiter {
+				if _, err := parseTOMLHeader(raw); err == nil {
+					format = frontmatterTOML
+				}
+			}
 			result.Frontmatter = &FrontmatterBlock{
 				Raw:       raw,
 				Format:    format,
@@ -574,19 +579,8 @@ func collectXMLBlocks(lines []string, bodyStartLine int) (blocks []xmlBlock, unc
 		}
 
 		if token, ok := parseXMLStartToken(line, lineNum); ok && !tokenIsAnchor(token) && !tokenIsSelfClosing(token) {
-			if closeStart, ok := findClosingTagStart(line, token.tagName, token.openEndCol); ok {
-				blocks = append(blocks, xmlBlock{
-					tagName:       token.tagName,
-					attrs:         token.attrs,
-					startLine:     token.startLine,
-					endLine:       lineNum,
-					openEndCol:    token.openEndCol,
-					closeStartCol: closeStart,
-				})
-			} else {
-				stack = append(stack, token)
-				unclosed[token.startLine] = token
-			}
+			stack = append(stack, token)
+			unclosed[token.startLine] = token
 		}
 
 		searchFrom := 0
@@ -1082,7 +1076,7 @@ func updateFenceState(line string, state *fenceState) bool {
 		return true
 	}
 
-	if state.marker == marker && count >= state.count {
+	if state.marker == marker && count >= state.count && strings.Trim(trimmed[count:], " \t") == "" {
 		state.active = false
 		state.marker = 0
 		state.count = 0

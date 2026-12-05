@@ -192,6 +192,18 @@ interface VarDecl {
 `variables`. That means `prompt.meta.flags` is safe to iterate over without
 null-guards.
 
+Metadata integers within JavaScript's safe range are `number`; larger signed
+64-bit integers are `bigint` in both YAML and TOML. Use `stringifyMetadata`
+(from either entry point) to serialize exact JSON number tokens. Native
+`JSON.stringify` cannot serialize `bigint`, and native `JSON.parse` may round
+these tokens; use an integer-aware JSON reader to retain their exact value.
+The CLI's `--json` output uses the same lossless serializer.
+
+```typescript
+import { stringifyMetadata } from "textprompts/core";
+const json = stringifyMetadata(prompt.meta);
+```
+
 ```typescript
 const expected = new Set(Object.keys(prompt.meta.flags));
 const passed = new Set(Object.keys(myFlags));

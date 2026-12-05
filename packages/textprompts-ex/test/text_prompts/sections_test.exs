@@ -77,6 +77,20 @@ defmodule TextPrompts.SectionsTest do
       assert {"B", true} = Sections.get_section_text(text, "child")
     end
 
+    test "nested inline XML preserves the parent's final instruction" do
+      for tag <- ["section", "note"] do
+        child = ~s(<#{tag} id="inner">middle</#{tag}>)
+        doc = ~s(<section id="outer">\n#{child}\nKeep this final instruction.\n</section>)
+        expected = child <> "\nKeep this final instruction."
+        assert {^expected, true} = Sections.get_section_text(doc, "outer")
+
+        shared_close = ~s(<section id="outer">\n#{child}last</section>)
+        expected_shared = child <> "last"
+        assert {^expected_shared, true} = Sections.get_section_text(shared_close, "outer")
+        assert {"middle", true} = Sections.get_section_text(shared_close, "inner")
+      end
+    end
+
     test "preserves XML content on opening and closing lines" do
       for {text, expected} <- [
             {"<note>cafe</note>", "cafe"},

@@ -135,6 +135,7 @@ describe("core purity", () => {
       resolve(srcDir, "errors.ts"),
       resolve(srcDir, "frontmatter-schema.ts"),
       resolve(srcDir, "models.ts"),
+      resolve(srcDir, "metadata-json.ts"),
       resolve(srcDir, "parser-core.ts"),
       resolve(srcDir, "path-utils.ts"),
       resolve(srcDir, "prompt-string.ts"),

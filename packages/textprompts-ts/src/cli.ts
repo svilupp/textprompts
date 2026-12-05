@@ -2,6 +2,7 @@
 import { argv, exit, stderr, stdout } from "node:process";
 
 import { TextPromptsError } from "./errors";
+import { stringifyMetadata } from "./metadata-json";
 import { loadPrompt } from "./loaders";
 import type { FrontmatterFormat, PromptLoadOptions } from "./models";
 
@@ -57,7 +58,7 @@ const parseArgs = () => {
     if (frontmatterFormat !== undefined) opts.frontmatterFormat = frontmatterFormat;
     const prompt = await loadPrompt(file, opts);
     if (json) {
-      stdout.write(`${JSON.stringify(prompt.meta ?? {}, null, 2)}\n`);
+      stdout.write(`${stringifyMetadata(prompt.meta)}\n`);
     } else {
       stdout.write(`${prompt.toString()}\n`);
     }
