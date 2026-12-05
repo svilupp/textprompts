@@ -33,7 +33,20 @@ func parseFile(path string, mode MetadataMode) (*Prompt, error) {
 
 // parseString parses prompt content from a string.
 func parseString(content string, mode MetadataMode, sourcePath string) (*Prompt, error) {
+	return parseContent(content, mode, sourcePath, nil)
+}
+
+// parseSectionString uses file metadata without inspecting sibling templates.
+func parseSectionString(content, selectedBody string, mode MetadataMode, sourcePath string) (*Prompt, error) {
+	return parseContent(content, mode, sourcePath, &selectedBody)
+}
+
+func parseContent(content string, mode MetadataMode, sourcePath string, selectedBody *string) (*Prompt, error) {
 	normalizedContent := normalizeNewlines(content)
+	bodyContent := normalizedContent
+	if selectedBody != nil {
+		bodyContent = normalizeNewlines(*selectedBody)
+	}
 	prompt := &Prompt{
 		Path: sourcePath,
 	}
@@ -43,7 +56,7 @@ func parseString(content string, mode MetadataMode, sourcePath string) (*Prompt,
 		if WarnOnIgnoredMetadata() && looksLikeFrontmatter(normalizedContent) {
 			ignoredMetadataWarner(ignoredMetadataWarningMessage)
 		}
-		prompt.Prompt = NewPromptString(dedent(normalizedContent))
+		prompt.Prompt = NewPromptString(dedent(bodyContent))
 		// Set title from filename if available
 		if sourcePath != "" {
 			title := titleFromSourcePath(sourcePath)
@@ -73,7 +86,7 @@ func parseString(content string, mode MetadataMode, sourcePath string) (*Prompt,
 			return nil, NewMissingMetadataError(sourcePath)
 		}
 		// ALLOW mode - use content as body, set title from filename
-		prompt.Prompt = NewPromptString(dedent(normalizedContent))
+		prompt.Prompt = NewPromptString(dedent(bodyContent))
 		if sourcePath != "" {
 			title := titleFromSourcePath(sourcePath)
 			prompt.Meta.Title = &title
@@ -102,6 +115,9 @@ func parseString(content string, mode MetadataMode, sourcePath string) (*Prompt,
 	if prompt.Meta.Title == nil && sourcePath != "" {
 		title := titleFromSourcePath(sourcePath)
 		prompt.Meta.Title = &title
+	}
+	if selectedBody != nil {
+		body = bodyContent
 	}
 	prompt.Prompt = NewPromptString(dedent(body))
 

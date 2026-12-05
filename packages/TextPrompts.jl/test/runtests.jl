@@ -922,3 +922,5 @@ const FIXTURES_DIR = joinpath(@__DIR__, "fixtures")
         end
     end
 end
+
+include("section_metadata.jl")

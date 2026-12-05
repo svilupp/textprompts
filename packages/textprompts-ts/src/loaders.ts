@@ -3,11 +3,12 @@ import { resolve } from "node:path";
 
 import { FileMissingError, TextPromptsError } from "./errors";
 import type { Prompt, PromptLoadOptions } from "./models";
-import { parseFile, parseString } from "./parser";
+import { parseFile } from "./parser";
+import { parseSectionString } from "./parser-core";
 import { getSectionText } from "./sections";
 
 /**
- * Load the body text of a specific XML section from a file as a Prompt.
+ * Load a section body with metadata from the original file header.
  *
  * Useful for storing multiple prompt versions in one file using XML tags:
  * ```
@@ -43,7 +44,7 @@ export const loadSection = async (
     throw new TextPromptsError(`Section '${anchorId}' not found in ${path}`);
   }
 
-  return parseString(sectionText, path, options);
+  return parseSectionString(content, sectionText, path, options);
 };
 
 export const loadPrompt = async (
