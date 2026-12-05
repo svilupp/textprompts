@@ -109,3 +109,17 @@ defmodule TextPromptsTest do
     end
   end
 end
+
+defmodule TextPrompts.InstallationTest do
+  use ExUnit.Case, async: true
+
+  test "README dependency uses the OTP app and the Hex package names" do
+    readme = File.read!(Path.expand("../README.md", __DIR__))
+    [_, dependencies] = Regex.run(~r/def deps do\s*(\[.*?\])\s*end/s, readme)
+    {deps, _} = Code.eval_string(dependencies)
+    project = TextPrompts.MixProject.project()
+    assert [{app, "~> 0.1", opts}] = deps
+    assert app == project[:app]
+    assert Atom.to_string(opts[:hex]) == project[:package][:name]
+  end
+end

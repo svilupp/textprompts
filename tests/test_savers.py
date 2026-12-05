@@ -253,10 +253,12 @@ def test_save_toml_top_level_extras_object_raises(tmp_path: Path) -> None:
         save_prompt(file_path, prompt, format="toml")
 
 
-def test_save_toml_top_level_extras_nested_dict_raises(tmp_path: Path) -> None:
-    """Nested dict beyond inline-table depth cannot be serialized to TOML."""
+def test_save_toml_top_level_extras_nested_unsupported_value_raises(
+    tmp_path: Path,
+) -> None:
+    """Unsupported values are rejected even inside nested inline tables."""
     file_path = tmp_path / "p.txt"
-    prompt = _make_prompt_with_extras(file_path, {"bad": {"a": {"b": {"c": 1}}}})
+    prompt = _make_prompt_with_extras(file_path, {"bad": {"a": {"b": {"c": object()}}}})
     with pytest.raises(
         TextPromptsError,
         match=r"Cannot serialize top-level extras key 'bad' to TOML",
