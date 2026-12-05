@@ -462,5 +462,130 @@
       },
       "totalChars": 27
     }
+  },
+  {
+    "name": "anchored-sibling-html",
+    "document": "# One\nfirst\n<a id=\"two\"></a>\n# Two\nsecond",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "One",
+          "anchorId": "one",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 2,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 5,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Two",
+          "anchorId": "two",
+          "level": 1,
+          "startLine": 3,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 6,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "one": 0,
+        "two": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 41
+    }
+  },
+  {
+    "name": "anchored-sibling-comment",
+    "document": "# One\nfirst\n<!-- @id:two -->\n# Two\nsecond",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "One",
+          "anchorId": "one",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 2,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 5,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Two",
+          "anchorId": "two",
+          "level": 1,
+          "startLine": 3,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 6,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "one": 0,
+        "two": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 41
+    }
+  },
+  {
+    "name": "anchored-sibling-child",
+    "document": "# One\nfirst\n<a id=\"two\"></a>\n## Two\nsecond",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "One",
+          "anchorId": "one",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [
+            1
+          ],
+          "charCount": 36,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Two",
+          "anchorId": "two",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 5,
+          "parentIdx": 0,
+          "children": [],
+          "charCount": 6,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "one": 0,
+        "two": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 42
+    }
   }
 ]

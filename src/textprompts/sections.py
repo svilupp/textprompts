@@ -275,8 +275,8 @@ def parse_sections(text: str | bytes | bytearray) -> ParseResult:
                 lines,
                 stack,
                 level,
-                line_num - 1,
-                _line_end_col(lines, line_num - 1),
+                event_start_line - 1,
+                _line_end_col(lines, event_start_line - 1),
             )
 
             start_line = pending.start_line if pending is not None else line_num

@@ -907,3 +907,11 @@ const FIXTURES_DIR = joinpath(@__DIR__, "fixtures")
         end
     end
 end
+
+@testset "Anchored sibling bodies" begin
+    for anchor in ["<a id=\"two\"></a>", "<!-- @id:two -->"]
+        doc = "# One\nfirst\n$(anchor)\n# Two\nsecond"
+        @test get_section_text(doc, "one") == "first"
+        @test get_section_text(doc, "two") == "second"
+    end
+end
