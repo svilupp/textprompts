@@ -518,6 +518,19 @@ const FIXTURES_DIR = joinpath(@__DIR__, "fixtures")
             @test_throws TextPrompts.EmptyContentError from_string("   \n\t  ")
         end
 
+        @testset "strict mode validates authored fields before title defaults" begin
+            mktempdir() do dir
+                path = joinpath(dir, "catalog.txt")
+                for title_line in ("", "title = \"\"\n", "title = \"   \"\n")
+                    source = "---\n" * title_line * "description = \"d\"\nversion = \"1\"\n---\nBody"
+                    write(path, source)
+                    @test_throws TextPrompts.MissingMetadataError load_prompt(path; meta=:strict)
+                    @test_throws TextPrompts.MissingMetadataError from_string(source; meta=:strict)
+                    @test load_prompt(path; meta=:allow).prompt == "Body"
+                end
+            end
+        end
+
         @testset "strict mode requires metadata" begin
             @test_throws TextPrompts.MissingMetadataError from_string("Just body"; meta=:strict)
         end
