@@ -241,10 +241,7 @@ defmodule TextPrompts.Saver do
   # ---------------------------------------------------------------------------
 
   defp yaml_line({key, value}) do
-    case yaml_value(value) do
-      :skip -> nil
-      formatted -> "#{key}: #{formatted}"
-    end
+    "#{key}: #{yaml_value(value)}"
   end
 
   defp yaml_value(nil), do: "null"
