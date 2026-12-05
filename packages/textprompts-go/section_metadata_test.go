@@ -16,7 +16,7 @@ func TestSectionFileMetadata(t *testing.T) {
 	}
 	for _, header := range headers {
 		source := "---\n" + header + "\n---\n# Heading {heading_var}\n<note id=\"chosen\">\nHello {name}\n</note>\n<note id=\"other\">Other {unrelated}</note>"
-		if err := os.WriteFile(path, []byte(source), 0600); err != nil {
+		if err := os.WriteFile(path, []byte(source), 0o600); err != nil {
 			t.Fatal(err)
 		}
 		for _, mode := range []MetadataMode{ModeAllow, ModeStrict} {
@@ -38,13 +38,13 @@ func TestSectionFileMetadata(t *testing.T) {
 		}
 	}
 	literal := "---\ntitle = \"Inner\"\ndescription = \"Inner\"\nversion = \"1\"\n---\nHello {name}"
-	if err := os.WriteFile(path, []byte("<note id=\"literal\">"+literal+"</note>"), 0600); err != nil {
+	if err := os.WriteFile(path, []byte("<note id=\"literal\">"+literal+"</note>"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	_, err := LoadSection(path, "literal", WithMetadataMode(ModeStrict))
+	_, strictErr := LoadSection(path, "literal", WithMetadataMode(ModeStrict))
 	var missing *MissingMetadataError
-	if !errors.As(err, &missing) {
-		t.Fatalf("strict missing outer metadata: %v", err)
+	if !errors.As(strictErr, &missing) {
+		t.Fatalf("strict missing outer metadata: %v", strictErr)
 	}
 	for _, mode := range []MetadataMode{ModeAllow, ModeIgnore} {
 		prompt, err := LoadSection(path, "literal", WithMetadataMode(mode))
@@ -56,7 +56,7 @@ func TestSectionFileMetadata(t *testing.T) {
 			t.Fatalf("inner header must remain body: %q, %#v, %v", rendered, prompt.Meta, err)
 		}
 	}
-	if err := os.WriteFile(path, []byte("---\n"+headers[0]+"\n---\n<note id=\"literal\">"+literal+"</note>"), 0600); err != nil {
+	if err := os.WriteFile(path, []byte("---\n"+headers[0]+"\n---\n<note id=\"literal\">"+literal+"</note>"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	prompt, err := LoadSection(path, "literal", WithMetadataMode(ModeStrict))
