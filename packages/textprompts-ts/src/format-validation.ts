@@ -22,7 +22,7 @@
  * ignored per §5.7.
  */
 
-import type { Node } from "./ast";
+import type { Node, SwitchNode } from "./ast";
 import { FormatError } from "./errors";
 import type { FlagDecl } from "./frontmatter-schema";
 import type { PromptMeta } from "./models";
@@ -38,6 +38,8 @@ const RESERVED_KEYWORDS: ReadonlySet<string> = new Set([
 ]);
 
 export interface RequiredRefs {
+  /** Individual switch occurrences for load-time exhaustiveness validation. */
+  readonly switchNodes: SwitchNode[];
   /** Flags referenced via `{if foo}` (boolean usage). */
   readonly flags: Set<string>;
   /**
@@ -67,6 +69,7 @@ const walk = (nodes: ReadonlyArray<Node>, refs: RequiredRefs): void => {
         if (node.elseBody !== undefined) walk(node.elseBody, refs);
         break;
       case "switch": {
+        refs.switchNodes.push(node);
         let cases = refs.switches.get(node.flag);
         if (cases === undefined) {
           cases = new Set<string>();
@@ -97,6 +100,7 @@ const walk = (nodes: ReadonlyArray<Node>, refs: RequiredRefs): void => {
  */
 export const collectRequiredRefs = (ast: ReadonlyArray<Node>): RequiredRefs => {
   const refs: RequiredRefs = {
+    switchNodes: [],
     flags: new Set<string>(),
     switches: new Map<string, Set<string>>(),
     switchesWithElse: new Set<string>(),
