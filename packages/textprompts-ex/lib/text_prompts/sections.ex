@@ -52,6 +52,7 @@ defmodule TextPrompts.Sections do
   and punctuation runs collapse into a single `_`.
   """
 
+  alias TextPrompts.Frontmatter.Toml
   alias TextPrompts.Sections.{FrontmatterBlock, Link, ParseResult, Section}
 
   @kind_preamble "preamble"
@@ -699,7 +700,7 @@ defmodule TextPrompts.Sections do
 
         format =
           if delimiter == "---" do
-            case TextPrompts.Frontmatter.Toml.parse(raw) do
+            case Toml.parse(raw) do
               {:ok, _} -> "toml"
               {:error, _} -> "yaml"
             end
