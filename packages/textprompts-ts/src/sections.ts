@@ -1000,7 +1000,7 @@ const updateFenceState = (line: string, state: FenceState): boolean => {
     return true;
   }
 
-  if (state.marker === marker && count >= state.count) {
+  if (state.marker === marker && count >= state.count && /^[ \t]*$/.test(trimmed.slice(count))) {
     state.active = false;
     state.marker = "";
     state.count = 0;
@@ -1249,14 +1249,11 @@ const trimRightCr = (line: string): string => (line.endsWith("\r") ? line.slice(
 export const getSectionText = (text: string | Uint8Array, anchorId: string): string | null => {
   const source = coerceText(text);
   const result = parseSections(source);
-  let section = result.sections.find((s) => s.anchorId === anchorId);
-  if (!section) {
-    const normalizedQuery = normalizeAnchorId(anchorId);
-    section = result.sections.find((s) => normalizeAnchorId(s.anchorId) === normalizedQuery);
-  }
-  if (!section) {
+  const query = Object.hasOwn(result.anchors, anchorId) ? anchorId : normalizeAnchorId(anchorId);
+  if (!Object.hasOwn(result.anchors, query)) {
     return null;
   }
+  const section = result.sections[result.anchors[query]];
   return sliceSectionContent(source, section);
 };
 

@@ -1,0 +1,33 @@
+{
+  "variables": {
+    "array": [
+      true,
+      null,
+      1,
+      {
+        "x": "y"
+      },
+      [
+        "x",
+        null,
+        "z"
+      ],
+      []
+    ],
+    "empty": [],
+    "object": {
+      "a": 1
+    },
+    "nested": [
+      [
+        1,
+        2
+      ],
+      [
+        null,
+        true
+      ],
+      {}
+    ]
+  }
+}

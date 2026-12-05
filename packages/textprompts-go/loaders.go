@@ -43,7 +43,7 @@ func LoadPrompt(path string, opts ...LoadOption) (*Prompt, error) {
 	return parseFile(path, *mode)
 }
 
-// LoadSection loads a specific section from a prompt file by anchor ID.
+// LoadSection loads a section body by anchor ID, retaining the file metadata.
 func LoadSection(path, anchorID string, opts ...LoadOption) (*Prompt, error) {
 	options := defaultLoadOptions()
 	for _, opt := range opts {
@@ -80,5 +80,5 @@ func LoadSection(path, anchorID string, opts ...LoadOption) (*Prompt, error) {
 		}
 	}
 
-	return parseString(sectionText, *mode, absPath)
+	return parseSectionString(string(data), sectionText, *mode, absPath)
 }

@@ -27,7 +27,9 @@ export interface PromptMeta {
   description?: string | null;
   /**
    * Additional frontmatter fields not part of the standard set. Preserves
-   * original types (booleans, numbers, arrays, nested objects). Always
+   * original types (booleans, numbers, arrays, nested objects). Integers
+   * outside the safe JavaScript number range use bigint; serialize metadata
+   * with stringifyMetadata for exact JSON integer tokens. Always
    * present (empty object when no custom fields are declared).
    */
   extras: Record<string, unknown>;

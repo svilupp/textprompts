@@ -7,28 +7,21 @@ import (
 	"strings"
 )
 
-// placeholderPattern matches {name}, {}, or {name:format} placeholders.
-// Captures the placeholder name in group 1.
-var placeholderPattern = regexp.MustCompile(`\{([^}:]*)(?::[^}]*)?\}`)
+// Match escapes and placeholders in source order, before adjacent braces
+// can be interpreted as a different token.
+var placeholderPattern = regexp.MustCompile(`\{\{|\}\}|\{([^{}:]*)(?::[^{}]*)?\}`)
 
 // ExtractPlaceholders finds all placeholder names in a template string.
 // Returns a sorted slice of unique placeholder names.
 func ExtractPlaceholders(text string) []string {
-	// Remove escaped braces so they don't interfere with placeholder matching
-	// {{ becomes empty, }} becomes empty
-	// This correctly handles cases like {{{key}}} -> {key}
-	temp := strings.ReplaceAll(text, "{{", "")
-	temp = strings.ReplaceAll(temp, "}}", "")
-
-	// Find all matches
-	matches := placeholderPattern.FindAllStringSubmatch(temp, -1)
+	matches := placeholderPattern.FindAllStringSubmatch(text, -1)
 
 	// Collect unique placeholder names
 	seen := make(map[string]struct{})
 	var placeholders []string
 
 	for _, match := range matches {
-		if len(match) >= 2 {
+		if match[0] != "{{" && match[0] != "}}" {
 			name := strings.TrimSpace(match[1])
 			if _, exists := seen[name]; !exists {
 				seen[name] = struct{}{}
@@ -87,13 +80,11 @@ func validateFormatBindings(placeholders []string, args []interface{}, values ma
 }
 
 func countEmptyPlaceholders(text string) int {
-	temp := strings.ReplaceAll(text, "{{", "")
-	temp = strings.ReplaceAll(temp, "}}", "")
-	matches := placeholderPattern.FindAllStringSubmatch(temp, -1)
+	matches := placeholderPattern.FindAllStringSubmatch(text, -1)
 
 	count := 0
 	for _, match := range matches {
-		if len(match) >= 2 && strings.TrimSpace(match[1]) == "" {
+		if match[0] != "{{" && match[0] != "}}" && strings.TrimSpace(match[1]) == "" {
 			count++
 		}
 	}

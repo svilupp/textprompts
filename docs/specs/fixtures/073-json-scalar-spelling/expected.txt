@@ -1,0 +1,1 @@
+true|false|null|{token}|42|1.25

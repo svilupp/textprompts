@@ -1001,13 +1001,12 @@ func humanizeIdentifier(value string) string {
 // Returns the section content and true when found; otherwise returns "", false.
 func GetSectionText(text, anchorID string) (string, bool) {
 	result := ParseSections([]byte(text))
-	normalizedQuery := NormalizeAnchorID(anchorID)
-
-	for i := range result.Sections {
-		section := &result.Sections[i]
-		if section.AnchorID == anchorID || NormalizeAnchorID(section.AnchorID) == normalizedQuery {
-			return SliceSectionContent(text, section), true
-		}
+	idx, ok := result.Anchors[anchorID]
+	if !ok {
+		idx, ok = result.Anchors[NormalizeAnchorID(anchorID)]
+	}
+	if ok {
+		return SliceSectionContent(text, &result.Sections[idx]), true
 	}
 
 	return "", false
@@ -1082,7 +1081,7 @@ func updateFenceState(line string, state *fenceState) bool {
 		return true
 	}
 
-	if state.marker == marker && count >= state.count {
+	if state.marker == marker && count >= state.count && strings.Trim(trimmed[count:], " \t") == "" {
 		state.active = false
 		state.marker = 0
 		state.count = 0
