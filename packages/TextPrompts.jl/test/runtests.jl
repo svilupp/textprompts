@@ -944,8 +944,6 @@ const FIXTURES_DIR = joinpath(@__DIR__, "fixtures")
     end
 end
 
-include("section_metadata.jl")
-
 @testset "Inline XML UTF-8 body boundaries" begin
     for body in ["cafe", "café", "😀", "a\u0301", ""]
         @test get_section_text("<note>" * body * "</note>", "note") == body
@@ -958,6 +956,8 @@ end
         @test get_section_text("<note title=\"$(attr)\">first\nmiddle\nlast</note>", "note") == "first\nmiddle\nlast"
     end
 end
+
+include("section_metadata.jl")
 
 @testset "Anchored sibling bodies" begin
     for anchor in ["<a id=\"two\"></a>", "<!-- @id:two -->"]
