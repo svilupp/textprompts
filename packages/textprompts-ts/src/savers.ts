@@ -20,12 +20,12 @@ const tomlValue = (value: unknown): string | null => {
   if (value == null) return null;
   if (typeof value === "string") return tomlString(value);
   if (typeof value === "boolean") return String(value);
-  if (typeof value === "number") return String(value);
+  if (typeof value === "number" || typeof value === "bigint") return String(value);
   if (Array.isArray(value)) {
     if (value.every((v) => typeof v === "string")) {
       return `[${value.map((v) => tomlString(v as string)).join(", ")}]`;
     }
-    if (value.every((v) => typeof v === "number")) {
+    if (value.every((v) => typeof v === "number" || typeof v === "bigint")) {
       return `[${(value as number[]).map(String).join(", ")}]`;
     }
     if (value.every((v) => typeof v === "boolean")) {
