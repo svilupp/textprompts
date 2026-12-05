@@ -928,3 +928,10 @@ end
         @test get_section_text("<note>" * body * "</note>", "note") == body
     end
 end
+
+@testset "XML extraction with UTF-8 opening attributes" begin
+    for attr in ["café", "😀", "汉字", "résumé😀"]
+        @test get_section_text("<note title=\"$(attr)\">café</note>", "note") == "café"
+        @test get_section_text("<note title=\"$(attr)\">first\nmiddle\nlast</note>", "note") == "first\nmiddle\nlast"
+    end
+end
