@@ -48,6 +48,7 @@ class RequiredRefs:
             exhaustiveness check.
     """
 
+    switches: list[SwitchNode] = field(default_factory=list)
     flags: dict[str, FlagKind] = field(default_factory=dict)
     enum_cases: dict[str, frozenset[str]] = field(default_factory=dict)
     variables: frozenset[str] = field(default_factory=frozenset)
@@ -61,6 +62,7 @@ def _walk(
     switch_cases: dict[str, set[str]],
     switches_with_else: set[str],
     variables: set[str],
+    switches: list[SwitchNode],
 ) -> None:
     for node in nodes:
         if isinstance(node, VariableNode):
@@ -74,6 +76,7 @@ def _walk(
                 switch_cases=switch_cases,
                 switches_with_else=switches_with_else,
                 variables=variables,
+                switches=switches,
             )
             if node.else_body is not None:
                 _walk(
@@ -82,9 +85,11 @@ def _walk(
                     switch_cases=switch_cases,
                     switches_with_else=switches_with_else,
                     variables=variables,
+                    switches=switches,
                 )
             continue
         if isinstance(node, SwitchNode):
+            switches.append(node)
             cases = switch_cases.setdefault(node.flag, set())
             for branch in node.cases:
                 cases.add(branch.value)
@@ -94,6 +99,7 @@ def _walk(
                     switch_cases=switch_cases,
                     switches_with_else=switches_with_else,
                     variables=variables,
+                    switches=switches,
                 )
             if node.else_body is not None:
                 switches_with_else.add(node.flag)
@@ -103,6 +109,7 @@ def _walk(
                     switch_cases=switch_cases,
                     switches_with_else=switches_with_else,
                     variables=variables,
+                    switches=switches,
                 )
             continue
         # TextNode: no refs to collect.
@@ -124,6 +131,7 @@ def collect_required_refs(ast: Sequence[Node]) -> RequiredRefs:
     switch_cases: dict[str, set[str]] = {}
     switches_with_else: set[str] = set()
     variables: set[str] = set()
+    switches: list[SwitchNode] = []
 
     _walk(
         ast,
@@ -131,6 +139,7 @@ def collect_required_refs(ast: Sequence[Node]) -> RequiredRefs:
         switch_cases=switch_cases,
         switches_with_else=switches_with_else,
         variables=variables,
+        switches=switches,
     )
 
     # A flag name may appear as either {if foo} or {switch foo}, never both.
@@ -154,6 +163,7 @@ def collect_required_refs(ast: Sequence[Node]) -> RequiredRefs:
     }
 
     return RequiredRefs(
+        switches=switches,
         flags=flags,
         enum_cases=enum_cases,
         variables=frozenset(variables),
