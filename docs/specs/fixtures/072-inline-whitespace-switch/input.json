@@ -1,0 +1,9 @@
+{
+  "flags": {
+    "tier": "free"
+  },
+  "variables": {
+    "first": "A",
+    "last": "B"
+  }
+}

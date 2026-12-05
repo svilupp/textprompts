@@ -37,7 +37,8 @@ const renderNode = (node: Node, inputs: FormatInputs): string => {
     case "variable": {
       // Validation should have caught missing variables already; fall through
       // to `String(undefined)` only as a defensive default — but in practice
-      // `validateInputs` runs first. Keep the contract: `String(value)`.
+      // `validateInputs` runs first. SPEC §5.2 pins String(value) spellings
+      // for JSON scalars, arrays and plain objects across ports.
       const value = inputs.variables[node.name];
       return String(value);
     }

@@ -1,0 +1,10 @@
+{
+  "variables": {
+    "truth": true,
+    "falsehood": false,
+    "nothing": null,
+    "text": "{token}",
+    "integer": 42,
+    "fraction": 1.25
+  }
+}
