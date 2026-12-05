@@ -74,6 +74,10 @@ class Prompt(BaseModel):
     # values still flow through the `{else}`-aware implicit-mode check).
     # Mirrors the TS port's ``cloneMetaForValidation`` in ``parser-core.ts``.
     _validation_meta: Union["PromptMeta", None] = PrivateAttr(default=None)
+    # Original inferred records and shapes, kept outside public metadata.
+    _inferred_flags: dict[str, tuple[FlagDecl, dict[str, Any]]] = PrivateAttr(
+        default_factory=dict
+    )
 
     @classmethod
     def from_path(

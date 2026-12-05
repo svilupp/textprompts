@@ -13,19 +13,17 @@ defmodule TextPrompts.Saver do
 
   ## Emission scope
 
-  Both emitters are tiny, hand-rolled, and intentionally limited to the
-  shape `TextPrompts.PromptMeta` actually produces:
+  Both emitters preserve scalar values and recursively serialize lists
+  and maps with string keys. The `extras` map becomes top-level fields.
+  TOML uses tables and arrays of tables and encodes each key as a literal segment;
+  YAML uses flow collections and quoted strings.
 
-    * scalar values: `String.t()`, `integer()`, `float()`,
-      `boolean()`, `nil` (YAML only — TOML has no null and these
-      keys are omitted),
-    * lists of those scalars,
-    * the `extras` map is flattened into top-level keys (matching
-      Python's saver).
-
-  YAML also emits nested maps and lists recursively. Unsupported YAML
-  values return an invalid-metadata error before writing the file.
-  Nested maps and other complex shapes remain skipped for TOML.
+  TOML has no null: top-level `nil` values are omitted for compatibility,
+  while nested `nil` values return an invalid-metadata error. YAML preserves
+  `nil` as null. Unsupported values or nested non-string mapping keys return
+  an invalid-metadata error before writing either format. TOML output is
+  checked against the bundled parser before writing; incompatible array
+  shapes are rejected instead of producing an unreadable or lossy file.
 
   ## Telemetry
 
@@ -34,6 +32,7 @@ defmodule TextPrompts.Saver do
       resolved frontmatter format.
   """
 
+  alias TextPrompts.Frontmatter.Toml
   alias TextPrompts.{Prompt, PromptMeta}
 
   @doc """
@@ -175,11 +174,22 @@ defmodule TextPrompts.Saver do
   # ---------------------------------------------------------------------------
 
   defp render_header(pairs, :toml) do
-    pairs
-    |> Enum.map(&toml_line/1)
-    |> Enum.reject(&is_nil/1)
-    |> Enum.map(&[&1, "\n"])
-    |> IO.iodata_to_binary()
+    pairs = Enum.reject(pairs, fn {_key, value} -> is_nil(value) end)
+    header = pairs |> toml_table([]) |> IO.iodata_to_binary()
+    expected = Map.new(pairs, fn {key, value} -> {key, toml_roundtrip_value(value)} end)
+
+    # Never complete a save if the current parser rejects or loses metadata.
+    case Toml.parse(header) do
+      {:ok, ^expected} ->
+        header
+
+      {:ok, _metadata} ->
+        raise TextPrompts.Error.InvalidMetadata,
+          reason: "TOML parser cannot round-trip these metadata values"
+
+      {:error, error} ->
+        raise error
+    end
   end
 
   defp render_header(pairs, :yaml) do
@@ -190,51 +200,108 @@ defmodule TextPrompts.Saver do
     |> IO.iodata_to_binary()
   end
 
+  defp toml_roundtrip_value(%Date{} = date), do: Date.to_iso8601(date)
+  defp toml_roundtrip_value(%DateTime{} = dt), do: DateTime.to_iso8601(dt)
+  defp toml_roundtrip_value(list) when is_list(list), do: Enum.map(list, &toml_roundtrip_value/1)
+
+  defp toml_roundtrip_value(map) when is_map(map) do
+    Map.new(map, fn {key, value} -> {key, toml_roundtrip_value(value)} end)
+  end
+
+  defp toml_roundtrip_value(value), do: value
+
+  defp toml_table(pairs, path) do
+    {values, tables} =
+      Enum.split_with(pairs, fn {_key, value} ->
+        not toml_table_value?(value) and not toml_table_array?(value)
+      end)
+
+    fields = Enum.map(values, fn {key, value} -> [toml_line({key, value}), "\n"] end)
+
+    sections =
+      Enum.map(tables, fn {key, value} ->
+        child_path = path ++ [key]
+        name = Enum.map_join(child_path, ".", &toml_key/1)
+
+        if toml_table_value?(value) do
+          ["\n[", name, "]\n", toml_table(Enum.sort(value), child_path)]
+        else
+          Enum.map(value, fn table ->
+            # The parser requires a comment for an otherwise empty array entry.
+            body =
+              if map_size(table) == 0,
+                do: "# Empty table\n",
+                else: toml_table(Enum.sort(table), child_path)
+
+            ["\n[[", name, "]]\n", body]
+          end)
+        end
+      end)
+
+    [fields, sections]
+  end
+
+  defp toml_map?(value), do: is_map(value) and not is_struct(value)
+  defp toml_table_value?(value), do: toml_map?(value) and map_size(value) > 0
+  defp toml_table_array?([]), do: false
+  defp toml_table_array?(list) when is_list(list), do: Enum.all?(list, &toml_map?/1)
+  defp toml_table_array?(_value), do: false
+
   defp toml_line({key, value}) do
-    case toml_scalar(value) do
-      :skip -> nil
-      formatted -> "#{key} = #{formatted}"
-    end
+    "#{toml_key(key)} = #{toml_value(value)}"
   end
 
-  defp toml_scalar(nil), do: :skip
-  defp toml_scalar(true), do: "true"
-  defp toml_scalar(false), do: "false"
-  defp toml_scalar(value) when is_integer(value), do: Integer.to_string(value)
-  defp toml_scalar(value) when is_float(value), do: Float.to_string(value)
-
-  defp toml_scalar(value) when is_binary(value) do
-    "\"#{escape_toml(value)}\""
+  defp toml_key(key) when is_binary(key) do
+    if Regex.match?(~r/\A[A-Za-z0-9_-]+\z/, key), do: key, else: toml_value(key)
   end
 
-  defp toml_scalar(%Date{} = date), do: "\"#{Date.to_iso8601(date)}\""
-  defp toml_scalar(%DateTime{} = dt), do: "\"#{DateTime.to_iso8601(dt)}\""
-
-  defp toml_scalar(list) when is_list(list) do
-    if Enum.all?(list, &toml_primitive?/1) do
-      items = Enum.map_join(list, ", ", &toml_scalar/1)
-      "[#{items}]"
-    else
-      :skip
-    end
+  defp toml_key(key) do
+    raise TextPrompts.Error.InvalidMetadata,
+      field: inspect(key),
+      reason: "TOML mapping keys must be strings"
   end
 
-  defp toml_scalar(_), do: :skip
+  defp toml_value(true), do: "true"
+  defp toml_value(false), do: "false"
+  defp toml_value(value) when is_integer(value), do: Integer.to_string(value)
+  defp toml_value(value) when is_float(value), do: Float.to_string(value)
+  defp toml_value(value) when is_binary(value), do: "\"#{escape_toml(value)}\""
+  defp toml_value(%Date{} = date), do: "\"#{Date.to_iso8601(date)}\""
+  defp toml_value(%DateTime{} = dt), do: "\"#{DateTime.to_iso8601(dt)}\""
 
-  defp toml_primitive?(value)
-       when is_binary(value) or is_integer(value) or is_float(value) or is_boolean(value),
-       do: true
+  defp toml_value(list) when is_list(list) do
+    "[#{Enum.map_join(list, ", ", &toml_value/1)}]"
+  end
 
-  defp toml_primitive?(_), do: false
+  defp toml_value(map) when is_map(map) and not is_struct(map) do
+    items =
+      map
+      |> Enum.sort_by(fn {key, _} -> key end)
+      |> Enum.map_join(", ", fn {key, value} -> "#{toml_key(key)} = #{toml_value(value)}" end)
+
+    "{#{items}}"
+  end
+
+  defp toml_value(value) do
+    raise TextPrompts.Error.InvalidMetadata,
+      reason: "unsupported TOML metadata value: #{inspect(value)}"
+  end
 
   defp escape_toml(text) do
-    text
-    |> String.replace("\\", "\\\\")
-    |> String.replace("\"", "\\\"")
-    |> String.replace("\n", "\\n")
-    |> String.replace("\r", "\\r")
-    |> String.replace("\t", "\\t")
+    text |> String.to_charlist() |> Enum.map_join(&escape_toml_char/1)
   end
+
+  defp escape_toml_char(?\\), do: "\\\\"
+  defp escape_toml_char(?\"), do: "\\\""
+  defp escape_toml_char(?\n), do: "\\n"
+  defp escape_toml_char(?\r), do: "\\r"
+  defp escape_toml_char(?\t), do: "\\t"
+
+  defp escape_toml_char(char) when char < 0x20 or char == 0x7F do
+    "\\u" <> (char |> Integer.to_string(16) |> String.pad_leading(4, "0"))
+  end
+
+  defp escape_toml_char(char), do: <<char::utf8>>
 
   # ---------------------------------------------------------------------------
   # YAML emitter

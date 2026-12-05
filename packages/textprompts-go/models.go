@@ -69,21 +69,21 @@ func validateStrictMetadata(m PromptMeta) error {
 	var missing []string
 	var empty []string
 
-	if m.Title == nil || *m.Title == "" {
+	if m.Title == nil || strings.TrimSpace(*m.Title) == "" {
 		if m.Title == nil {
 			missing = append(missing, "title")
 		} else {
 			empty = append(empty, "title")
 		}
 	}
-	if m.Description == nil || *m.Description == "" {
+	if m.Description == nil || strings.TrimSpace(*m.Description) == "" {
 		if m.Description == nil {
 			missing = append(missing, "description")
 		} else {
 			empty = append(empty, "description")
 		}
 	}
-	if m.Version == nil || *m.Version == "" {
+	if m.Version == nil || strings.TrimSpace(*m.Version) == "" {
 		if m.Version == nil {
 			missing = append(missing, "version")
 		} else {

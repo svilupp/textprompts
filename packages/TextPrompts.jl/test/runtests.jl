@@ -518,6 +518,19 @@ const FIXTURES_DIR = joinpath(@__DIR__, "fixtures")
             @test_throws TextPrompts.EmptyContentError from_string("   \n\t  ")
         end
 
+        @testset "strict mode validates authored fields before title defaults" begin
+            mktempdir() do dir
+                path = joinpath(dir, "catalog.txt")
+                for title_line in ("", "title = \"\"\n", "title = \"   \"\n")
+                    source = "---\n" * title_line * "description = \"d\"\nversion = \"1\"\n---\nBody"
+                    write(path, source)
+                    @test_throws TextPrompts.MissingMetadataError load_prompt(path; meta=:strict)
+                    @test_throws TextPrompts.MissingMetadataError from_string(source; meta=:strict)
+                    @test load_prompt(path; meta=:allow).prompt == "Body"
+                end
+            end
+        end
+
         @testset "strict mode requires metadata" begin
             @test_throws TextPrompts.MissingMetadataError from_string("Just body"; meta=:strict)
         end
@@ -775,6 +788,27 @@ const FIXTURES_DIR = joinpath(@__DIR__, "fixtures")
                 @test loaded.meta.title == "RT"
                 @test loaded.meta.version == "1.0.0"
                 @test String(loaded) == String(original)
+            end
+
+            @testset "YAML strings retain scalar types" begin
+                strings = ["0123", "123", "1.5", "1e3", ".inf", ".NaN", "TRUE", "~",
+                           "2024-06-15", "12:34:56", "-4", "0x10", "", "plain", "a\tb"]
+                extras = Dict{String,Any}("value$(i)" => value for (i, value) in enumerate(strings))
+                extras["integer"] = 123
+                extras["float"] = 1.5
+                extras["boolean"] = true
+                original = Prompt("test.txt", PromptMeta(title="0123", version="1.0", extras=extras), "Body")
+                for format in (:yaml, :toml)
+                    path = joinpath(tmpdir, "scalars-$(format).txt")
+                    save_prompt(path, original; format=format)
+                    loaded = load_prompt(path; meta=:allow)
+                    @test loaded.meta.title === "0123"
+                    @test loaded.meta.extras == extras
+                    @test all(loaded.meta.extras["value$(i)"] isa String for i in eachindex(strings))
+                    @test loaded.meta.extras["integer"] isa Integer
+                    @test loaded.meta.extras["float"] isa AbstractFloat
+                    @test loaded.meta.extras["boolean"] isa Bool
+                end
             end
 
             @testset "YAML collections remain structural" begin

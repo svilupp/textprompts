@@ -7,6 +7,7 @@ import {
   ParseError,
   SemanticError,
 } from "./errors";
+import { recordInferredFlags } from "./flag-provenance";
 import { collectRequiredRefs, type RequiredRefs } from "./format-validation";
 import type { FlagDecl } from "./frontmatter-schema";
 import { parseFlagsAndVariables } from "./frontmatter-schema";
@@ -313,7 +314,10 @@ const parseContent = (
     // PromptString re-applies prepareSource defensively; pass already-prepared
     // body so reconciliation and construction see the same text.
     const ps = new PromptString(prepared, validationMeta, sourcePath);
-    return new Prompt({ path: sourcePath, meta, prompt: ps });
+    return recordInferredFlags(
+      new Prompt({ path: sourcePath, meta, prompt: ps }),
+      validationMeta.flags,
+    );
   }
 
   let header: string | null;
@@ -385,7 +389,10 @@ const parseContent = (
   }
 
   const ps = new PromptString(preparedBody, validationMeta, sourcePath);
-  return new Prompt({ path: sourcePath, meta, prompt: ps });
+  return recordInferredFlags(
+    new Prompt({ path: sourcePath, meta, prompt: ps }),
+    validationMeta.flags,
+  );
 };
 
 export const parseString = (
