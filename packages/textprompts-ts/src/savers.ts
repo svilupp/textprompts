@@ -3,6 +3,7 @@ import { writeFile } from "node:fs/promises";
 import YAML from "yaml";
 
 import { TextPromptsError } from "./errors";
+import { isAuthoredFlag } from "./flag-provenance";
 import type { FlagDecl, VarDecl } from "./frontmatter-schema";
 import { Prompt, type PromptMeta } from "./models";
 
@@ -233,10 +234,9 @@ export const savePrompt = async (
   // when no override is given. The existing behavior emits empty strings.
   const normalized: PromptMeta = {
     ...meta,
-    // PromptString retains the declared-only validation view. Inferred
-    // introspection entries must not become authored restrictions on reload.
+    // Omit unchanged inferred entries, retaining new records and user edits.
     flags: Object.fromEntries(
-      Object.entries(meta.flags).filter(([name]) => Object.hasOwn(content.prompt.meta.flags, name)),
+      Object.entries(meta.flags).filter(([name, decl]) => isAuthoredFlag(content, name, decl)),
     ),
     title: meta.title ?? "",
     description: meta.description ?? "",
