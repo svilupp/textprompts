@@ -201,7 +201,9 @@ const reconcileBodyAndDecls = (
     }
   }
 
-  for (const [name, caseValues] of refs.switches) {
+  for (const node of refs.switchNodes) {
+    const name = node.flag;
+    const caseValues = new Set(node.cases.map((branch) => branch.value));
     const decl: FlagDecl | undefined = declFlags[name];
     if (decl === undefined) continue;
     if (decl.kind === "boolean") {
@@ -221,7 +223,7 @@ const reconcileBodyAndDecls = (
     }
     // Exhaustiveness: every declared value must appear in cases, unless an
     // {else} branch is present.
-    const hasElse = refs.switchesWithElse.has(name);
+    const hasElse = node.elseBody !== undefined;
     if (!hasElse) {
       const missing = decl.values.filter((v) => !caseValues.has(v));
       if (missing.length > 0) {
