@@ -360,10 +360,6 @@ function _prescan_xml(lines::Vector{<:AbstractString}, content_start::Int)
 
             # Skip <a> tags and self-closing tags
             if tag != "a" && !occursin(r"/\s*>", open_m.match * (endswith(line, "/>") ? "" : ""))
-                # Check for self-closing in the full matched portion
-                full_tag_end = open_m.offset + length(open_m.match) - 1
-                remaining = line[min(full_tag_end+1, lastindex(line)):end]
-
                 is_self_closing = endswith(strip(attrs_str), "/") || occursin("/>", open_m.match)
                 if !is_self_closing
                     attrs = _parse_tag_attrs(attrs_str)
@@ -966,7 +962,7 @@ function get_section_text(text::Union{AbstractString, Vector{UInt8}}, anchor_id:
             # Single line: extract between opening and closing tags
             line = lines[s.start_line]
             close_m = match(_RE_CLOSE_TAG, line)
-            close_start = isnothing(close_m) ? lastindex(line) : close_m.offset - 1
+            close_start = isnothing(close_m) ? lastindex(line) : prevind(line, close_m.offset)
             body = line[nextind(line, 0, open_end + 1):close_start]
         else
             # Multi-line: content is from after opening tag to before closing tag
