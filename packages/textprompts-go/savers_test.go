@@ -203,3 +203,29 @@ func TestNewPromptFull(t *testing.T) {
 		t.Errorf("Content = %q, want %q", prompt.Prompt.String(), "Full content")
 	}
 }
+
+func TestSavePromptPreservesLeadingBodyNewlines(t *testing.T) {
+	for _, format := range []FrontmatterFormat{FrontmatterFormatTOML, FrontmatterFormatYAML} {
+		for _, body := range []string{"Body", "\nBody", "\n\nBody", "\nBody\n"} {
+			t.Run(string(format)+"/"+body, func(t *testing.T) {
+				path := filepath.Join(t.TempDir(), "prompt.txt")
+				prompt := NewPromptWithTitle("Title", body)
+				for _, save := range []func() error{
+					func() error { return SavePrompt(path, prompt, WithFrontmatterFormat(format)) },
+					func() error { return SavePromptContent(path, prompt.Meta, body, WithFrontmatterFormat(format)) },
+				} {
+					if err := save(); err != nil {
+						t.Fatal(err)
+					}
+					loaded, err := LoadPrompt(path, WithMetadataMode(ModeAllow))
+					if err != nil {
+						t.Fatal(err)
+					}
+					if got := loaded.Prompt.String(); got != body {
+						t.Fatalf("body = %q, want %q", got, body)
+					}
+				}
+			})
+		}
+	}
+}

@@ -196,7 +196,7 @@ const reconcileBodyAndDecls = (
   // Type-shape disagreements (apply under both "allow" and "strict" when a
   // declaration is present).
   for (const name of refs.flags) {
-    const decl: FlagDecl | undefined = declFlags[name];
+    const decl: FlagDecl | undefined = Object.hasOwn(declFlags, name) ? declFlags[name] : undefined;
     if (decl === undefined) continue;
     if (decl.kind === "enum") {
       throw new SemanticError(
@@ -209,7 +209,7 @@ const reconcileBodyAndDecls = (
   for (const node of refs.switchNodes) {
     const name = node.flag;
     const caseValues = new Set(node.cases.map((branch) => branch.value));
-    const decl: FlagDecl | undefined = declFlags[name];
+    const decl: FlagDecl | undefined = Object.hasOwn(declFlags, name) ? declFlags[name] : undefined;
     if (decl === undefined) continue;
     if (decl.kind === "boolean") {
       throw new SemanticError(
@@ -245,12 +245,12 @@ const reconcileBodyAndDecls = (
 
 const addImplicitFlagDecls = (meta: PromptMeta, refs: RequiredRefs): void => {
   for (const name of refs.flags) {
-    if (meta.flags[name] === undefined) {
+    if (!Object.hasOwn(meta.flags, name)) {
       meta.flags[name] = { kind: "boolean", extras: {} };
     }
   }
   for (const [name, caseValues] of refs.switches) {
-    if (meta.flags[name] === undefined) {
+    if (!Object.hasOwn(meta.flags, name)) {
       meta.flags[name] = {
         kind: "enum",
         values: [...caseValues],
