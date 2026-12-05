@@ -9,6 +9,7 @@ the loader routes those to ``meta.flags`` / ``meta.variables`` already.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any, Literal, Union
 
@@ -39,6 +40,11 @@ def _toml_string(value: Union[str, None]) -> str:
     return f'"{_escape_toml(value or "")}"'
 
 
+def _toml_key(key: str) -> str:
+    """Encode one literal TOML key segment (never a dotted path)."""
+    return key if re.fullmatch(r"[A-Za-z0-9_-]+", key) else _toml_string(key)
+
+
 def _toml_value(value: Any) -> Union[str, None]:
     """Serialize a primitive TOML value, or return None if unsupported."""
     if value is None:
@@ -57,24 +63,23 @@ def _toml_value(value: Any) -> Union[str, None]:
                 return None
             items.append(s)
         return f"[{', '.join(items)}]"
-    return None  # nested objects, dates, etc.
+    if isinstance(value, dict):
+        parts: list[str] = []
+        for key, nested in value.items():
+            serialized = _toml_value(nested)
+            if serialized is None:
+                return None
+            parts.append(f"{_toml_key(key)} = {serialized}")
+        return f"{{ {', '.join(parts)} }}"
+    return None  # dates and unsupported objects
 
 
 def _toml_extra_line(key: str, value: Any) -> Union[str, None]:
     """Serialize a single extras key/value as a top-level TOML line."""
     serialized = _toml_value(value)
     if serialized is None:
-        # Fallback: try inline table for plain dicts.
-        if isinstance(value, dict):
-            parts: list[str] = []
-            for k, v in value.items():
-                s = _toml_value(v)
-                if s is None:
-                    return None
-                parts.append(f"{k} = {s}")
-            return f"{key} = {{ {', '.join(parts)} }}"
         return None
-    return f"{key} = {serialized}"
+    return f"{_toml_key(key)} = {serialized}"
 
 
 def _toml_flag_lines(name: str, decl: FlagDecl) -> list[str]:
