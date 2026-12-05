@@ -311,7 +311,7 @@ func ParseSections(data []byte) *ParseResult {
 				gapStart = maybeAppendPreamble(result, lines, gapStart, eventStartLine-1, anchorOnlyLines)
 			}
 
-			stack = closeMarkdownSections(result, lines, stack, level, lineNum-1, lineEndCol(lines, lineNum-1))
+			stack = closeMarkdownSections(result, lines, stack, level, eventStartLine-1, lineEndCol(lines, eventStartLine-1))
 
 			startLine := lineNum
 			if pending != nil {

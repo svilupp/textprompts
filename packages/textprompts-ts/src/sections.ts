@@ -306,8 +306,8 @@ export const parseSections = (text: string | Uint8Array): ParseResult => {
         lines,
         stack,
         markdownHeading.level,
-        lineNum - 1,
-        lineEndCol(lines, lineNum - 1),
+        eventStartLine - 1,
+        lineEndCol(lines, eventStartLine - 1),
       );
 
       const startLine = pending ? pending.startLine : lineNum;

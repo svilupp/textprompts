@@ -504,10 +504,11 @@ function parse_sections(text::Union{AbstractString, Vector{UInt8}})::ParseResult
         # Check for markdown heading
         level, heading, attr_id, is_heading = _parse_markdown_heading(line)
         if is_heading
+            event_start = !isempty(pending_anchor_id) && pending_anchor_line > 0 ? pending_anchor_line : line_num
             # Close any markdown sections at same or higher level
             while !isempty(md_open_stack) && md_open_stack[end][2] >= level
                 idx = md_open_stack[end][1]
-                sections[idx + 1].end_line = line_num - 1  # close at previous line
+                sections[idx + 1].end_line = event_start - 1  # exclude the next section's anchor
                 pop!(md_open_stack)
             end
 
