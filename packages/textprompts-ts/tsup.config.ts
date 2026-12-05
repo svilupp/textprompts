@@ -15,5 +15,13 @@ export default defineConfig({
   sourcemap: false,
   clean: true,
   target: "node18",
-  splitting: false,
+  splitting: true,
+  esbuildOptions(options, { format }) {
+    options.define = {
+      ...options.define,
+      __TEXTPROMPTS_NODE_ENTRY__: JSON.stringify(
+        format === "esm" ? "./index.mjs" : "./index.cjs",
+      ),
+    };
+  },
 });

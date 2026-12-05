@@ -30,7 +30,7 @@ def _is_plain_object(value: Any) -> bool:
 
 
 def _assert_valid_identifier(name: str, path_label: str, role: str) -> None:
-    if not IDENTIFIER_RE.match(name):
+    if not isinstance(name, str) or not IDENTIFIER_RE.match(name):
         raise FrontmatterError(
             f"invalid identifier {name!r} at {path_label}: "
             f"{role} must match [a-zA-Z_][a-zA-Z0-9_]*",

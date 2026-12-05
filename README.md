@@ -80,16 +80,9 @@ message = prompt.prompt.format(
 
 print(message)
 
-# Or use partial formatting when needed
-partial = prompt.prompt.format(
-    customer_name="Alice",
-    company_name="ACME Corp",
-    skip_validation=True
-)
-# Result: "Hello Alice!\n\nWelcome to ACME Corp. We're here to help you with {issue_type}.\n\nBest regards,\n{agent_name}"
-
-# Prompt objects expose `.meta` and `.prompt`.
-# Use `prompt.prompt.format()` for safe formatting or `str(prompt)` for raw text.
+# Read the unformatted template or the loaded metadata separately.
+print(str(prompt))
+print(prompt.meta.title)
 ```
 
 **Even simpler** - no metadata required:
@@ -106,22 +99,16 @@ result = prompt.prompt.format(data="sales figures")
 Never ship a prompt with missing variables again:
 
 ```python
-from textprompts import PromptString
+from textprompts import FormatError, PromptString
 
 template = PromptString("Hello {name}, your order {order_id} is {status}")
-
-# ✅ Strict formatting - all placeholders must be provided
 result = template.format(name="Alice", order_id="12345", status="shipped")
+print(result)  # Hello Alice, your order 12345 is shipped
 
-# ❌ This catches the error by default
 try:
-    result = template.format(name="Alice")  # Missing order_id and status
-except ValueError as e:
-    print(f"Error: {e}")  # Missing format variables: ['order_id', 'status']
-
-# ✅ Partial formatting - replace only what you have
-partial = template.format(name="Alice", skip_validation=True)
-print(partial)  # "Hello Alice, your order {order_id} is {status}"
+    template.format(name="Alice")
+except FormatError as exc:
+    print(exc.code)  # E_MISSING_VARIABLE
 ```
 
 ### Simple & Flexible Metadata Handling
@@ -417,15 +404,8 @@ from textprompts import PromptString
 
 template = PromptString("Hello {name}, you are {role}")
 
-# Strict formatting (default) - all placeholders required
-result = template.format(name="Alice", role="admin")  # ✅ Works
-result = template.format(name="Alice")  # ❌ Raises ValueError
-
-# Partial formatting - replace only available placeholders
-partial = template.format(name="Alice", skip_validation=True)  # ✅ "Hello Alice, you are {role}"
-
-# Access placeholder information
-print(template.placeholders)  # {'name', 'role'}
+print(template.format(name="Alice", role="admin"))  # Hello Alice, you are admin
+print(str(template))  # Hello {name}, you are {role}
 ```
 
 ## Error Handling
