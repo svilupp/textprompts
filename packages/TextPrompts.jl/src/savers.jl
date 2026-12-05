@@ -5,35 +5,14 @@ File saving utilities for TextPrompts.
 using Dates
 using TOML
 
-# Characters that require quoting in YAML values
-const _YAML_SPECIAL_CHARS = Set([':', '#', '{', '}', '[', ']', ',', '&', '*', '?', '|', '-', '<', '>', '=', '!', '%', '@', '\\', '"', '\'', '\n', '\r'])
-const _YAML_BOOL_STRINGS = Set(["true", "false", "yes", "no", "on", "off", "null", "True", "False", "Yes", "No", "On", "Off", "NULL", "Null"])
-
 """
     _quote_yaml(val::AbstractString) -> String
 
-Quote a YAML string value if it contains special characters or looks like a boolean/null.
+Quote every YAML string so scalar resolution cannot change its type.
 """
 function _quote_yaml(val::AbstractString)::String
-    s = string(val)
-    needs_quoting = false
-    if isempty(s) || s in _YAML_BOOL_STRINGS
-        needs_quoting = true
-    elseif !isempty(s) && (s[1] == ' ' || s[end] == ' ')
-        needs_quoting = true
-    else
-        for c in s
-            if c in _YAML_SPECIAL_CHARS
-                needs_quoting = true
-                break
-            end
-        end
-    end
-    if needs_quoting
-        escaped = replace(s, "\\" => "\\\\", "\"" => "\\\"", "\n" => "\\n", "\r" => "\\r")
-        return "\"$(escaped)\""
-    end
-    return s
+    escaped = replace(string(val), "\\" => "\\\\", "\"" => "\\\"", "\n" => "\\n", "\r" => "\\r", "\t" => "\\t")
+    return "\"$(escaped)\""
 end
 
 """
