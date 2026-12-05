@@ -42,6 +42,7 @@ exclude:
   - README.md
   - Gemfile
   - Gemfile.lock
+  - specs/fixtures/
   - node_modules
   - vendor/bundle/
   - vendor/cache/

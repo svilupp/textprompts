@@ -1,7 +1,7 @@
 import YAML from "yaml";
 
 export const parseYaml = (text: string): Record<string, unknown> => {
-  const result = YAML.parse(text);
+  const result = YAML.parse(text, { intAsBigInt: true });
   if (result == null) {
     return {};
   }
@@ -13,22 +13,22 @@ export const parseYaml = (text: string): Record<string, unknown> => {
   return normalizeYamlValues(result as Record<string, unknown>);
 };
 
-/**
- * Normalize YAML-parsed values to match expected types.
- * Converts Date instances to ISO date strings.
- * All other values (strings, booleans, numbers, arrays, nested objects)
- * are preserved as-is — type coercion for known fields happens
- * downstream in ensurePromptMeta.
- */
-const normalizeYamlValues = (data: Record<string, unknown>): Record<string, unknown> => {
-  const normalized: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(data)) {
-    if (value instanceof Date) {
-      // Convert dates to ISO date string (YYYY-MM-DD)
-      normalized[key] = value.toISOString().split("T")[0];
-    } else {
-      normalized[key] = value;
-    }
+/** Keep safe integers as numbers and preserve larger integers exactly, at every depth. */
+const normalizeYamlValue = (value: unknown): unknown => {
+  if (typeof value === "bigint") {
+    return value >= BigInt(Number.MIN_SAFE_INTEGER) && value <= BigInt(Number.MAX_SAFE_INTEGER)
+      ? Number(value)
+      : value;
   }
-  return normalized;
+  if (value instanceof Date) return value.toISOString().split("T")[0];
+  if (Array.isArray(value)) return value.map(normalizeYamlValue);
+  if (value !== null && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, nested]) => [key, normalizeYamlValue(nested)]),
+    );
+  }
+  return value;
 };
+
+const normalizeYamlValues = (data: Record<string, unknown>): Record<string, unknown> =>
+  normalizeYamlValue(data) as Record<string, unknown>;
