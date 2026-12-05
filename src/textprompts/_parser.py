@@ -299,9 +299,6 @@ def parse_file(
             name: (decl, decl.model_dump()) for name, decl in implicit_flags.items()
         }
         prompt.prompt._validation_meta = validation_meta
-        prompt._inferred_flags = {
-            name: (decl, decl.model_dump()) for name, decl in implicit_flags.items()
-        }
         return prompt
 
     # STRICT / ALLOW modes: try to parse front matter.
@@ -427,9 +424,6 @@ def parse_file(
         name: (decl, decl.model_dump()) for name, decl in implicit_flags.items()
     }
     prompt.prompt._validation_meta = validation_meta
-    prompt._inferred_flags = {
-        name: (decl, decl.model_dump()) for name, decl in implicit_flags.items()
-    }
     return prompt
 
 
@@ -525,9 +519,6 @@ def parse_string(
             name: (decl, decl.model_dump()) for name, decl in implicit_flags.items()
         }
         prompt.prompt._validation_meta = validation_meta
-        prompt._inferred_flags = {
-            name: (decl, decl.model_dump()) for name, decl in implicit_flags.items()
-        }
         return prompt
 
     # STRICT / ALLOW
@@ -632,7 +623,4 @@ def parse_string(
         name: (decl, decl.model_dump()) for name, decl in implicit_flags.items()
     }
     prompt.prompt._validation_meta = validation_meta
-    prompt._inferred_flags = {
-        name: (decl, decl.model_dump()) for name, decl in implicit_flags.items()
-    }
     return prompt

@@ -54,3 +54,31 @@ def test_unchanged_inference_and_authored_deletions(tmp_path, format):
     reloaded = Prompt.from_path(path, metadata="allow")
     assert not reloaded._validation_meta.flags
     assert reloaded.format(flags={"tier": "trial", "enabled": True}) == "OTHERYES"
+
+
+@pytest.mark.parametrize("format", ["toml", "yaml"])
+@pytest.mark.parametrize(
+    "action", ["alias", "rename", "transfer", "replace_other_inferred"]
+)
+def test_provenance_is_scoped_to_prompt_name_and_record(tmp_path, format, action):
+    source = Prompt.from_string("{if original}YES{end}", metadata="allow")
+    declaration = source.meta.flags["original"]
+    if action in {"alias", "rename"}:
+        target = source
+        target.meta.flags["new_name"] = source.meta.flags["original"]
+        if action == "rename":
+            del target.meta.flags["original"]
+        authored_name = "new_name"
+    elif action == "transfer":
+        target = Prompt.from_string("Body", metadata="allow")
+        target.meta.flags["original"] = source.meta.flags["original"]
+        authored_name = "original"
+    else:
+        target = Prompt.from_string("{if original}TARGET{end}", metadata="allow")
+        target.meta.flags["original"] = source.meta.flags["original"]
+        authored_name = "original"
+    path = tmp_path / "saved.txt"
+    save_prompt(path, target, format=format)
+    reloaded = Prompt.from_path(path, metadata="allow")
+    assert set(reloaded._validation_meta.flags) == {authored_name}
+    assert reloaded.meta.flags[authored_name] == declaration

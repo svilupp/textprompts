@@ -41,3 +41,35 @@ test("new, replaced and mutated flag declarations survive save/reload", async ()
     }
   } finally { await rm(directory, {recursive: true, force: true}); }
 });
+
+test("inference origin belongs to a prompt, name and original record", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "scoped-flag-origin-"));
+  const path = join(directory, "saved.txt");
+  try {
+    for (const format of ["toml", "yaml"] as const) for (const action of ["alias", "rename", "transfer", "replace_other_inferred"]) {
+      const source = Prompt.fromString("{if original}YES{end}");
+      const declaration = source.meta.flags.original;
+      if (declaration === undefined) throw new Error("Missing inferred record");
+      let target: Prompt;
+      let authoredName: string;
+      if (action === "alias" || action === "rename") {
+        target = source;
+        target.meta.flags.new_name = declaration;
+        if (action === "rename") delete target.meta.flags.original;
+        authoredName = "new_name";
+      } else if (action === "transfer") {
+        target = Prompt.fromString("Body");
+        target.meta.flags.original = declaration;
+        authoredName = "original";
+      } else {
+        target = Prompt.fromString("{if original}TARGET{end}");
+        target.meta.flags.original = declaration;
+        authoredName = "original";
+      }
+      await savePrompt(path, target, {format});
+      const reloaded = await Prompt.fromPath(path);
+      expect(Object.keys(reloaded.prompt.meta.flags)).toEqual([authoredName]);
+      expect(reloaded.meta.flags[authoredName]).toEqual(declaration);
+    }
+  } finally { await rm(directory, {recursive: true, force: true}); }
+});

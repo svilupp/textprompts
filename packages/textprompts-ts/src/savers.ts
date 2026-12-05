@@ -236,7 +236,7 @@ export const savePrompt = async (
     ...meta,
     // Omit unchanged inferred entries, retaining new records and user edits.
     flags: Object.fromEntries(
-      Object.entries(meta.flags).filter(([, decl]) => isAuthoredFlag(decl)),
+      Object.entries(meta.flags).filter(([name, decl]) => isAuthoredFlag(content, name, decl)),
     ),
     title: meta.title ?? "",
     description: meta.description ?? "",

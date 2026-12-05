@@ -909,8 +909,10 @@ Inferred flag records exposed for introspection are omitted when unchanged;
 writing them as declarations would restrict previously accepted enum fallback
 values. New declarations added after loading, replacement records, and
 observable edits to inferred records (values, description, or extras) are
-authored metadata and must be saved. Private inference provenance must not
-appear in public metadata serialization.
+authored metadata and must be saved. Inference origin belongs to the original prompt, flag name and record.
+Assigning an inferred record to a new name or another prompt authors a new
+declaration. Private inference provenance must not appear in public metadata
+serialization.
 
 Saving must not silently drop declared flags or variables. If a target frontmatter format cannot represent a metadata value safely, the implementation should fail with a clear error rather than write a lossy file.
 

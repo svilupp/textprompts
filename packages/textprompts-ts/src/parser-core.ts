@@ -7,7 +7,7 @@ import {
   ParseError,
   SemanticError,
 } from "./errors";
-import { markInferredFlag } from "./flag-provenance";
+import { recordInferredFlags } from "./flag-provenance";
 import { collectRequiredRefs, type RequiredRefs } from "./format-validation";
 import type { FlagDecl } from "./frontmatter-schema";
 import { parseFlagsAndVariables } from "./frontmatter-schema";
@@ -247,16 +247,16 @@ const reconcileBodyAndDecls = (
 const addImplicitFlagDecls = (meta: PromptMeta, refs: RequiredRefs): void => {
   for (const name of refs.flags) {
     if (!Object.hasOwn(meta.flags, name)) {
-      meta.flags[name] = markInferredFlag({ kind: "boolean", extras: {} });
+      meta.flags[name] = { kind: "boolean", extras: {} };
     }
   }
   for (const [name, caseValues] of refs.switches) {
     if (!Object.hasOwn(meta.flags, name)) {
-      meta.flags[name] = markInferredFlag({
+      meta.flags[name] = {
         kind: "enum",
         values: [...caseValues],
         extras: {},
-      });
+      };
     }
   }
 };
@@ -313,7 +313,10 @@ export const parseString = (
     // PromptString re-applies prepareSource defensively; pass already-prepared
     // body so reconciliation and construction see the same text.
     const ps = new PromptString(prepared, validationMeta, sourcePath);
-    return new Prompt({ path: sourcePath, meta, prompt: ps });
+    return recordInferredFlags(
+      new Prompt({ path: sourcePath, meta, prompt: ps }),
+      validationMeta.flags,
+    );
   }
 
   let header: string | null;
@@ -385,5 +388,8 @@ export const parseString = (
   }
 
   const ps = new PromptString(preparedBody, validationMeta, sourcePath);
-  return new Prompt({ path: sourcePath, meta, prompt: ps });
+  return recordInferredFlags(
+    new Prompt({ path: sourcePath, meta, prompt: ps }),
+    validationMeta.flags,
+  );
 };
