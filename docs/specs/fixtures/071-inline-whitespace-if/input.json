@@ -1,0 +1,9 @@
+{
+  "flags": {
+    "show": true
+  },
+  "variables": {
+    "first": "A",
+    "last": "B"
+  }
+}

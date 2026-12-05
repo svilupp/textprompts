@@ -63,6 +63,7 @@ const isKeywordAloneOnLine = (
       const v = prev.value;
       const lastNl = v.lastIndexOf("\n");
       const tail = lastNl === -1 ? v : v.slice(lastNl + 1);
+      if (tokens[index - 2]?.line === tokens[index]?.line) aloneBefore = false;
       if (tail.length > 0 && tail.trim().length > 0) aloneBefore = false;
     } else if (prev !== undefined) {
       // Previous token was another tag on the same line.
@@ -77,6 +78,7 @@ const isKeywordAloneOnLine = (
       const v = next.value;
       const firstNl = v.indexOf("\n");
       const head = firstNl === -1 ? v : v.slice(0, firstNl);
+      if (tokens[index + 2]?.line === tokens[index]?.line) aloneAfter = false;
       if (head.trim().length > 0) aloneAfter = false;
     } else {
       // Another tag follows with no text between -> not alone.
