@@ -1,0 +1,38 @@
+name: TypeScript CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/textprompts-ts/**'
+      - 'docs/specs/**'
+      - 'testdata/sections/**'
+      - '.github/workflows/ts-ci.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'packages/textprompts-ts/**'
+      - 'docs/specs/**'
+      - 'testdata/sections/**'
+      - '.github/workflows/ts-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/textprompts-ts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.2.16'
+      - run: bun install --frozen-lockfile
+      - run: npm run check
+      - run: npm run test:package
