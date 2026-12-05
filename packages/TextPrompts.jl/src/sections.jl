@@ -990,42 +990,10 @@ function get_section_text(text::Union{AbstractString, Vector{UInt8}}, anchor_id:
     s = result.sections[idx + 1]  # 0-based to 1-based
 
     if s.kind == SECTION_KIND_XML
-        # Content between opening and closing tags
-        open_m = match(_RE_OPEN_TAG, lines[s.start_line])
-        open_end = isnothing(open_m) ? 0 : length(open_m.match)
-
-        if s.start_line == s.end_line
-            # Single line: extract between opening and closing tags
-            line = lines[s.start_line]
-            close_m = match(_RE_CLOSE_TAG, line)
-            close_start = isnothing(close_m) ? lastindex(line) : close_m.offset - 1
-            body = line[nextind(line, 0, open_end + 1):close_start]
-        else
-            # Multi-line: content is from after opening tag to before closing tag
-            first_line_rest = lines[s.start_line][nextind(lines[s.start_line], 0, open_end + 1):end]
-            middle = s.start_line + 1 <= s.end_line - 1 ? lines[s.start_line+1:s.end_line-1] : String[]
-            close_m = match(_RE_CLOSE_TAG, lines[s.end_line])
-            last_line_part = if !isnothing(close_m) && close_m.offset > 1
-                lines[s.end_line][1:prevind(lines[s.end_line], close_m.offset)]
-            else
-                ""
-            end
-
-            parts = String[]
-            if !isempty(first_line_rest)
-                push!(parts, first_line_rest)
-            end
-            append!(parts, middle)
-            if !isempty(last_line_part)
-                push!(parts, last_line_part)
-            elseif isempty(first_line_rest)
-                # Content starts on next line
-                body_lines = lines[s.start_line+1:s.end_line-1]
-                return strip(join(body_lines, "\n"))
-            end
-            body = join(parts, "\n")
-        end
-        return strip(body)
+        # Reuse the pairing scan's byte columns, including same-line nested closers.
+        _, xml_opens = _prescan_xml(lines, s.start_line)
+        info = first(info for info in xml_opens if info.line == s.start_line)
+        return strip(join(_xml_body_lines(s, lines, info), "\n"))
     elseif s.kind == SECTION_KIND_MARKDOWN
         # Content after heading line
         heading_line = _find_markdown_heading_line(lines, s.start_line, s.end_line)

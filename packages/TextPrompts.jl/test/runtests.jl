@@ -938,3 +938,13 @@ const FIXTURES_DIR = joinpath(@__DIR__, "fixtures")
         end
     end
 end
+
+@testset "XML lookup shares paired link boundaries" begin
+    for tag in ["section", "note"]
+        child = "<$(tag) id=\"inner\">child</$(tag)>"
+        tail = "[tail](tail.md#here)"
+        doc = "<section id=\"outer\">\n$(child)$(tail)</section>"
+        @test get_section_text(doc, "outer") == child * tail
+        @test get_section_text(doc, "inner") == "child"
+    end
+end
