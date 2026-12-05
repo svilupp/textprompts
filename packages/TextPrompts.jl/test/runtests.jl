@@ -190,6 +190,11 @@ const FIXTURES_DIR = joinpath(@__DIR__, "fixtures")
         end
 
         @testset "format with escaped braces" begin
+            for (source, expected) in (("{{{name}}}", "{X}"), ("{{name}}", "{name}"),
+                                       ("{name}", "X"), ("{{{name:fmt}}}", "{X}"),
+                                       ("{{\"v\":{name}}}", "{\"v\":X}"))
+                @test PromptString(source)(; name = "X") == expected
+            end
             ps = PromptString("JSON: {{\"key\": \"{value}\"}}")
             result = ps(; value = "test")
             @test result == "JSON: {\"key\": \"test\"}"
@@ -938,6 +943,8 @@ const FIXTURES_DIR = joinpath(@__DIR__, "fixtures")
         end
     end
 end
+
+include("section_metadata.jl")
 
 @testset "Inline XML UTF-8 body boundaries" begin
     for body in ["cafe", "café", "😀", "a\u0301", ""]

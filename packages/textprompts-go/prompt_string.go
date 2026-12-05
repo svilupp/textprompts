@@ -6,12 +6,6 @@ import (
 	"strings"
 )
 
-// Markers for escaped braces during formatting.
-const (
-	escapedOpenMarker  = "\x00OPEN\x00"
-	escapedCloseMarker = "\x00CLOSE\x00"
-)
-
 // PromptString wraps a string with placeholder tracking and safe formatting.
 type PromptString struct {
 	content      string
@@ -104,19 +98,15 @@ func (ps PromptString) formatWithBindings(args []interface{}, kwargs map[string]
 		}
 	}
 
-	// Perform replacement
-	result := ps.content
-
-	// First, replace escaped braces with markers
-	result = strings.ReplaceAll(result, "{{", escapedOpenMarker)
-	result = strings.ReplaceAll(result, "}}", escapedCloseMarker)
-
 	emptyPlaceholderIndex := 0
-	result = placeholderPattern.ReplaceAllStringFunc(result, func(match string) string {
-		parts := placeholderPattern.FindStringSubmatch(match)
-		if len(parts) < 2 {
-			return match
+	result := placeholderPattern.ReplaceAllStringFunc(ps.content, func(match string) string {
+		switch match {
+		case "{{":
+			return "{"
+		case "}}":
+			return "}"
 		}
+		parts := placeholderPattern.FindStringSubmatch(match)
 
 		key := strings.TrimSpace(parts[1])
 		if key == "" {
@@ -159,10 +149,6 @@ func (ps PromptString) formatWithBindings(args []interface{}, kwargs map[string]
 
 		return match
 	})
-
-	// Restore escaped braces
-	result = strings.ReplaceAll(result, escapedOpenMarker, "{")
-	result = strings.ReplaceAll(result, escapedCloseMarker, "}")
 
 	return result, nil
 }

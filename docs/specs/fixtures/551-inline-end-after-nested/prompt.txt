@@ -1,0 +1,2 @@
+Start {if show}a
+{if inner}X{end}{end}

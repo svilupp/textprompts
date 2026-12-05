@@ -1,0 +1,1 @@
+{truth}|{falsehood}|{nothing}|{text}|{integer}|{fraction}
