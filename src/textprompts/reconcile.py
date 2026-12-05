@@ -132,7 +132,9 @@ def reconcile(
             )
 
     # Enum case-value validity + exhaustiveness.
-    for name, case_values in refs.enum_cases.items():
+    for switch in refs.switches:
+        name = switch.flag
+        case_values = {branch.value for branch in switch.cases}
         decl_e: FlagDecl | None = declared_flags.get(name)
         if decl_e is None or decl_e.kind != "enum":
             continue
@@ -148,7 +150,7 @@ def reconcile(
                 )
         # Exhaustiveness: every declared value must appear in cases, unless
         # an {else} branch is present.
-        if name in refs.switches_with_else:
+        if switch.else_body is not None:
             continue
         missing = [v for v in declared_values if v not in case_values]
         if missing:
