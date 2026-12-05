@@ -5,10 +5,12 @@ on:
     branches: [main]
     paths:
       - 'packages/TextPrompts.jl/**'
+      - 'testdata/sections/**'
   pull_request:
     branches: [main]
     paths:
       - 'packages/TextPrompts.jl/**'
+      - 'testdata/sections/**'
   workflow_dispatch:
 
 defaults:

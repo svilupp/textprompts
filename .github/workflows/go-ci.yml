@@ -5,11 +5,13 @@ on:
     branches: [main]
     paths:
       - 'packages/textprompts-go/**'
+      - 'testdata/sections/**'
       - '.github/workflows/go-ci.yml'
   pull_request:
     branches: [main]
     paths:
       - 'packages/textprompts-go/**'
+      - 'testdata/sections/**'
       - '.github/workflows/go-ci.yml'
 
 defaults:
@@ -25,7 +27,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: stable
+          go-version-file: packages/textprompts-go/go.mod
 
       - name: Run golangci-lint
         uses: golangci/golangci-lint-action@v6
