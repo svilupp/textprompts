@@ -1408,5 +1408,55 @@
       "frontmatter": null,
       "totalChars": 44
     }
+  },
+  {
+    "name": "section-links-unicode-shared-closing-line",
+    "document": "<section id=\"outer\" title=\"Résumé😀\">\n<section id=\"inner\">é</section>[règle😀](policy.md#changes)</section>",
+    "expected": {
+      "sections": [
+        {
+          "kind": "xml",
+          "tagName": "section",
+          "heading": "Résumé😀",
+          "anchorId": "outer",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 2,
+          "parentIdx": -1,
+          "children": [
+            1
+          ],
+          "charCount": 64,
+          "links": [
+            {
+              "target": "policy.md#changes",
+              "fragment": "changes",
+              "label": "règle😀",
+              "line": 2
+            }
+          ]
+        },
+        {
+          "kind": "xml",
+          "tagName": "section",
+          "heading": "Inner",
+          "anchorId": "inner",
+          "level": 2,
+          "startLine": 2,
+          "endLine": 2,
+          "parentIdx": 0,
+          "children": [],
+          "charCount": 2,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "outer": 0,
+        "inner": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 115
+    }
   }
 ]
