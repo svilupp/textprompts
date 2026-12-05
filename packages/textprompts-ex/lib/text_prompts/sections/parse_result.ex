@@ -27,7 +27,10 @@ defmodule TextPrompts.Sections.Section do
             char_count: 0,
             parent_idx: -1,
             children: [],
-            links: []
+            links: [],
+            content_start_line: 0,
+            content_start_col: 0,
+            content_end_col: -1
 
   @type kind :: :preamble | :markdown | :xml | binary()
 
@@ -42,7 +45,10 @@ defmodule TextPrompts.Sections.Section do
           char_count: non_neg_integer(),
           parent_idx: integer(),
           children: [non_neg_integer()],
-          links: [TextPrompts.Sections.Link.t()]
+          links: [TextPrompts.Sections.Link.t()],
+          content_start_line: non_neg_integer(),
+          content_start_col: non_neg_integer(),
+          content_end_col: integer()
         }
 end
 
