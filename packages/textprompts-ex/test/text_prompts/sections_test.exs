@@ -84,6 +84,8 @@ defmodule TextPrompts.SectionsTest do
             {"<note>first\nmiddle\nlast</note>", "first\nmiddle\nlast"},
             {"<note>\nmiddle\n</note>", "middle"},
             {"<note></note>", ""},
+            {"<note>\n\nbody\n\n</note>", "\nbody\n"},
+            {~s(<note>\n<child>middle</child>last</note>), "<child>middle</child>last"},
             {~s(<a id="named"></a>\n<note>boundary</note>), "boundary"}
           ] do
         anchor = if String.starts_with?(text, "<a "), do: "named", else: "note"

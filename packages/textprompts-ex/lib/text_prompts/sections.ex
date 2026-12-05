@@ -1324,7 +1324,15 @@ defmodule TextPrompts.Sections do
 
     sections =
       List.update_at(result.sections, state.idx, fn %Section{} = section ->
-        %Section{section | end_line: end_line, char_count: chars, links: links}
+        %Section{
+          section
+          | end_line: end_line,
+            char_count: chars,
+            links: links,
+            content_start_line: state.content_start_line,
+            content_start_col: state.content_start_col,
+            content_end_col: end_col
+        }
       end)
 
     %{result | sections: sections}
@@ -1607,43 +1615,22 @@ defmodule TextPrompts.Sections do
   defp slice_section_body(lines, %Section{kind: @kind_xml} = s) do
     lines_tup = List.to_tuple(lines)
 
-    opening =
-      Enum.find_value(s.start_line..s.end_line, fn line_num ->
-        case parse_xml_start_token(Enum.at(lines, line_num - 1), line_num) do
-          {:ok, token} when token.tag_name == s.tag_name -> token
-          _ -> nil
-        end
-      end)
-
-    if opening do
-      last_line = trim_right_cr(Enum.at(lines, s.end_line - 1))
-      search_from = if opening.start_line == s.end_line, do: opening.open_end_col, else: 0
-
-      end_col =
-        case find_closing_tag_start(last_line, s.tag_name, search_from) do
-          {:ok, col} -> col
-          :not_found -> byte_size(last_line)
-        end
-
-      opening.start_line..s.end_line
-      |> Enum.map(fn line_num ->
+    parts =
+      Enum.map(s.content_start_line..s.end_line, fn line_num ->
         slice_window_line(
           lines_tup,
           line_num,
-          opening.start_line,
-          opening.open_end_col,
+          s.content_start_line,
+          s.content_start_col,
           s.end_line,
-          end_col
+          s.content_end_col
         )
       end)
-      |> Enum.drop_while(&(String.trim(&1) == ""))
-      |> Enum.reverse()
-      |> Enum.drop_while(&(String.trim(&1) == ""))
-      |> Enum.reverse()
-      |> Enum.join("\n")
-    else
-      ""
-    end
+
+    # Remove only the tag-only boundary lines. Blank body lines belong to the caller.
+    parts = if List.first(parts) == "", do: Enum.drop(parts, 1), else: parts
+    parts = if List.last(parts) == "", do: Enum.drop(parts, -1), else: parts
+    Enum.join(parts, "\n")
   end
 
   defp slice_section_body(lines, %Section{} = s) do
