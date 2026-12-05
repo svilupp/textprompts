@@ -15,7 +15,7 @@ def _make_parser() -> argparse.ArgumentParser:
         "--metadata",
         choices=["strict", "allow", "ignore"],
         default=None,
-        help="Metadata handling mode (default: global config)",
+        help="Metadata mode (JSON defaults to configured mode, body defaults to ignore)",
     )
     p.add_argument(
         "--frontmatter-format",
@@ -29,9 +29,10 @@ def _make_parser() -> argparse.ArgumentParser:
 def main() -> None:
     args = _make_parser().parse_args()
     try:
-        # If --metadata not given, default to "ignore" to match v1 CLI behavior
-        # (the CLI dumps body without requiring valid metadata).
-        metadata = args.metadata if args.metadata is not None else "ignore"
+        metadata = args.metadata
+        if metadata is None and not args.json:
+            # The body dump preserves the CLI's original raw-file behavior.
+            metadata = "ignore"
         prompt = load_prompt(
             args.file,
             metadata=metadata,

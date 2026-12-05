@@ -223,7 +223,7 @@ defmodule TextPrompts.Sections do
 
   Returns `{text, true}` when found, `{nil, false}` otherwise. Markdown
   headings are excluded from the returned body; XML opening and
-  closing tag lines are stripped.
+  closing tags are stripped, preserving content on their boundary lines.
 
   ## Examples
 
@@ -1324,7 +1324,15 @@ defmodule TextPrompts.Sections do
 
     sections =
       List.update_at(result.sections, state.idx, fn %Section{} = section ->
-        %Section{section | end_line: end_line, char_count: chars, links: links}
+        %Section{
+          section
+          | end_line: end_line,
+            char_count: chars,
+            links: links,
+            content_start_line: state.content_start_line,
+            content_start_col: state.content_start_col,
+            content_end_col: end_col
+        }
       end)
 
     %{result | sections: sections}
@@ -1605,7 +1613,24 @@ defmodule TextPrompts.Sections do
   end
 
   defp slice_section_body(lines, %Section{kind: @kind_xml} = s) do
-    do_slice_lines(lines, s.start_line + 1, s.end_line - 1)
+    lines_tup = List.to_tuple(lines)
+
+    parts =
+      Enum.map(s.content_start_line..s.end_line, fn line_num ->
+        slice_window_line(
+          lines_tup,
+          line_num,
+          s.content_start_line,
+          s.content_start_col,
+          s.end_line,
+          s.content_end_col
+        )
+      end)
+
+    # Remove only the tag-only boundary lines. Blank body lines belong to the caller.
+    parts = if List.first(parts) == "", do: Enum.drop(parts, 1), else: parts
+    parts = if List.last(parts) == "", do: Enum.drop(parts, -1), else: parts
+    Enum.join(parts, "\n")
   end
 
   defp slice_section_body(lines, %Section{} = s) do

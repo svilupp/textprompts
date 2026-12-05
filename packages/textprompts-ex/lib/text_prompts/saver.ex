@@ -23,10 +23,9 @@ defmodule TextPrompts.Saver do
     * the `extras` map is flattened into top-level keys (matching
       Python's saver).
 
-  Nested maps and other complex shapes are not emitted: such values are
-  silently skipped for TOML, and round-tripped via `inspect/1` for YAML
-  only when the value is a plain map of scalars. Anything more complex
-  belongs outside this minimal saver.
+  YAML also emits nested maps and lists recursively. Unsupported YAML
+  values return an invalid-metadata error before writing the file.
+  Nested maps and other complex shapes remain skipped for TOML.
 
   ## Telemetry
 
@@ -107,6 +106,8 @@ defmodule TextPrompts.Saver do
   defp do_save(path, %Prompt{} = prompt, format) do
     body = render_prompt(prompt, format)
     write(path, body)
+  rescue
+    error in TextPrompts.Error.InvalidMetadata -> {:error, %{error | path: path}}
   end
 
   defp do_save(path, body, _format) when is_binary(body) do
@@ -240,10 +241,7 @@ defmodule TextPrompts.Saver do
   # ---------------------------------------------------------------------------
 
   defp yaml_line({key, value}) do
-    case yaml_value(value) do
-      :skip -> nil
-      formatted -> "#{key}: #{formatted}"
-    end
+    "#{key}: #{yaml_value(value)}"
   end
 
   defp yaml_value(nil), do: "null"
@@ -256,22 +254,30 @@ defmodule TextPrompts.Saver do
   defp yaml_value(value) when is_binary(value), do: quote_yaml_string(value)
 
   defp yaml_value(list) when is_list(list) do
-    if Enum.all?(list, &yaml_primitive?/1) do
-      items = Enum.map_join(list, ", ", &yaml_value/1)
-      "[#{items}]"
-    else
-      :skip
-    end
+    "[#{Enum.map_join(list, ", ", &yaml_value/1)}]"
   end
 
-  defp yaml_value(_), do: :skip
+  defp yaml_value(map) when is_map(map) and not is_struct(map) do
+    items =
+      map
+      |> Enum.sort_by(fn {key, _} -> key end)
+      |> Enum.map_join(", ", fn {key, value} ->
+        if not is_binary(key) do
+          raise TextPrompts.Error.InvalidMetadata,
+            field: inspect(key),
+            reason: "YAML mapping keys must be strings"
+        end
 
-  defp yaml_primitive?(value)
-       when is_binary(value) or is_integer(value) or is_float(value) or is_boolean(value) or
-              is_nil(value),
-       do: true
+        "#{quote_yaml_string(key)}: #{yaml_value(value)}"
+      end)
 
-  defp yaml_primitive?(_), do: false
+    "{#{items}}"
+  end
+
+  defp yaml_value(value) do
+    raise TextPrompts.Error.InvalidMetadata,
+      reason: "unsupported YAML metadata value: #{inspect(value)}"
+  end
 
   # Always emit YAML strings as double-quoted to keep the emitter
   # bullet-proof for the bounded metadata shape.
