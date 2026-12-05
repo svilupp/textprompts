@@ -52,6 +52,7 @@ defmodule TextPrompts.Sections do
   and punctuation runs collapse into a single `_`.
   """
 
+  alias TextPrompts.Frontmatter.Toml
   alias TextPrompts.Sections.{FrontmatterBlock, Link, ParseResult, Section}
 
   @kind_preamble "preamble"
@@ -577,8 +578,8 @@ defmodule TextPrompts.Sections do
             state.line_count,
             state.stack,
             level,
-            line_num - 1,
-            line_end_col(state.lines, state.line_count, line_num - 1)
+            event_start_line - 1,
+            line_end_col(state.lines, state.line_count, event_start_line - 1)
           )
 
         state = %{state | result: result, stack: stack}
@@ -696,6 +697,16 @@ defmodule TextPrompts.Sections do
     Enum.reduce_while(1..(line_count - 1)//1, {0, nil}, fn idx, _acc ->
       if String.trim(elem(lines, idx)) == delimiter do
         raw = Enum.map_join(1..(idx - 1)//1, "\n", &elem(lines, &1))
+
+        format =
+          if delimiter == "---" do
+            case Toml.parse(raw) do
+              {:ok, _} -> "toml"
+              {:error, _} -> "yaml"
+            end
+          else
+            format
+          end
 
         block = %FrontmatterBlock{
           raw: raw,
@@ -1495,7 +1506,8 @@ defmodule TextPrompts.Sections do
           not state.active ->
             {true, %{active: true, marker: first, count: count}}
 
-          state.marker == first and count >= state.count ->
+          state.marker == first and count >= state.count and
+              Regex.match?(~r/^[ \t]*$/, binary_part(trimmed, count, byte_size(trimmed) - count)) ->
             {true, %{active: false, marker: "", count: 0}}
 
           true ->
@@ -1594,7 +1606,8 @@ defmodule TextPrompts.Sections do
   ## ──────────────────────────────────────────────────────────────
 
   defp slice_section_body(lines, %Section{kind: @kind_markdown} = s) do
-    do_slice_lines(lines, s.start_line + 1, s.end_line)
+    heading_idx = find_markdown_heading_line(lines, s.start_line, s.end_line)
+    if heading_idx < 0, do: "", else: do_slice_lines(lines, heading_idx + 2, s.end_line)
   end
 
   defp slice_section_body(lines, %Section{kind: @kind_xml} = s) do

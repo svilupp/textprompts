@@ -311,7 +311,7 @@ func ParseSections(data []byte) *ParseResult {
 				gapStart = maybeAppendPreamble(result, lines, gapStart, eventStartLine-1, anchorOnlyLines)
 			}
 
-			stack = closeMarkdownSections(result, lines, stack, level, lineNum-1, lineEndCol(lines, lineNum-1))
+			stack = closeMarkdownSections(result, lines, stack, level, eventStartLine-1, lineEndCol(lines, eventStartLine-1))
 
 			startLine := lineNum
 			if pending != nil {
@@ -503,8 +503,8 @@ func detectFrontmatter(lines []string, result *ParseResult) int {
 	var format string
 
 	switch first {
-	case "---":
-		delim = "---"
+	case FrontmatterDelimiter:
+		delim = FrontmatterDelimiter
 		format = frontmatterYAML
 	case "+++":
 		delim = "+++"
@@ -516,6 +516,11 @@ func detectFrontmatter(lines []string, result *ParseResult) int {
 	for i := 1; i < len(lines); i++ {
 		if strings.TrimSpace(lines[i]) == delim {
 			raw := strings.Join(lines[1:i], "\n")
+			if delim == FrontmatterDelimiter {
+				if _, err := parseTOMLHeader(raw); err == nil {
+					format = frontmatterTOML
+				}
+			}
 			result.Frontmatter = &FrontmatterBlock{
 				Raw:       raw,
 				Format:    format,
@@ -1071,7 +1076,7 @@ func updateFenceState(line string, state *fenceState) bool {
 		return true
 	}
 
-	if state.marker == marker && count >= state.count {
+	if state.marker == marker && count >= state.count && strings.Trim(trimmed[count:], " \t") == "" {
 		state.active = false
 		state.marker = 0
 		state.count = 0
