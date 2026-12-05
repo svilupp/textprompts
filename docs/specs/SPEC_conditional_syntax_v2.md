@@ -905,6 +905,13 @@ Implementations that expose a `savePrompt` / `save_prompt` API must preserve v2 
 - Flag declarations, including enum `values`, descriptions, and per-flag extras.
 - Variable declarations, including descriptions and per-variable extras.
 
+Inferred flag records exposed for introspection are omitted when unchanged;
+writing them as declarations would restrict previously accepted enum fallback
+values. New declarations added after loading, replacement records, and
+observable edits to inferred records (values, description, or extras) are
+authored metadata and must be saved. Private inference provenance must not
+appear in public metadata serialization.
+
 Saving must not silently drop declared flags or variables. If a target frontmatter format cannot represent a metadata value safely, the implementation should fail with a clear error rather than write a lossy file.
 
 ---

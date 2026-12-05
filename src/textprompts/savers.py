@@ -245,18 +245,19 @@ def save_prompt(
         raise TypeError(f"content must be str or Prompt, not {type(content).__name__}")
 
     meta = content.meta or PromptMeta()
-    if content._validation_meta is not None:
-        # Body-inferred flags remain available for introspection, but writing
-        # them as declarations would restrict enum fallback values on reload.
-        meta = meta.model_copy(
-            update={
-                "flags": {
-                    name: decl
-                    for name, decl in meta.flags.items()
-                    if name in content._validation_meta.flags
-                }
+    # Only unchanged, loader-inferred declarations are omitted. New records
+    # and edits to inferred records are authored metadata and must survive.
+    meta = meta.model_copy(
+        update={
+            "flags": {
+                name: decl
+                for name, decl in meta.flags.items()
+                if name not in content._inferred_flags
+                or decl is not content._inferred_flags[name][0]
+                or decl.model_dump() != content._inferred_flags[name][1]
             }
-        )
+        }
+    )
     if format == "yaml":
         serialized = _serialize_yaml_meta(meta)
     else:

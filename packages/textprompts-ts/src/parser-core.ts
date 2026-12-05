@@ -7,6 +7,7 @@ import {
   ParseError,
   SemanticError,
 } from "./errors";
+import { markInferredFlag } from "./flag-provenance";
 import { collectRequiredRefs, type RequiredRefs } from "./format-validation";
 import type { FlagDecl } from "./frontmatter-schema";
 import { parseFlagsAndVariables } from "./frontmatter-schema";
@@ -246,16 +247,16 @@ const reconcileBodyAndDecls = (
 const addImplicitFlagDecls = (meta: PromptMeta, refs: RequiredRefs): void => {
   for (const name of refs.flags) {
     if (!Object.hasOwn(meta.flags, name)) {
-      meta.flags[name] = { kind: "boolean", extras: {} };
+      meta.flags[name] = markInferredFlag({ kind: "boolean", extras: {} });
     }
   }
   for (const [name, caseValues] of refs.switches) {
     if (!Object.hasOwn(meta.flags, name)) {
-      meta.flags[name] = {
+      meta.flags[name] = markInferredFlag({
         kind: "enum",
         values: [...caseValues],
         extras: {},
-      };
+      });
     }
   }
 };
