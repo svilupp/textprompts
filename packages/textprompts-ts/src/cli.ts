@@ -51,7 +51,9 @@ const parseArgs = () => {
 (async () => {
   const { file, json, metadata, frontmatterFormat } = parseArgs();
   try {
-    const opts: PromptLoadOptions = { metadata: metadata ?? "ignore" };
+    const opts: PromptLoadOptions = {};
+    if (metadata !== undefined) opts.metadata = metadata;
+    else if (!json) opts.metadata = "ignore";
     if (frontmatterFormat !== undefined) opts.frontmatterFormat = frontmatterFormat;
     const prompt = await loadPrompt(file, opts);
     if (json) {
