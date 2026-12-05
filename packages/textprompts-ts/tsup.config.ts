@@ -15,7 +15,7 @@ export default defineConfig({
   sourcemap: false,
   clean: true,
   target: "node18",
-  splitting: false,
+  splitting: true,
   esbuildOptions(options, { format }) {
     options.define = {
       ...options.define,
