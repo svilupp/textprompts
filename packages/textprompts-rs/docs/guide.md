@@ -47,7 +47,7 @@ assert_eq!(prompt.meta().title.as_deref(), Some("Greeting"));
 # Ok::<(), Error>(())
 ```
 
-`FrontmatterFormat::Auto` tries TOML first, then YAML. A per-call metadata setting wins over the process default. The default is initialized from `TEXTPROMPTS_METADATA_MODE`, falling back to `allow`. Use `set_metadata` to change the default or `skip_metadata(true)` to enable ignore mode and suppress ignored-file warnings. Each load snapshots these settings. `Prompt::ignored_metadata` reports whether a file warning was recorded.
+`FrontmatterFormat::Auto` tries TOML first, then YAML. A per-call metadata setting wins over the process default. The default is initialized from `TEXTPROMPTS_METADATA_MODE`, falling back to `allow`. Use `set_metadata` to change the default or `skip_metadata(true)` to enable ignore mode and suppress ignored-file warnings. Each load snapshots these settings before reading its source. `Prompt::ignored_metadata` reports whether a file warning was recorded.
 
 ## Save a prompt
 

@@ -118,16 +118,23 @@ pub struct Prompt {
 impl Prompt {
     /// Parse a template with explicit load settings.
     pub fn parse_with_options(text: &str, options: &LoadOptions) -> Result<Self, Error> {
-        Self::load(text, None, options.source_path.as_deref(), options, false)
+        Self::load(
+            text,
+            None,
+            options.source_path.as_deref(),
+            options,
+            config::defaults(),
+            false,
+        )
     }
     pub(crate) fn load(
         text: &str,
         selected: Option<&str>,
         path: Option<&Path>,
         options: &LoadOptions,
+        defaults: config::Defaults,
         file: bool,
     ) -> Result<Self, Error> {
-        let defaults = config::defaults();
         let mode = options.metadata.unwrap_or(defaults.mode);
         let normalized = normalize(text);
         let result = (|| {

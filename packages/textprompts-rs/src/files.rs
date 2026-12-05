@@ -1,4 +1,4 @@
-use crate::{Error, ErrorKind, LoadOptions, Prompt, PromptMeta, SaveFormat, metadata};
+use crate::{Error, ErrorKind, LoadOptions, Prompt, PromptMeta, SaveFormat, config, metadata};
 use std::{fs, io, path::Path};
 fn file_error(path: &Path, e: io::Error) -> Error {
     let kind = match e.kind() {
@@ -20,9 +20,10 @@ impl Prompt {
         path: impl AsRef<Path>,
         options: &LoadOptions,
     ) -> Result<Self, Error> {
+        let defaults = config::defaults();
         let path = path.as_ref();
         let source = read_source(path)?;
-        Self::load(&source, None, Some(path), options, true)
+        Self::load(&source, None, Some(path), options, defaults, true)
     }
 }
 fn read_source(path: &Path) -> Result<String, Error> {
@@ -41,6 +42,7 @@ pub fn load_section(
     anchor_id: &str,
     options: &LoadOptions,
 ) -> Result<Prompt, Error> {
+    let defaults = config::defaults();
     let path = path.as_ref();
     let source = read_source(path)?;
     let selected = crate::parse_sections(&source)
@@ -52,7 +54,14 @@ pub fn load_section(
             )
             .with_path(Some(path))
         })?;
-    Prompt::load(&source, Some(&selected), Some(path), options, true)
+    Prompt::load(
+        &source,
+        Some(&selected),
+        Some(path),
+        options,
+        defaults,
+        true,
+    )
 }
 /// Text or a compiled prompt accepted by the saver.
 pub enum SaveContent<'a> {
