@@ -1,5 +1,7 @@
 # Conditional syntax cheatsheet
 
+<!-- {% raw %} -->
+
 One-page normative reference for the textprompts conditional syntax. Lookup-only. For prose explanation see the skill; for the full normative text see `docs/specs/SPEC_conditional_syntax_v2.md`.
 
 ## Tag forms (SPEC §2.2)
@@ -192,3 +194,5 @@ Example errors:
 flag `tier` got value `trial`, expected one of [free, premium, enterprise]
 flag `premium_tier` got string, expected boolean
 ```
+
+<!-- {% endraw %} -->

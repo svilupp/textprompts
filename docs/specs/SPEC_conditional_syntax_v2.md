@@ -1,5 +1,7 @@
 # textprompts Conditional Syntax — Specification v2.0
 
+<!-- {% raw %} -->
+
 **Status:** Final draft for TypeScript reference implementation
 **Scope:** Adds conditional rendering (`{if}`, `{switch}`), typed flag declarations, and stricter variable validation to the textprompts format. Major-version feature; intentionally breaks some legacy placeholder behavior in favor of correctness and readability.
 
@@ -1449,3 +1451,5 @@ A prompt is a function over a context object. Callers routinely pass a broad con
 ---
 
 *End of specification v2.0.*
+
+<!-- {% endraw %} -->
