@@ -239,12 +239,13 @@ defmodule TextPrompts.Sections do
     normalized_query = normalize_anchor_id(anchor_id)
     lines = String.split(text, "\n")
 
-    Enum.find_value(result.sections, {nil, false}, fn section ->
-      if section.anchor_id == anchor_id or
-           normalize_anchor_id(section.anchor_id) == normalized_query do
-        {slice_section_body(lines, section), true}
-      end
-    end)
+    idx = Map.get(result.anchors, anchor_id, Map.get(result.anchors, normalized_query))
+
+    if is_integer(idx) do
+      {slice_section_body(lines, Enum.at(result.sections, idx)), true}
+    else
+      {nil, false}
+    end
   end
 
   @doc """
