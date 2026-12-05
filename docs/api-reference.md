@@ -131,7 +131,7 @@ Parse prompt structure directly from text without loading a `Prompt`.
 - `render_toc(result: ParseResult, path: str) -> str`
 
 **ParseResult fields:**
-- `sections`: Ordered section tree with `kind`, `tag_name`, `heading`, `anchor_id`, `level`, `start_line`, `end_line`, `char_count`, `parent_idx`, `children`, and `links`
+- `sections`: Ordered section tree with `kind`, `tag_name`, `heading`, `anchor_id`, `level`, `start_line`, `end_line`, `char_count`, `parent_idx`, `children`, and `links`. `char_count` counts UTF-8 bytes in the section body.
 - `anchors`: Canonical anchor id to first section index
 - `duplicate_anchors`: Explicit duplicate anchors preserved by the parser
 - `frontmatter`: Detected YAML/TOML frontmatter block, if present
