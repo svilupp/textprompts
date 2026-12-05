@@ -1,6 +1,8 @@
 defmodule TextPrompts.CLITest do
   use ExUnit.Case, async: false
 
+  @moduletag :tmp_dir
+
   import ExUnit.CaptureIO
 
   alias TextPrompts.CLI
@@ -91,14 +93,9 @@ defmodule TextPrompts.CLITest do
     {stdout, code}
   end
 
-  defp tmp_path(suffix \\ ".txt") do
-    name = "textprompts-cli-#{System.unique_integer([:positive])}#{suffix}"
-    Path.join(System.tmp_dir!(), name)
-  end
-
   describe "show" do
-    test "happy path prints body and exits 0" do
-      path = tmp_path()
+    test "happy path prints body and exits 0", %{tmp_dir: dir} do
+      path = Path.join(dir, "prompt.txt")
 
       File.write!(
         path,
@@ -110,8 +107,8 @@ defmodule TextPrompts.CLITest do
       assert result.stdout == "Hello world\n"
     end
 
-    test "--meta prints frontmatter only" do
-      path = tmp_path()
+    test "--meta prints frontmatter only", %{tmp_dir: dir} do
+      path = Path.join(dir, "prompt.txt")
 
       File.write!(
         path,
@@ -126,8 +123,8 @@ defmodule TextPrompts.CLITest do
       refute result.stdout =~ "body here"
     end
 
-    test "--json emits valid JSON with prompt + meta" do
-      path = tmp_path()
+    test "--json emits valid JSON with prompt + meta", %{tmp_dir: dir} do
+      path = Path.join(dir, "prompt.txt")
 
       File.write!(
         path,
@@ -144,8 +141,8 @@ defmodule TextPrompts.CLITest do
       assert decoded["path"] == path
     end
 
-    test "--meta --json omits the prompt body" do
-      path = tmp_path()
+    test "--meta --json omits the prompt body", %{tmp_dir: dir} do
+      path = Path.join(dir, "prompt.txt")
       File.write!(path, "---\ntitle = \"Demo\"\n---\nbody\n")
 
       result = run(["show", path, "--meta", "--json"])
@@ -155,8 +152,8 @@ defmodule TextPrompts.CLITest do
       refute Map.has_key?(decoded, "prompt")
     end
 
-    test "--mode strict rejects file without required fields" do
-      path = tmp_path()
+    test "--mode strict rejects file without required fields", %{tmp_dir: dir} do
+      path = Path.join(dir, "prompt.txt")
       File.write!(path, "---\ntitle = \"Only\"\n---\nbody\n")
 
       result = run_with_stderr(["show", path, "--mode", "strict"])
@@ -172,8 +169,8 @@ defmodule TextPrompts.CLITest do
   end
 
   describe "validate" do
-    test "succeeds for well-formed prompt" do
-      path = tmp_path()
+    test "succeeds for well-formed prompt", %{tmp_dir: dir} do
+      path = Path.join(dir, "prompt.txt")
 
       File.write!(
         path,
@@ -185,16 +182,16 @@ defmodule TextPrompts.CLITest do
       assert result.stdout =~ "OK #{path}"
     end
 
-    test "fails on missing file with exit code 1" do
-      missing = "/tmp/textprompts-missing-#{System.unique_integer([:positive])}.txt"
+    test "fails on missing file with exit code 1", %{tmp_dir: dir} do
+      missing = Path.join(dir, "missing.txt")
 
       result = run_with_stderr(["validate", missing])
       assert result.exit_code == 1
       assert result.stderr =~ "FAIL #{missing}"
     end
 
-    test "fails in --mode strict when fields are missing" do
-      path = tmp_path()
+    test "fails in --mode strict when fields are missing", %{tmp_dir: dir} do
+      path = Path.join(dir, "prompt.txt")
       File.write!(path, "no frontmatter here\n")
 
       result = run_with_stderr(["validate", path, "--mode", "strict"])
@@ -204,11 +201,7 @@ defmodule TextPrompts.CLITest do
   end
 
   describe "list" do
-    test "emits JSON array with title + version + path" do
-      dir =
-        Path.join(System.tmp_dir!(), "textprompts-cli-list-#{System.unique_integer([:positive])}")
-
-      File.mkdir_p!(dir)
+    test "emits JSON array with title + version + path", %{tmp_dir: dir} do
       a = Path.join(dir, "a.txt")
       b = Path.join(dir, "b.md")
 
@@ -232,11 +225,7 @@ defmodule TextPrompts.CLITest do
       assert Enum.all?(decoded, & &1["ok"])
     end
 
-    test "tab-separated default output" do
-      dir =
-        Path.join(System.tmp_dir!(), "textprompts-cli-list-#{System.unique_integer([:positive])}")
-
-      File.mkdir_p!(dir)
+    test "tab-separated default output", %{tmp_dir: dir} do
       a = Path.join(dir, "only.txt")
 
       File.write!(
