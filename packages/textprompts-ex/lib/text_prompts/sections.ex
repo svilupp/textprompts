@@ -1510,7 +1510,8 @@ defmodule TextPrompts.Sections do
           not state.active ->
             {true, %{active: true, marker: first, count: count}}
 
-          state.marker == first and count >= state.count ->
+          state.marker == first and count >= state.count and
+              Regex.match?(~r/^[ \t]*$/, binary_part(trimmed, count, byte_size(trimmed) - count)) ->
             {true, %{active: false, marker: "", count: 0}}
 
           true ->

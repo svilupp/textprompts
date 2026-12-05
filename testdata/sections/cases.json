@@ -462,5 +462,251 @@
       },
       "totalChars": 27
     }
+  },
+  {
+    "name": "closing-fence-backtick-info-string",
+    "document": "# Start\n```\n```python\n# Example\n```\n# Actual\nBody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Start",
+          "anchorId": "start",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 27,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Actual",
+          "anchorId": "actual",
+          "level": 1,
+          "startLine": 6,
+          "endLine": 7,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "start": 0,
+        "actual": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 49
+    }
+  },
+  {
+    "name": "closing-fence-backtick-space-tab-close",
+    "document": "# Start\n```\ncode\n``` \t\n# Actual\nBody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Start",
+          "anchorId": "start",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 14,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Actual",
+          "anchorId": "actual",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "start": 0,
+        "actual": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 36
+    }
+  },
+  {
+    "name": "closing-fence-backtick-text-suffix",
+    "document": "# Start\n```\n```x\n# Example\n```\n# Actual\nBody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Start",
+          "anchorId": "start",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 22,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Actual",
+          "anchorId": "actual",
+          "level": 1,
+          "startLine": 6,
+          "endLine": 7,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "start": 0,
+        "actual": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 44
+    }
+  },
+  {
+    "name": "closing-fence-tilde-info-string",
+    "document": "# Start\n~~~\n~~~python\n# Example\n~~~\n# Actual\nBody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Start",
+          "anchorId": "start",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 27,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Actual",
+          "anchorId": "actual",
+          "level": 1,
+          "startLine": 6,
+          "endLine": 7,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "start": 0,
+        "actual": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 49
+    }
+  },
+  {
+    "name": "closing-fence-tilde-space-tab-close",
+    "document": "# Start\n~~~\ncode\n~~~ \t\n# Actual\nBody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Start",
+          "anchorId": "start",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 14,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Actual",
+          "anchorId": "actual",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "start": 0,
+        "actual": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 36
+    }
+  },
+  {
+    "name": "closing-fence-tilde-text-suffix",
+    "document": "# Start\n~~~\n~~~x\n# Example\n~~~\n# Actual\nBody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Start",
+          "anchorId": "start",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 22,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Actual",
+          "anchorId": "actual",
+          "level": 1,
+          "startLine": 6,
+          "endLine": 7,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "start": 0,
+        "actual": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 44
+    }
   }
 ]
