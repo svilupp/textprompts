@@ -267,3 +267,16 @@ func TestPromptStringFormatStringer(t *testing.T) {
 		t.Errorf("Format() = %q, want %q", got, "Hello Alice!")
 	}
 }
+
+func TestEscapesAdjacentToPlaceholder(t *testing.T) {
+	for _, tc := range []struct{ source, want string }{
+		{"{{{name}}}", "{X}"}, {`{{"v":{name}}}`, `{"v":X}`},
+		{"{{name}}", "{name}"}, {"{name}", "X"}, {"{{{}}}", "{A}"},
+		{"{{{0}}}", "{A}"}, {"{{{name:fmt}}}", "{X}"},
+	} {
+		got, err := NewPromptString(tc.source).FormatArgs([]interface{}{"A"}, map[string]interface{}{"name": "X"})
+		if err != nil || got != tc.want {
+			t.Errorf("%q: got %q, %v; want %q", tc.source, got, err, tc.want)
+		}
+	}
+}

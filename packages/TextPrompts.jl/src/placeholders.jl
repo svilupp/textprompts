@@ -2,13 +2,8 @@
 Placeholder extraction and validation utilities.
 """
 
-# Regex to match placeholders in Python-style format strings
-# Matches: {name}, {0}, {name:format_spec}, etc.
-# Does NOT match: {{escaped}}, {}
-const PLACEHOLDER_REGEX = r"\{([^{}:]+)(?::[^{}]*)?\}"
-
-# Regex to detect escaped braces
-const ESCAPED_BRACE_REGEX = r"\{\{|\}\}"
+# Consume a doubled literal brace or one substitution in source order.
+const TEMPLATE_TOKEN = r"\{\{|\}\}|\{([^{}:]+)(?::[^{}]*)?\}"
 
 """
     extract_placeholders(text::AbstractString) -> Set{String}
@@ -39,10 +34,8 @@ extract_placeholders("{0} {1} {2}")  # Set(["0", "1", "2"])
 function extract_placeholders(text::AbstractString)::Set{String}
     placeholders = Set{String}()
 
-    # Remove escaped braces to avoid false matches
-    text_cleaned = replace(text, ESCAPED_BRACE_REGEX => "")
-
-    for m in eachmatch(PLACEHOLDER_REGEX, text_cleaned)
+    for m in eachmatch(TEMPLATE_TOKEN, text)
+        isnothing(m.captures[1]) && continue
         name = strip(m.captures[1])
         if !isempty(name)
             push!(placeholders, name)
@@ -126,30 +119,10 @@ Internal function to substitute placeholders with values.
 Handles escaped braces by preserving them.
 """
 function _substitute_placeholders(text::AbstractString, values::Dict{String, Any})::String
-    # First, temporarily replace escaped braces with placeholders
-    temp_open = "\x00OPEN_BRACE\x00"
-    temp_close = "\x00CLOSE_BRACE\x00"
-
-    result = replace(text, "{{" => temp_open)
-    result = replace(result, "}}" => temp_close)
-
-    # Replace placeholders with values
-    # Match both simple {name} and {name:format_spec}
-    result = replace(result, r"\{([^{}:]+)(?::[^{}]*)?\}" => function(match)
-        # Extract the name from the match
-        m = Base.match(r"\{([^{}:]+)", match)
-        if m !== nothing
-            name = strip(m.captures[1])
-            if haskey(values, name)
-                return string(values[name])
-            end
-        end
-        return match  # Return unchanged if no value
+    return replace(text, TEMPLATE_TOKEN => function(token)
+        token == "{{" && return "{"
+        token == "}}" && return "}"
+        name = strip(match(TEMPLATE_TOKEN, token).captures[1])
+        return haskey(values, name) ? string(values[name]) : token
     end)
-
-    # Restore escaped braces
-    result = replace(result, temp_open => "{")
-    result = replace(result, temp_close => "}")
-
-    return result
 end
