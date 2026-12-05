@@ -295,6 +295,7 @@ def parse_file(
         prompt._ast = ast
         prompt._ast_source = str(prompt.prompt)
         prompt._validation_meta = validation_meta
+        prompt.prompt._validation_meta = validation_meta
         return prompt
 
     # STRICT / ALLOW modes: try to parse front matter.
@@ -416,6 +417,7 @@ def parse_file(
     prompt._ast = ast
     prompt._ast_source = str(prompt.prompt)
     prompt._validation_meta = validation_meta
+    prompt.prompt._validation_meta = validation_meta
     return prompt
 
 
@@ -507,6 +509,7 @@ def parse_string(
         prompt._ast = ast
         prompt._ast_source = str(prompt.prompt)
         prompt._validation_meta = validation_meta
+        prompt.prompt._validation_meta = validation_meta
         return prompt
 
     # STRICT / ALLOW
@@ -607,4 +610,5 @@ def parse_string(
     prompt._ast = ast
     prompt._ast_source = str(prompt.prompt)
     prompt._validation_meta = validation_meta
+    prompt.prompt._validation_meta = validation_meta
     return prompt
