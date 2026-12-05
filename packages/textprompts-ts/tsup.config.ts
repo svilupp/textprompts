@@ -10,7 +10,7 @@ export default defineConfig({
   outExtension({ format }) {
     return { js: format === "esm" ? ".mjs" : ".cjs" };
   },
-  external: ["@iarna/toml", "yaml"],
+  external: ["smol-toml", "yaml"],
   dts: true,
   sourcemap: false,
   clean: true,

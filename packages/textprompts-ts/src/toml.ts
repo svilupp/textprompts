@@ -1,5 +1,5 @@
-import * as TOML from "@iarna/toml";
+import { parse } from "smol-toml";
 
 export const parseToml = (text: string): Record<string, unknown> => {
-  return TOML.parse(text) as Record<string, unknown>;
+  return parse(text, { integersAsBigInt: "asNeeded" }) as Record<string, unknown>;
 };
