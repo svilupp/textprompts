@@ -109,6 +109,7 @@ const _RE_XML_COMMENT = r"^\s*<!--\s*@id:([a-zA-Z0-9._-]+)\s*-->\s*$"
 const _RE_OPEN_TAG = r"^\s*<([A-Za-z][A-Za-z0-9:._-]*)([^>]*)>"
 const _RE_CLOSE_TAG = r"</([A-Za-z][A-Za-z0-9:._-]*)\s*>"
 const _RE_TAG_ATTR = r"([A-Za-z_:][A-Za-z0-9:._-]*)\s*=\s*(\"([^\"]*)\"|'([^']*)')"
+const _RE_MARKDOWN_LINK = r"\[([^\]]*)\]\(([^)]+)\)"
 const _RE_LINK_INLINE = r"\[([^\]]*)\]\([^)]+\)"
 const _RE_HTML_TAG = r"</?[^>]+>"
 const _RE_MD_FORMATTING = r"[*_~`]"
@@ -312,11 +313,13 @@ end
 
 # ─── Pre-scan for XML pairs ──────────────────────────────────────────────────
 
-struct _XmlOpenInfo
+mutable struct _XmlOpenInfo
     line::Int
     tag_name::String
     attrs::Dict{String, String}
     raw_tag::String  # The opening tag text (e.g., `<section id="...">`)
+    open_end_col::Int  # 1-based byte offset immediately after the opening tag
+    close_start_col::Int  # 1-based byte offset of this opener's matched closer
 end
 
 """Pre-scan lines to find matched XML open/close pairs.
@@ -364,7 +367,8 @@ function _prescan_xml(lines::Vector{<:AbstractString}, content_start::Int)
                 if !is_self_closing
                     attrs = _parse_tag_attrs(attrs_str)
                     raw_tag = open_m.match
-                    info = _XmlOpenInfo(line_num, string(open_m[1]), attrs, raw_tag)
+                    info = _XmlOpenInfo(line_num, string(open_m[1]), attrs, raw_tag,
+                        open_m.offset + ncodeunits(open_m.match), 0)
                     push!(all_opens, info)
                     push!(stack, (tag, line_num, info))
                 end
@@ -383,6 +387,7 @@ function _prescan_xml(lines::Vector{<:AbstractString}, content_start::Int)
                     open_line = stack[i][2]
                     if !haskey(xml_pairs, open_line)
                         xml_pairs[open_line] = line_num
+                        stack[i][3].close_start_col = cm.offset
                     end
                     deleteat!(stack, i)
                     break
@@ -635,7 +640,8 @@ function parse_sections(text::Union{AbstractString, Vector{UInt8}})::ParseResult
     _build_hierarchy!(sections)
 
     # Step 7: Compute charCounts
-    _compute_char_counts!(sections, lines)
+    _compute_char_counts!(sections, lines, xml_opens)
+    _collect_section_links!(sections, lines, xml_opens)
 
     # Step 8: Build anchors map (0-based indices)
     anchors = Dict{String, Int}()
@@ -780,7 +786,8 @@ function _build_hierarchy!(sections::Vector{Section})
 end
 
 """Compute UTF-8 byte counts for each section body, matching the shared format."""
-function _compute_char_counts!(sections::Vector{Section}, lines::Vector{<:AbstractString})
+function _compute_char_counts!(sections::Vector{Section}, lines::Vector{<:AbstractString}, xml_opens::Vector{_XmlOpenInfo})
+    xml_by_line = Dict(info.line => info for info in xml_opens)
     for s in sections
         if s.kind == SECTION_KIND_PREAMBLE
             s.char_count = ncodeunits(join(lines[s.start_line:s.end_line], "\n"))
@@ -813,18 +820,43 @@ function _compute_char_counts!(sections::Vector{Section}, lines::Vector{<:Abstra
             end
 
         elseif s.kind == SECTION_KIND_XML
-            # charCount = full section text - opening tag text - closing tag text
-            full_text = join(lines[s.start_line:s.end_line], "\n")
+            s.char_count = ncodeunits(join(_xml_body_lines(s, lines, xml_by_line[s.start_line]), "\n"))
+        end
+    end
+end
 
-            # Extract opening tag length
-            open_m = match(_RE_OPEN_TAG, lines[s.start_line])
-            open_len = isnothing(open_m) ? 0 : ncodeunits(open_m.match)
+"""Slice XML body lines using byte columns recorded by the pairing scan."""
+function _xml_body_lines(section::Section, lines::Vector{<:AbstractString}, info::_XmlOpenInfo)
+    parts = String[]
+    for line_num in section.start_line:section.end_line
+        line = lines[line_num]
+        from = line_num == section.start_line ? info.open_end_col : firstindex(line)
+        to = line_num == section.end_line ? prevind(line, info.close_start_col) : lastindex(line)
+        push!(parts, from <= to ? String(SubString(line, from, to)) : "")
+    end
+    return parts
+end
 
-            # Extract closing tag length
-            close_m = match(_RE_CLOSE_TAG, lines[s.end_line])
-            close_len = isnothing(close_m) ? 0 : ncodeunits(close_m.match)
+"""Collect links from each section's content window, excluding its own heading/tags."""
+function _collect_section_links!(sections::Vector{Section}, lines::Vector{<:AbstractString}, xml_opens::Vector{_XmlOpenInfo})
+    xml_by_line = Dict(info.line => info for info in xml_opens)
+    for section in sections
+        start_line = section.start_line
+        if section.kind == SECTION_KIND_MARKDOWN
+            heading_line = _find_markdown_heading_line(lines, start_line, section.end_line)
+            start_line = heading_line > 0 ? heading_line + 1 : start_line
+        end
+        segments = section.kind == SECTION_KIND_XML ?
+            _xml_body_lines(section, lines, xml_by_line[section.start_line]) :
+            lines[start_line:section.end_line]
 
-            s.char_count = max(0, ncodeunits(full_text) - open_len - close_len)
+        for (offset, segment) in enumerate(segments)
+            for link in eachmatch(_RE_MARKDOWN_LINK, segment)
+                target = String(link[2])
+                parts = split(target, '#'; limit=2)
+                fragment = length(parts) == 2 ? String(parts[2]) : ""
+                push!(section.links, Link(target, fragment, String(link[1]), start_line + offset - 1))
+            end
         end
     end
 end
@@ -955,42 +987,10 @@ function get_section_text(text::Union{AbstractString, Vector{UInt8}}, anchor_id:
     s = result.sections[idx + 1]  # 0-based to 1-based
 
     if s.kind == SECTION_KIND_XML
-        # Content between opening and closing tags
-        open_m = match(_RE_OPEN_TAG, lines[s.start_line])
-        open_end = isnothing(open_m) ? 0 : length(open_m.match)
-
-        if s.start_line == s.end_line
-            # Single line: extract between opening and closing tags
-            line = lines[s.start_line]
-            close_m = match(_RE_CLOSE_TAG, line)
-            close_start = isnothing(close_m) ? lastindex(line) : prevind(line, close_m.offset)
-            body = line[nextind(line, 0, open_end + 1):close_start]
-        else
-            # Multi-line: content is from after opening tag to before closing tag
-            first_line_rest = lines[s.start_line][nextind(lines[s.start_line], 0, open_end + 1):end]
-            middle = s.start_line + 1 <= s.end_line - 1 ? lines[s.start_line+1:s.end_line-1] : String[]
-            close_m = match(_RE_CLOSE_TAG, lines[s.end_line])
-            last_line_part = if !isnothing(close_m) && close_m.offset > 1
-                lines[s.end_line][1:prevind(lines[s.end_line], close_m.offset)]
-            else
-                ""
-            end
-
-            parts = String[]
-            if !isempty(first_line_rest)
-                push!(parts, first_line_rest)
-            end
-            append!(parts, middle)
-            if !isempty(last_line_part)
-                push!(parts, last_line_part)
-            elseif isempty(first_line_rest)
-                # Content starts on next line
-                body_lines = lines[s.start_line+1:s.end_line-1]
-                return strip(join(body_lines, "\n"))
-            end
-            body = join(parts, "\n")
-        end
-        return strip(body)
+        # Reuse the pairing scan's byte columns, including same-line nested closers.
+        _, xml_opens = _prescan_xml(lines, s.start_line)
+        info = first(info for info in xml_opens if info.line == s.start_line)
+        return strip(join(_xml_body_lines(s, lines, info), "\n"))
     elseif s.kind == SECTION_KIND_MARKDOWN
         # Content after heading line
         heading_line = _find_markdown_heading_line(lines, s.start_line, s.end_line)

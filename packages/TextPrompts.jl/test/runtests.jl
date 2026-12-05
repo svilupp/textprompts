@@ -879,6 +879,13 @@ const FIXTURES_DIR = joinpath(@__DIR__, "fixtures")
                         @test sec.char_count == exp_sec.charCount
                         @test sec.parent_idx == exp_sec.parentIdx
                         @test sec.children == collect(exp_sec.children)
+                        @test length(sec.links) == length(exp_sec.links)
+                        for (link, exp_link) in zip(sec.links, exp_sec.links)
+                            @test link.target == exp_link.target
+                            @test link.fragment == exp_link.fragment
+                            @test link.label == exp_link.label
+                            @test link.line == exp_link.line
+                        end
                     end
 
                     # Check anchors
@@ -991,5 +998,15 @@ include("section_metadata.jl")
         doc = "# One\nfirst\n$(anchor)\n# Two\nsecond"
         @test get_section_text(doc, "one") == "first"
         @test get_section_text(doc, "two") == "second"
+    end
+end
+
+@testset "XML lookup shares paired link boundaries" begin
+    for tag in ["section", "note"]
+        child = "<$(tag) id=\"inner\">child</$(tag)>"
+        tail = "[tail](tail.md#here)"
+        doc = "<section id=\"outer\">\n$(child)$(tail)</section>"
+        @test get_section_text(doc, "outer") == child * tail
+        @test get_section_text(doc, "inner") == "child"
     end
 end
