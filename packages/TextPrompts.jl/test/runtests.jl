@@ -930,6 +930,15 @@ const FIXTURES_DIR = joinpath(@__DIR__, "fixtures")
             @test body == "You are helpful."
         end
 
+        @testset "nested inline XML preserves its parent body" begin
+            for tag in ["section", "note"]
+                child = "<$(tag) id=\"inner\">middle</$(tag)>"
+                doc = "<section id=\"outer\">\n$(child)\nKeep this final instruction.\n</section>"
+                @test get_section_text(doc, "outer") == child * "\nKeep this final instruction."
+                @test get_section_text(doc, "inner") == "middle"
+            end
+        end
+
         @testset "markdown section extraction" begin
             text = "## First\n\nContent one.\n\n## Second\n\nContent two."
             body = get_section_text(text, "first")
@@ -959,6 +968,19 @@ const FIXTURES_DIR = joinpath(@__DIR__, "fixtures")
         @testset "file not found" begin
             @test_throws TextPrompts.FileMissingError load_section("nonexistent.txt", "system")
         end
+    end
+end
+
+@testset "Inline XML UTF-8 body boundaries" begin
+    for body in ["cafe", "café", "😀", "a\u0301", ""]
+        @test get_section_text("<note>" * body * "</note>", "note") == body
+    end
+end
+
+@testset "XML extraction with UTF-8 opening attributes" begin
+    for attr in ["café", "😀", "汉字", "résumé😀"]
+        @test get_section_text("<note title=\"$(attr)\">café</note>", "note") == "café"
+        @test get_section_text("<note title=\"$(attr)\">first\nmiddle\nlast</note>", "note") == "first\nmiddle\nlast"
     end
 end
 

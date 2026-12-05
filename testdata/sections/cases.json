@@ -464,6 +464,191 @@
     }
   },
   {
+    "name": "nested-same-name-inline-xml",
+    "document": "<section id=\"outer\">\n<section id=\"inner\">middle</section>\nKeep this final instruction.\n</section>",
+    "expected": {
+      "sections": [
+        {
+          "kind": "xml",
+          "tagName": "section",
+          "heading": "Outer",
+          "anchorId": "outer",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [
+            1
+          ],
+          "charCount": 67,
+          "links": []
+        },
+        {
+          "kind": "xml",
+          "tagName": "section",
+          "heading": "Inner",
+          "anchorId": "inner",
+          "level": 2,
+          "startLine": 2,
+          "endLine": 2,
+          "parentIdx": 0,
+          "children": [],
+          "charCount": 6,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "outer": 0,
+        "inner": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 97
+    }
+  },
+  {
+    "name": "nested-different-name-inline-xml",
+    "document": "<section id=\"outer\">\n<note id=\"inner\">middle</note>\nKeep this final instruction.\n</section>",
+    "expected": {
+      "sections": [
+        {
+          "kind": "xml",
+          "tagName": "section",
+          "heading": "Outer",
+          "anchorId": "outer",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [
+            1
+          ],
+          "charCount": 61,
+          "links": []
+        },
+        {
+          "kind": "xml",
+          "tagName": "note",
+          "heading": "Inner",
+          "anchorId": "inner",
+          "level": 2,
+          "startLine": 2,
+          "endLine": 2,
+          "parentIdx": 0,
+          "children": [],
+          "charCount": 6,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "outer": 0,
+        "inner": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 91
+    }
+  },
+  {
+    "name": "frontmatter-payload-toml",
+    "document": "---\ntitle = \"Example\"\n---\n# Body\nText",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Body",
+          "anchorId": "body",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "body": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title = \"Example\"",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Example"
+      },
+      "totalChars": 11
+    }
+  },
+  {
+    "name": "frontmatter-payload-yaml",
+    "document": "---\ntitle: Example\n---\n# Body\nText",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Body",
+          "anchorId": "body",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "body": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title: Example",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Example"
+      },
+      "totalChars": 11
+    }
+  },
+  {
+    "name": "frontmatter-payload-yaml-equals",
+    "document": "---\ntitle: \"Example = value\"\n---\n# Body\nText",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Body",
+          "anchorId": "body",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "body": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title: \"Example = value\"",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Example = value"
+      },
+      "totalChars": 11
+    }
+  },
+  {
     "name": "closing-fence-backtick-info-string",
     "document": "# Start\n```\n```python\n# Example\n```\n# Actual\nBody",
     "expected": {

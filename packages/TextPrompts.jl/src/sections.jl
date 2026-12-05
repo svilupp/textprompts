@@ -360,10 +360,6 @@ function _prescan_xml(lines::Vector{<:AbstractString}, content_start::Int)
 
             # Skip <a> tags and self-closing tags
             if tag != "a" && !occursin(r"/\s*>", open_m.match * (endswith(line, "/>") ? "" : ""))
-                # Check for self-closing in the full matched portion
-                full_tag_end = open_m.offset + length(open_m.match) - 1
-                remaining = line[min(full_tag_end+1, lastindex(line)):end]
-
                 is_self_closing = endswith(strip(attrs_str), "/") || occursin("/>", open_m.match)
                 if !is_self_closing
                     attrs = _parse_tag_attrs(attrs_str)
@@ -371,34 +367,25 @@ function _prescan_xml(lines::Vector{<:AbstractString}, content_start::Int)
                     info = _XmlOpenInfo(line_num, string(open_m[1]), attrs, raw_tag)
                     push!(all_opens, info)
                     push!(stack, (tag, line_num, info))
-
-                    # Check for closing tag on same line
-                    close_pattern = Regex("</$(open_m[1])\\s*>")
-                    if occursin(close_pattern, line)
-                        pop!(stack)
-                        xml_pairs[line_num] = line_num
-                    end
                 end
             end
         end
 
-        # Check for closing tags (only if not already handled by same-line close)
-        if !haskey(xml_pairs, line_num) || true  # always check for closing tags
-            for cm in eachmatch(_RE_CLOSE_TAG, line)
-                close_tag = lowercase(cm[1])
-                if close_tag == "a"
-                    continue
-                end
-                # Find matching open on stack (search from top)
-                for i in length(stack):-1:1
-                    if stack[i][1] == close_tag
-                        open_line = stack[i][2]
-                        if !haskey(xml_pairs, open_line)
-                            xml_pairs[open_line] = line_num
-                        end
-                        deleteat!(stack, i)
-                        break
+        # Match each closer once, including a same-line child closer.
+        for cm in eachmatch(_RE_CLOSE_TAG, line)
+            close_tag = lowercase(cm[1])
+            if close_tag == "a"
+                continue
+            end
+            # Find matching open on stack (search from top)
+            for i in length(stack):-1:1
+                if stack[i][1] == close_tag
+                    open_line = stack[i][2]
+                    if !haskey(xml_pairs, open_line)
+                        xml_pairs[open_line] = line_num
                     end
+                    deleteat!(stack, i)
+                    break
                 end
             end
         end
@@ -975,7 +962,7 @@ function get_section_text(text::Union{AbstractString, Vector{UInt8}}, anchor_id:
             # Single line: extract between opening and closing tags
             line = lines[s.start_line]
             close_m = match(_RE_CLOSE_TAG, line)
-            close_start = isnothing(close_m) ? lastindex(line) : close_m.offset - 1
+            close_start = isnothing(close_m) ? lastindex(line) : prevind(line, close_m.offset)
             body = line[nextind(line, 0, open_end + 1):close_start]
         else
             # Multi-line: content is from after opening tag to before closing tag

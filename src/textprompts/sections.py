@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+import tomllib
 from dataclasses import dataclass, field
 
 SECTION_KIND_MARKDOWN = "markdown"
@@ -422,6 +423,12 @@ def _detect_frontmatter(lines: list[str], result: ParseResult) -> int:
     for idx, line in enumerate(lines[1:], start=1):
         if line.strip() == delimiter:
             raw = "\n".join(lines[1:idx])
+            if delimiter == "---":
+                try:
+                    tomllib.loads(raw)
+                    format_name = "toml"
+                except tomllib.TOMLDecodeError:
+                    format_name = "yaml"
             result.frontmatter = FrontmatterBlock(
                 raw=raw,
                 format=format_name,
@@ -469,23 +476,8 @@ def _collect_xml_blocks(
 
         token, ok = _parse_xml_start_token(line, line_num)
         if ok and not _token_is_anchor(token) and not _token_is_self_closing(token):
-            close_start, found = _find_closing_tag_start(
-                line, token.tag_name, token.open_end_col
-            )
-            if found:
-                blocks.append(
-                    _XMLBlock(
-                        tag_name=token.tag_name,
-                        attrs=token.attrs,
-                        start_line=token.start_line,
-                        end_line=line_num,
-                        open_end_col=token.open_end_col,
-                        close_start_col=close_start,
-                    )
-                )
-            else:
-                stack.append(token)
-                unclosed[token.start_line] = token
+            stack.append(token)
+            unclosed[token.start_line] = token
 
         search_from = 0
         while stack:
