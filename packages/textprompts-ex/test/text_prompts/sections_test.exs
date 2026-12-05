@@ -77,6 +77,32 @@ defmodule TextPrompts.SectionsTest do
       assert {"B", true} = Sections.get_section_text(text, "child")
     end
 
+    test "preserves XML content on opening and closing lines" do
+      for {text, expected} <- [
+            {"<note>cafe</note>", "cafe"},
+            {"<note>café</note>", "café"},
+            {"<note>first\nmiddle\nlast</note>", "first\nmiddle\nlast"},
+            {"<note>\nmiddle\n</note>", "middle"},
+            {"<note></note>", ""},
+            {"<note>\n\nbody\n\n</note>", "\nbody\n"},
+            {~s(<note>\n<child>middle</child>last</note>), "<child>middle</child>last"},
+            {~s(<a id="named"></a>\n<note>boundary</note>), "boundary"}
+          ] do
+        anchor = if String.starts_with?(text, "<a "), do: "named", else: "note"
+        assert {^expected, true} = Sections.get_section_text(text, anchor)
+
+        path =
+          Path.join(
+            System.tmp_dir!(),
+            "textprompts-xml-#{System.unique_integer([:positive])}.txt"
+          )
+
+        File.write!(path, text)
+        on_exit(fn -> File.rm(path) end)
+        assert {:ok, ^expected} = TextPrompts.load_section(path, anchor, meta: :ignore)
+      end
+    end
+
     test "returns {nil, false} when the anchor is unknown" do
       assert {nil, false} = Sections.get_section_text("# A\nbody", "missing")
     end

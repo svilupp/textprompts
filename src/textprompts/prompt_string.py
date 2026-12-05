@@ -15,6 +15,7 @@ from pydantic import GetCoreSchemaHandler
 from pydantic_core import core_schema
 
 if TYPE_CHECKING:  # pragma: no cover
+    from .models import PromptMeta
     from .syntax.ast import Node
 
 
@@ -22,6 +23,7 @@ class PromptString(str):
     """String subclass that routes ``format()`` through the v2 engine."""
 
     _ast_cache: Union[tuple["Node", ...], None]
+    _validation_meta: Union["PromptMeta", None]
 
     def __new__(cls, value: str) -> "PromptString":
         instance = str.__new__(cls, value)
@@ -30,6 +32,7 @@ class PromptString(str):
         # A malformed format string raises at ``.format()`` time, not at
         # construction, matching how ``str.format`` behaves.
         instance._ast_cache = None
+        instance._validation_meta = None
         return instance
 
     def _get_ast(self) -> tuple["Node", ...]:
@@ -49,6 +52,7 @@ class PromptString(str):
     # is by design; PromptString is a typed wrapper, not a drop-in ``str``.
     def format(  # type: ignore[override]
         self,
+        /,
         *args: Any,
         flags: Union[dict[str, Any], None] = None,
         **variables: Any,
@@ -69,7 +73,9 @@ class PromptString(str):
         from .syntax.validator import validate_inputs
 
         ast = self._get_ast()
-        meta = PromptMeta()
+        meta = (
+            self._validation_meta if self._validation_meta is not None else PromptMeta()
+        )
         validate_inputs(meta, ast, variables, flags)
         return render(ast, variables, flags)
 
