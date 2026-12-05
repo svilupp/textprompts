@@ -20,11 +20,8 @@ import { parseYaml } from "./yaml";
 const DELIM = "---";
 
 const splitFrontMatter = (text: string): { header: string | null; body: string } => {
-  if (!text.startsWith(DELIM)) {
+  if (text !== DELIM && !text.startsWith(`${DELIM}\n`)) {
     return { header: null, body: text };
-  }
-  if (text.length > DELIM.length && text[DELIM.length] !== "\n") {
-    throw new MalformedHeaderError("Opening delimiter '---' must be on its own line");
   }
   const lines = text.split("\n");
   const closingLineIndex = lines.findIndex((line, index) => index > 0 && line === DELIM);
