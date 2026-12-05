@@ -1,16 +1,18 @@
 defmodule TextPrompts.SaverTest do
   use ExUnit.Case, async: false
 
+  @moduletag :tmp_dir
+
   alias TextPrompts.{Loader, Prompt, PromptMeta, Saver}
 
-  defp tmp_path(suffix \\ ".txt") do
+  defp tmp_path(dir, suffix \\ ".txt") do
     name = "textprompts-saver-#{System.unique_integer([:positive])}#{suffix}"
-    Path.join(System.tmp_dir!(), name)
+    Path.join(dir, name)
   end
 
   describe "format selection" do
-    test ":format option wins over the extension" do
-      path = tmp_path(".yml")
+    test ":format option wins over the extension", %{tmp_dir: dir} do
+      path = tmp_path(dir, ".yml")
 
       prompt = %Prompt{
         path: path,
@@ -24,8 +26,8 @@ defmodule TextPrompts.SaverTest do
       assert content =~ "title = \"T\""
     end
 
-    test "infers :yaml from .yaml extension" do
-      path = tmp_path(".yaml")
+    test "infers :yaml from .yaml extension", %{tmp_dir: dir} do
+      path = tmp_path(dir, ".yaml")
 
       prompt = %Prompt{
         path: path,
@@ -39,24 +41,24 @@ defmodule TextPrompts.SaverTest do
       refute content =~ "title = "
     end
 
-    test "infers :yaml from .yml extension" do
-      path = tmp_path(".yml")
+    test "infers :yaml from .yml extension", %{tmp_dir: dir} do
+      path = tmp_path(dir, ".yml")
       prompt = %Prompt{path: path, prompt: "body\n", meta: %PromptMeta{title: "T"}}
 
       assert :ok = Saver.save(path, prompt)
       assert File.read!(path) =~ ~s(title: "T")
     end
 
-    test "defaults to TOML for .txt and other extensions" do
-      path = tmp_path(".txt")
+    test "defaults to TOML for .txt and other extensions", %{tmp_dir: dir} do
+      path = tmp_path(dir, ".txt")
       prompt = %Prompt{path: path, prompt: "body\n", meta: %PromptMeta{title: "T"}}
 
       assert :ok = Saver.save(path, prompt)
       assert File.read!(path) =~ ~s(title = "T")
     end
 
-    test "rejects an unknown format option" do
-      path = tmp_path()
+    test "rejects an unknown format option", %{tmp_dir: dir} do
+      path = tmp_path(dir)
       prompt = %Prompt{path: path, prompt: "body", meta: %PromptMeta{title: "T"}}
 
       assert_raise ArgumentError, fn ->
@@ -66,9 +68,9 @@ defmodule TextPrompts.SaverTest do
   end
 
   describe "round trip" do
-    test "TOML frontmatter survives load → save → load" do
-      path1 = tmp_path()
-      path2 = tmp_path()
+    test "TOML frontmatter survives load → save → load", %{tmp_dir: dir} do
+      path1 = tmp_path(dir)
+      path2 = tmp_path(dir)
 
       File.write!(
         path1,
@@ -86,9 +88,9 @@ defmodule TextPrompts.SaverTest do
       assert prompt2.prompt == "Hello {name}\n"
     end
 
-    test "YAML frontmatter survives load → save → load" do
-      path1 = tmp_path(".yaml")
-      path2 = tmp_path(".yaml")
+    test "YAML frontmatter survives load → save → load", %{tmp_dir: dir} do
+      path1 = tmp_path(dir, ".yaml")
+      path2 = tmp_path(dir, ".yaml")
 
       File.write!(
         path1,
@@ -106,8 +108,8 @@ defmodule TextPrompts.SaverTest do
       assert prompt2.prompt == "Hello {name}\n"
     end
 
-    test "extras keys round-trip in TOML" do
-      path = tmp_path()
+    test "extras keys round-trip in TOML", %{tmp_dir: dir} do
+      path = tmp_path(dir)
 
       prompt = %Prompt{
         path: path,
@@ -127,8 +129,8 @@ defmodule TextPrompts.SaverTest do
       assert reloaded.meta.extras["shipped"] == true
     end
 
-    test "extras keys round-trip in YAML" do
-      path = tmp_path(".yaml")
+    test "extras keys round-trip in YAML", %{tmp_dir: dir} do
+      path = tmp_path(dir, ".yaml")
 
       prompt = %Prompt{
         path: path,
@@ -149,8 +151,8 @@ defmodule TextPrompts.SaverTest do
   end
 
   describe "recursive YAML extras" do
-    test "nested maps, collections, and the scalar-list control survive" do
-      path = tmp_path(".yaml")
+    test "nested maps, collections, and the scalar-list control survive", %{tmp_dir: dir} do
+      path = tmp_path(dir, ".yaml")
 
       extras = %{
         "settings" => %{"tone" => "warm", "nested" => %{"enabled" => true}},
@@ -170,8 +172,8 @@ defmodule TextPrompts.SaverTest do
       assert TextPrompts.load!(path).meta.extras == extras
     end
 
-    test "unsupported nested values return a typed error before overwriting" do
-      path = tmp_path(".yaml")
+    test "unsupported nested values return a typed error before overwriting", %{tmp_dir: dir} do
+      path = tmp_path(dir, ".yaml")
       File.write!(path, "original")
       on_exit(fn -> File.rm(path) end)
 
@@ -190,9 +192,9 @@ defmodule TextPrompts.SaverTest do
 
   describe "recursive TOML extras" do
     for format <- [:toml, :yaml] do
-      test "loaded settings and scalar-list control survive #{format}" do
-        input = tmp_path(".yaml")
-        output = tmp_path()
+      test "loaded settings and scalar-list control survive #{format}", %{tmp_dir: dir} do
+        input = tmp_path(dir, ".yaml")
+        output = tmp_path(dir)
 
         on_exit(fn ->
           File.rm(input)
@@ -217,8 +219,8 @@ defmodule TextPrompts.SaverTest do
       end
     end
 
-    test "TOML collections and literal key segments round-trip" do
-      path = tmp_path()
+    test "TOML collections and literal key segments round-trip", %{tmp_dir: dir} do
+      path = tmp_path(dir)
       on_exit(fn -> File.rm(path) end)
 
       keys = [
@@ -255,8 +257,8 @@ defmodule TextPrompts.SaverTest do
       assert TextPrompts.load!(path).meta.extras == extras
     end
 
-    test "TOML top-level nil is omitted and other valid scalars survive" do
-      path = tmp_path()
+    test "TOML top-level nil is omitted and other valid scalars survive", %{tmp_dir: dir} do
+      path = tmp_path(dir)
       on_exit(fn -> File.rm(path) end)
 
       extras = %{
@@ -281,8 +283,8 @@ defmodule TextPrompts.SaverTest do
       assert TextPrompts.load!(path).meta.extras == expected
     end
 
-    test "failed TOML save! leaves a missing destination absent" do
-      path = tmp_path()
+    test "failed TOML save! leaves a missing destination absent", %{tmp_dir: dir} do
+      path = tmp_path(dir)
 
       prompt = %Prompt{
         path: path,
@@ -297,7 +299,7 @@ defmodule TextPrompts.SaverTest do
       refute File.exists?(path)
     end
 
-    test "unsupported TOML values return typed errors before overwriting" do
+    test "unsupported TOML values return typed errors before overwriting", %{tmp_dir: dir} do
       for extras <- [
             %{"bad" => {:tuple}},
             %{"settings" => %{"bad" => {:tuple}}},
@@ -308,7 +310,7 @@ defmodule TextPrompts.SaverTest do
             %{"settings" => %{1 => "non-string key"}},
             %{"items" => [%{"bad" => self()}]}
           ] do
-        path = tmp_path()
+        path = tmp_path(dir)
         on_exit(fn -> File.rm(path) end)
         File.write!(path, "original")
         prompt = %Prompt{path: path, prompt: "body", meta: %PromptMeta{extras: extras}}
@@ -322,15 +324,15 @@ defmodule TextPrompts.SaverTest do
   end
 
   describe "save bare strings" do
-    test "writes string body without frontmatter" do
-      path = tmp_path()
+    test "writes string body without frontmatter", %{tmp_dir: dir} do
+      path = tmp_path(dir)
       assert :ok = Saver.save(path, "just a body")
       assert File.read!(path) == "just a body"
     end
   end
 
   describe "telemetry" do
-    test "emits :start and :stop events" do
+    test "emits :start and :stop events", %{tmp_dir: dir} do
       ref = make_ref()
       parent = self()
 
@@ -347,7 +349,7 @@ defmodule TextPrompts.SaverTest do
       )
 
       try do
-        path = tmp_path()
+        path = tmp_path(dir)
         prompt = %Prompt{path: path, prompt: "x", meta: %PromptMeta{title: "T"}}
 
         assert :ok = Saver.save(path, prompt, format: :toml)
