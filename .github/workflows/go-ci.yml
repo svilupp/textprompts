@@ -5,11 +5,13 @@ on:
     branches: [main]
     paths:
       - 'packages/textprompts-go/**'
+      - 'testdata/sections/**'
       - '.github/workflows/go-ci.yml'
   pull_request:
     branches: [main]
     paths:
       - 'packages/textprompts-go/**'
+      - 'testdata/sections/**'
       - '.github/workflows/go-ci.yml'
 
 defaults:
