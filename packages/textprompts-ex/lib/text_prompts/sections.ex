@@ -223,7 +223,7 @@ defmodule TextPrompts.Sections do
 
   Returns `{text, true}` when found, `{nil, false}` otherwise. Markdown
   headings are excluded from the returned body; XML opening and
-  closing tag lines are stripped.
+  closing tags are stripped, preserving content on their boundary lines.
 
   ## Examples
 
@@ -1605,7 +1605,45 @@ defmodule TextPrompts.Sections do
   end
 
   defp slice_section_body(lines, %Section{kind: @kind_xml} = s) do
-    do_slice_lines(lines, s.start_line + 1, s.end_line - 1)
+    lines_tup = List.to_tuple(lines)
+
+    opening =
+      Enum.find_value(s.start_line..s.end_line, fn line_num ->
+        case parse_xml_start_token(Enum.at(lines, line_num - 1), line_num) do
+          {:ok, token} when token.tag_name == s.tag_name -> token
+          _ -> nil
+        end
+      end)
+
+    if opening do
+      last_line = trim_right_cr(Enum.at(lines, s.end_line - 1))
+      search_from = if opening.start_line == s.end_line, do: opening.open_end_col, else: 0
+
+      end_col =
+        case find_closing_tag_start(last_line, s.tag_name, search_from) do
+          {:ok, col} -> col
+          :not_found -> byte_size(last_line)
+        end
+
+      opening.start_line..s.end_line
+      |> Enum.map(fn line_num ->
+        slice_window_line(
+          lines_tup,
+          line_num,
+          opening.start_line,
+          opening.open_end_col,
+          s.end_line,
+          end_col
+        )
+      end)
+      |> Enum.drop_while(&(String.trim(&1) == ""))
+      |> Enum.reverse()
+      |> Enum.drop_while(&(String.trim(&1) == ""))
+      |> Enum.reverse()
+      |> Enum.join("\n")
+    else
+      ""
+    end
   end
 
   defp slice_section_body(lines, %Section{} = s) do
