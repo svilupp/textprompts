@@ -907,3 +907,9 @@ const FIXTURES_DIR = joinpath(@__DIR__, "fixtures")
         end
     end
 end
+
+@testset "Inline XML UTF-8 body boundaries" begin
+    for body in ["cafe", "café", "😀", "a\u0301", ""]
+        @test get_section_text("<note>" * body * "</note>", "note") == body
+    end
+end

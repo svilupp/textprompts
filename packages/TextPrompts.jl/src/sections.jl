@@ -975,7 +975,7 @@ function get_section_text(text::Union{AbstractString, Vector{UInt8}}, anchor_id:
             # Single line: extract between opening and closing tags
             line = lines[s.start_line]
             close_m = match(_RE_CLOSE_TAG, line)
-            close_start = isnothing(close_m) ? lastindex(line) : close_m.offset - 1
+            close_start = isnothing(close_m) ? lastindex(line) : prevind(line, close_m.offset)
             body = line[nextind(line, 0, open_end + 1):close_start]
         else
             # Multi-line: content is from after opening tag to before closing tag
