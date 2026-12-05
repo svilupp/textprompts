@@ -149,7 +149,8 @@ func formatPromptContent(meta PromptMeta, content string, format FrontmatterForm
 			}
 		}
 		buf.WriteString(FrontmatterDelimiter)
-		buf.WriteString("\n")
+		// The reader consumes one optional blank separator after the header.
+		buf.WriteString("\n\n")
 	}
 
 	buf.WriteString(content)

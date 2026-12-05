@@ -148,6 +148,46 @@ defmodule TextPrompts.SaverTest do
     end
   end
 
+  describe "recursive YAML extras" do
+    test "nested maps, collections, and the scalar-list control survive" do
+      path = tmp_path(".yaml")
+
+      extras = %{
+        "settings" => %{"tone" => "warm", "nested" => %{"enabled" => true}},
+        "tags" => ["a", "b"],
+        "records" => [%{"a.b" => [1, nil, false]}, %{}],
+        "empty" => []
+      }
+
+      prompt = %Prompt{
+        path: path,
+        prompt: "body\n",
+        meta: %PromptMeta{title: "T", extras: extras}
+      }
+
+      on_exit(fn -> File.rm(path) end)
+      assert :ok = TextPrompts.save(path, prompt, format: :yaml)
+      assert TextPrompts.load!(path).meta.extras == extras
+    end
+
+    test "unsupported nested values return a typed error before overwriting" do
+      path = tmp_path(".yaml")
+      File.write!(path, "original")
+      on_exit(fn -> File.rm(path) end)
+
+      prompt = %Prompt{
+        path: path,
+        prompt: "body",
+        meta: %PromptMeta{extras: %{"map" => %{"bad" => {:tuple}}}}
+      }
+
+      assert {:error, %TextPrompts.Error.InvalidMetadata{path: ^path}} =
+               TextPrompts.save(path, prompt, format: :yaml)
+
+      assert File.read!(path) == "original"
+    end
+  end
+
   describe "save bare strings" do
     test "writes string body without frontmatter" do
       path = tmp_path()
