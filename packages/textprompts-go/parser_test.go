@@ -1,6 +1,7 @@
 package textprompts
 
 import (
+	"fmt"
 	"testing"
 )
 
@@ -214,5 +215,17 @@ Hello {name}!`,
 				}
 			}
 		})
+	}
+}
+
+func TestStrictModeRejectsBlankAuthoredFields(t *testing.T) {
+	for _, values := range [][3]string{{"  ", "d", "1"}, {"T", "  ", "1"}, {"T", "d", "  "}} {
+		source := fmt.Sprintf("---\ntitle = %q\ndescription = %q\nversion = %q\n---\nBody", values[0], values[1], values[2])
+		if _, err := FromString(source, WithMetadataMode(ModeStrict)); err == nil {
+			t.Errorf("strict mode accepted %q", values)
+		}
+		if _, err := FromString(source, WithMetadataMode(ModeAllow)); err != nil {
+			t.Fatal(err)
+		}
 	}
 }

@@ -234,13 +234,13 @@ Validate that required fields are present in strict mode.
 function _validate_strict_meta(meta::PromptMeta, path::AbstractString)
     missing_fields = String[]
 
-    if isnothing(meta.title) || isempty(meta.title)
+    if isnothing(meta.title) || isempty(strip(meta.title))
         push!(missing_fields, "title")
     end
-    if isnothing(meta.description) || isempty(meta.description)
+    if isnothing(meta.description) || isempty(strip(meta.description))
         push!(missing_fields, "description")
     end
-    if isnothing(meta.version) || isempty(meta.version)
+    if isnothing(meta.version) || isempty(strip(meta.version))
         push!(missing_fields, "version")
     end
 
@@ -336,6 +336,11 @@ function parse_file(path::AbstractString; metadata_mode::MetadataMode)::Prompt
     header_dict = _parse_header(header, path)
     meta = _dict_to_meta(header_dict, path)
 
+    # Validate in strict mode
+    if metadata_mode == STRICT
+        _validate_strict_meta(meta, path)
+    end
+
     # Use filename as title if not specified
     if isnothing(meta.title) || isempty(meta.title)
         meta = PromptMeta(
@@ -346,11 +351,6 @@ function parse_file(path::AbstractString; metadata_mode::MetadataMode)::Prompt
             description = meta.description,
             extras = meta.extras
         )
-    end
-
-    # Validate in strict mode
-    if metadata_mode == STRICT
-        _validate_strict_meta(meta, path)
     end
 
     return Prompt(path_str, meta, body)
@@ -428,6 +428,11 @@ function parse_string(content::AbstractString; path::AbstractString="<string>", 
     header_dict = _parse_header(header, path)
     meta = _dict_to_meta(header_dict, path)
 
+    # Validate in strict mode
+    if metadata_mode == STRICT
+        _validate_strict_meta(meta, path)
+    end
+
     # Use filename as title if not specified
     if isnothing(meta.title) || isempty(meta.title)
         meta = PromptMeta(
@@ -438,11 +443,6 @@ function parse_string(content::AbstractString; path::AbstractString="<string>", 
             description=meta.description,
             extras=meta.extras
         )
-    end
-
-    # Validate in strict mode
-    if metadata_mode == STRICT
-        _validate_strict_meta(meta, path)
     end
 
     return Prompt(path, meta, body)
