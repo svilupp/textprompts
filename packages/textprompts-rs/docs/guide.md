@@ -74,7 +74,7 @@ assert_eq!(edited.format(&trial).unwrap_err().code(), Some("E_INVALID_FLAG_VALUE
 # Ok::<(), Error>(())
 ```
 
-When exchanging files, use strings for title, description and version. Rust follows Python's coercion for scalar standard fields, including `True` and `False`. A native TOML datetime in an extra stays a datetime in TOML and becomes ISO text in YAML or CLI JSON. Rust and Python can both write nested metadata tables. The TypeScript TOML writer rejects some nested tables or mixed arrays that its reader accepts.
+When exchanging files, use strings for title, description and version. Rust follows Python's coercion for scalar standard fields, including `True` and `False`. A native TOML datetime in an extra stays a datetime in TOML and becomes ISO text in YAML or CLI JSON. Rust, Python and TypeScript can exchange nested metadata tables and mixed arrays of supported values in TOML and YAML.
 
 ## Navigate sections
 
