@@ -52,7 +52,7 @@ defmodule TextPrompts.Sections do
   and punctuation runs collapse into a single `_`.
   """
 
-  alias TextPrompts.Frontmatter.Toml
+  alias TextPrompts.Frontmatter.{Toml, Yaml}
   alias TextPrompts.Sections.{FrontmatterBlock, Link, ParseResult, Section}
 
   @kind_preamble "preamble"
@@ -701,7 +701,7 @@ defmodule TextPrompts.Sections do
 
         format =
           if delimiter == "---" do
-            case Toml.parse(raw) do
+            case Toml.parse(String.replace(raw, "\r", "")) do
               {:ok, _} -> "toml"
               {:error, _} -> "yaml"
             end
@@ -725,6 +725,26 @@ defmodule TextPrompts.Sections do
   end
 
   defp extract_frontmatter_title(raw, format) do
+    normalized = String.replace(raw, "\r\n", "\n") |> String.trim_trailing("\r")
+
+    parsed =
+      if format == "toml",
+        do: Toml.parse(normalized),
+        else: Yaml.parse(normalized)
+
+    case parsed do
+      {:ok, data} ->
+        Enum.find_value(["title", "name"], "", fn key ->
+          value = Map.get(data, key)
+          if is_binary(value) and value != "", do: value
+        end)
+
+      {:error, _} ->
+        extract_malformed_frontmatter_title(raw, format)
+    end
+  end
+
+  defp extract_malformed_frontmatter_title(raw, format) do
     raw
     |> String.split("\n")
     |> Enum.find_value("", fn line ->

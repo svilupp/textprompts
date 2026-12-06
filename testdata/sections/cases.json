@@ -2136,5 +2136,1127 @@
       "frontmatter": null,
       "totalChars": 80
     }
+  },
+  {
+    "name": "header-summary-simple-lf",
+    "document": "---\ntitle = \"Public\"\n---\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title = \"Public\"",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-simple-crlf",
+    "document": "---\r\ntitle = \"Public\"\r\n---\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title = \"Public\"\r",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-toml-comment-lf",
+    "document": "---\n# notes\ntitle = \"Public\" # comment\n---\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "# notes\ntitle = \"Public\" # comment",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 4,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-toml-comment-crlf",
+    "document": "---\r\n# notes\r\ntitle = \"Public\" # comment\r\n---\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "# notes\r\ntitle = \"Public\" # comment\r",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 4,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-toml-quoted-lf",
+    "document": "---\n\"title\" = \"Public\"\n---\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "\"title\" = \"Public\"",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-toml-quoted-crlf",
+    "document": "---\r\n\"title\" = \"Public\"\r\n---\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "\"title\" = \"Public\"\r",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-toml-name-quoted-lf",
+    "document": "---\n\"name\" = 'Public'\n---\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "\"name\" = 'Public'",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-toml-name-quoted-crlf",
+    "document": "---\r\n\"name\" = 'Public'\r\n---\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "\"name\" = 'Public'\r",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-toml-nested-only-lf",
+    "document": "---\n[owner]\ntitle = \"Internal\"\n---\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "[owner]\ntitle = \"Internal\"",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 4,
+        "title": ""
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-toml-nested-only-crlf",
+    "document": "---\r\n[owner]\r\ntitle = \"Internal\"\r\n---\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "[owner]\r\ntitle = \"Internal\"\r",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 4,
+        "title": ""
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-toml-name-nested-lf",
+    "document": "---\nname = \"Public\"\n[owner]\ntitle = \"Internal\"\n---\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 6,
+          "endLine": 7,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "name = \"Public\"\n[owner]\ntitle = \"Internal\"",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 5,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-toml-name-nested-crlf",
+    "document": "---\r\nname = \"Public\"\r\n[owner]\r\ntitle = \"Internal\"\r\n---\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 6,
+          "endLine": 7,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "name = \"Public\"\r\n[owner]\r\ntitle = \"Internal\"\r",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 5,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-toml-plus-lf",
+    "document": "+++\n# notes\n\"title\" = \"Public\" # comment\n+++\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "# notes\n\"title\" = \"Public\" # comment",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 4,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-toml-plus-crlf",
+    "document": "+++\r\n# notes\r\n\"title\" = \"Public\" # comment\r\n+++\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "# notes\r\n\"title\" = \"Public\" # comment\r",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 4,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-comment-lf",
+    "document": "---\ntitle: \"Public\" # comment\n---\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title: \"Public\" # comment",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-comment-crlf",
+    "document": "---\r\ntitle: \"Public\" # comment\r\n---\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title: \"Public\" # comment\r",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-quoted-lf",
+    "document": "---\n\"title\": \"Public\"\n---\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "\"title\": \"Public\"",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-quoted-crlf",
+    "document": "---\r\n\"title\": \"Public\"\r\n---\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "\"title\": \"Public\"\r",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-folded-lf",
+    "document": "---\ntitle: >-\n  Public\n  record\n---\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 6,
+          "endLine": 7,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title: >-\n  Public\n  record",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 5,
+        "title": "Public record"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-folded-crlf",
+    "document": "---\r\ntitle: >-\r\n  Public\r\n  record\r\n---\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 6,
+          "endLine": 7,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title: >-\r\n  Public\r\n  record\r",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 5,
+        "title": "Public record"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-literal-lf",
+    "document": "---\ntitle: |-\n  Public\n  record\n---\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 6,
+          "endLine": 7,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title: |-\n  Public\n  record",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 5,
+        "title": "Public\nrecord"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-literal-crlf",
+    "document": "---\r\ntitle: |-\r\n  Public\r\n  record\r\n---\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 6,
+          "endLine": 7,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title: |-\r\n  Public\r\n  record\r",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 5,
+        "title": "Public\nrecord"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-nested-lf",
+    "document": "---\nowner:\n  title: Internal\ntitle: Public\n---\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 6,
+          "endLine": 7,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "owner:\n  title: Internal\ntitle: Public",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 5,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-nested-crlf",
+    "document": "---\r\nowner:\r\n  title: Internal\r\ntitle: Public\r\n---\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 6,
+          "endLine": 7,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "owner:\r\n  title: Internal\r\ntitle: Public\r",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 5,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-nested-only-lf",
+    "document": "---\nowner:\n  title: Internal\n---\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "owner:\n  title: Internal",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 4,
+        "title": ""
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-nested-only-crlf",
+    "document": "---\r\nowner:\r\n  title: Internal\r\n---\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "owner:\r\n  title: Internal\r",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 4,
+        "title": ""
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-name-lf",
+    "document": "---\n\"name\": Public\n---\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "\"name\": Public",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-name-crlf",
+    "document": "---\r\n\"name\": Public\r\n---\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "\"name\": Public\r",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-title-priority-lf",
+    "document": "---\nname: Fallback\ntitle: Public\n---\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "name: Fallback\ntitle: Public",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 4,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-title-priority-crlf",
+    "document": "---\r\nname: Fallback\r\ntitle: Public\r\n---\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "name: Fallback\r\ntitle: Public\r",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 4,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-malformed-lf",
+    "document": "---\ntitle: Public\nbroken: [\n---\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title: Public\nbroken: [",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 4,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-malformed-crlf",
+    "document": "---\r\ntitle: Public\r\nbroken: [\r\n---\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title: Public\r\nbroken: [\r",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 4,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-toml-malformed-lf",
+    "document": "+++\ntitle = \"Public\"\nbroken = [\n+++\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title = \"Public\"\nbroken = [",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 4,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-toml-malformed-crlf",
+    "document": "+++\r\ntitle = \"Public\"\r\nbroken = [\r\n+++\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title = \"Public\"\r\nbroken = [\r",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 4,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
   }
 ]

@@ -4,6 +4,8 @@ import re
 import tomllib
 from dataclasses import dataclass, field
 
+import yaml  # type: ignore[import-untyped]
+
 SECTION_KIND_MARKDOWN = "markdown"
 SECTION_KIND_PREAMBLE = "preamble"
 SECTION_KIND_XML = "xml"
@@ -425,7 +427,7 @@ def _detect_frontmatter(lines: list[str], result: ParseResult) -> int:
             raw = "\n".join(lines[1:idx])
             if delimiter == "---":
                 try:
-                    tomllib.loads(raw)
+                    tomllib.loads(raw.replace("\r\n", "\n").removesuffix("\r"))
                     format_name = "toml"
                 except tomllib.TOMLDecodeError:
                     format_name = "yaml"
@@ -441,6 +443,23 @@ def _detect_frontmatter(lines: list[str], result: ParseResult) -> int:
 
 
 def _extract_frontmatter_title(raw: str, format_name: str) -> str:
+    # Section headers are best effort: retain raw bytes and tolerate malformed
+    # metadata, but use the parsed top-level mapping whenever it is valid.
+    normalized = raw.replace("\r\n", "\n").removesuffix("\r")
+    try:
+        data = (
+            tomllib.loads(normalized)
+            if format_name == "toml"
+            else yaml.safe_load(normalized)
+        )
+        if isinstance(data, dict):
+            for key in ("title", "name"):
+                value = data.get(key)
+                if isinstance(value, str) and value:
+                    return value
+            return ""
+    except (tomllib.TOMLDecodeError, yaml.YAMLError):
+        pass
     for line in raw.split("\n"):
         stripped = line.strip()
         for key in ("title", "name"):
