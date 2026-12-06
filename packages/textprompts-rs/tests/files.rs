@@ -7,6 +7,39 @@ use textprompts::{
 };
 
 #[test]
+fn multiline_metadata_cannot_end_frontmatter_when_saving() {
+    let dir = tempdir().unwrap();
+    let path = dir.path().join("sections.txt");
+    // Exercise TOML's multiline basic and literal quoting choices and nested strings.
+    for value in [
+        "first\n---\n# Hidden\nlast",
+        "quote \" and slash \\\n  --- \t\n# Hidden\nlast",
+        "---\n# Hidden\nlast",
+    ] {
+        let mut meta = textprompts::PromptMeta {
+            title: Some("Doc".into()),
+            description: Some(value.into()),
+            ..Default::default()
+        };
+        meta.extras.insert(
+            "notes".into(),
+            MetaValue::Array(vec![MetaValue::String(value.into())]),
+        );
+        let prompt = Prompt::from_parts("# Real\nHello", meta).unwrap();
+        for format in [SaveFormat::Toml, SaveFormat::Yaml] {
+            save_prompt_as(&path, &prompt, format).unwrap();
+            let loaded = Prompt::from_path(&path).unwrap();
+            assert_eq!(loaded.authored_meta(), prompt.authored_meta(), "{format:?}");
+            assert_eq!(loaded.body(), prompt.body());
+            let saved = fs::read_to_string(&path).unwrap();
+            let sections = textprompts::parse_sections(&saved);
+            assert!(!sections.anchors().contains_key("hidden"));
+            assert_eq!(sections.get_section_text("real").as_deref(), Some("Hello"));
+        }
+    }
+}
+
+#[test]
 fn saving_preserves_the_authored_enum_contract() {
     let tmp = tempdir().unwrap();
     for declared in [false, true] {

@@ -542,6 +542,8 @@ dependencies = [
  "tempfile",
  "time",
  "toml",
+ "toml_parser",
+ "toml_writer",
 ]
 
 [[package]]

@@ -505,8 +505,86 @@ fn metadata_yaml_overflow_duplicates_and_non_string_extra_keys_rejected() {
     );
     assert_eq!(meta.extras["float"], MetaValue::Float(1e100));
     assert_eq!(meta.extras["explicit_float"], MetaValue::Float(1.0));
+    assert_eq!(meta.extras["leading_zero"], MetaValue::Integer(1));
     assert_eq!(
         meta.extras["integer_spelling"],
         MetaValue::String("9223372036854775808".into())
     );
+}
+
+#[test]
+fn metadata_yaml_zero_padded_decimals_retain_exact_signed_integers() {
+    for (token, expected) in [
+        ("00", 0),
+        ("-00", 0),
+        ("01", 1),
+        ("00010", 10),
+        ("09007199254740993", 9_007_199_254_740_993),
+        ("+09007199254740993", 9_007_199_254_740_993),
+        ("-09007199254740993", -9_007_199_254_740_993),
+        ("0009223372036854775807", i64::MAX),
+        ("+0009223372036854775807", i64::MAX),
+        ("-0009223372036854775808", i64::MIN),
+    ] {
+        let source = format!(
+            "value: &number {token}\ncopy: *number\nitems: [*number]\nflags:\n  enabled:\n    count: {token}\nvariables:\n  name:\n    count: {token}"
+        );
+        let meta = yaml(&source);
+        let expected = MetaValue::Integer(expected);
+        assert_eq!(meta.extras["value"], expected, "{token}");
+        assert_eq!(meta.extras["copy"], expected, "{token}");
+        assert_eq!(
+            meta.extras["items"],
+            MetaValue::Array(vec![expected.clone()]),
+            "{token}"
+        );
+        assert_eq!(meta.flags["enabled"].extras["count"], expected, "{token}");
+        assert_eq!(meta.variables["name"].extras["count"], expected, "{token}");
+        for format in [SaveFormat::Toml, SaveFormat::Yaml] {
+            let encoded = encode(&meta, format).unwrap();
+            let restored =
+                decode(Some(&encoded), FrontmatterFormat::Auto, MetadataMode::Allow).unwrap();
+            assert_eq!(restored, meta, "{token}: {encoded}");
+        }
+    }
+}
+
+#[test]
+fn metadata_yaml_zero_padded_overflow_is_rejected_before_rounding() {
+    for token in [
+        "0009223372036854775808",
+        "+0009223372036854775808",
+        "-0009223372036854775809",
+        "00018446744073709551616",
+    ] {
+        let source = format!("nested: {{items: [{token}]}}");
+        let error =
+            decode(Some(&source), FrontmatterFormat::Yaml, MetadataMode::Allow).unwrap_err();
+        assert_eq!(error.kind(), ErrorKind::InvalidMetadata, "{token}");
+        assert_eq!(error.field_path(), Some("nested.items[0]"), "{token}");
+    }
+}
+
+#[test]
+fn metadata_yaml_integer_recovery_respects_explicit_float_tags_and_strings() {
+    for tag in ["!!float", "!<tag:yaml.org,2002:float>"] {
+        for token in ["1", "001", "09007199254740993", "0009223372036854775808"] {
+            let source = format!("value: &number {tag}\n  {token}\ncopy: *number");
+            let meta = yaml(&source);
+            let expected = MetaValue::Float(token.parse().unwrap());
+            assert_eq!(meta.extras["value"], expected, "{source}");
+            assert_eq!(meta.extras["copy"], expected, "{source}");
+        }
+    }
+    let meta = yaml(
+        "quoted: '09007199254740993'\ntagged: !!str 09007199254740993\ntext: 001abc\nfloat: 001.5\nexponent: 001e3",
+    );
+    assert_eq!(
+        meta.extras["quoted"],
+        MetaValue::String("09007199254740993".into())
+    );
+    assert_eq!(meta.extras["tagged"], meta.extras["quoted"]);
+    assert_eq!(meta.extras["text"], MetaValue::String("001abc".into()));
+    assert_eq!(meta.extras["float"], MetaValue::Float(1.5));
+    assert_eq!(meta.extras["exponent"], MetaValue::Float(1000.0));
 }

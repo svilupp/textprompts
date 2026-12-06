@@ -175,7 +175,7 @@ fn source(declared: bool, fallback: bool, nested: bool) -> String {
     };
     let other = if fallback { "{else}other" } else { "" };
     format!(
-        "---\ntitle='Example'\nversion='1'\ndescription='Test'\nauthor='Ada'\ncreated='2025-01-01'\n{top}\"release channel\"='canary'\nenabled=true\nbudget=1.25\n{flags}[flags.unused]\ndescription='Unused flag'\nowner='ops'\n[variables.person]\ndescription='Name'\nowner='docs'\n{context}[variables.unused_var]\ndescription='Unused variable'\nsample=['x','y']\n---\n\nHello {{person}}: {{if show}}{{switch tier}}{{case free}}free{other}{{end}}{{end}}\n"
+        "---\ntitle='Example'\nversion='1'\ndescription=\"First\\n---\\nLast\"\nauthor='Ada'\ncreated='2025-01-01'\n{top}\"release channel\"='canary'\nenabled=true\nbudget=1.25\n{flags}[flags.unused]\ndescription='Unused flag'\nowner='ops'\n[variables.person]\ndescription='Name'\nowner='docs'\n{context}[variables.unused_var]\ndescription='Unused variable'\nsample=['x','y']\n---\n\nHello {{person}}: {{if show}}{{switch tier}}{{case free}}free{other}{{end}}{{end}}\n"
     )
 }
 

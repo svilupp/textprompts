@@ -9,7 +9,7 @@ use serde::{
     Deserialize, Deserializer,
     de::{self, MapAccess, SeqAccess, Visitor},
 };
-use serde_saphyr::Spanned;
+use serde_saphyr::{Spanned, Tagged};
 use std::{collections::HashSet, fmt};
 
 const STANDARD_FIELDS: &[&str] = &["title", "description", "version", "author", "created"];
@@ -40,11 +40,13 @@ fn child_path(parent: &str, key: &str) -> String {
 
 // A custom YAML visitor avoids a JSON intermediary, which can round large
 // integers and erase non-string mapping keys before schema validation.
+type YamlValue = Spanned<Tagged<YamlNode>>;
+
 #[derive(Debug)]
 enum YamlNode {
     Scalar(MetaValue),
-    Array(Vec<Spanned<YamlNode>>),
-    Table(Vec<(Spanned<YamlNode>, Spanned<YamlNode>)>),
+    Array(Vec<YamlValue>),
+    Table(Vec<(YamlValue, YamlValue)>),
 }
 impl<'de> Deserialize<'de> for YamlNode {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
@@ -102,25 +104,28 @@ impl<'de> Deserialize<'de> for YamlNode {
     }
 }
 
-fn yaml_value(node: Spanned<YamlNode>, source: &str, path: &str) -> Result<MetaValue, Error> {
-    match node.value {
+fn yaml_value(node: YamlValue, source: &str, path: &str) -> Result<MetaValue, Error> {
+    match node.value.0 {
         YamlNode::Scalar(value) => {
-            // serde-saphyr retries overflowing integer tokens as f64. Reject
-            // those tokens before a rounded value can enter the model.
-            if matches!(value, MetaValue::Float(_)) {
+            // serde-saphyr retries overflowing and zero-padded decimal integer
+            // tokens as f64. Recover their exact spelling before a rounded value
+            // can enter the model, unless the author explicitly requested float.
+            if matches!(value, MetaValue::Float(_))
+                && node.value.1.as_deref() != Some("tag:yaml.org,2002:float")
+            {
                 let span = node.defined.span();
                 if let (Some(start), Some(len)) = (span.byte_offset(), span.byte_len())
                     && let Some(raw) = source.get(start as usize..(start + len) as usize)
                 {
                     let unsigned = raw.trim().strip_prefix(['+', '-']).unwrap_or(raw.trim());
-                    if !unsigned.is_empty()
-                        && unsigned.bytes().all(|b| b.is_ascii_digit())
-                        && raw.trim().parse::<i64>().is_err()
-                    {
-                        return Err(invalid(
-                            "Metadata integer is outside the signed 64-bit range",
-                            path,
-                        ));
+                    if !unsigned.is_empty() && unsigned.bytes().all(|b| b.is_ascii_digit()) {
+                        return raw
+                            .trim()
+                            .parse::<i64>()
+                            .map(MetaValue::Integer)
+                            .map_err(|_| {
+                                invalid("Metadata integer is outside the signed 64-bit range", path)
+                            });
                     }
                 }
             }
@@ -135,7 +140,7 @@ fn yaml_value(node: Spanned<YamlNode>, source: &str, path: &str) -> Result<MetaV
         YamlNode::Table(values) => {
             let mut table = Extras::new();
             for (key, value) in values {
-                let YamlNode::Scalar(MetaValue::String(key)) = key.value else {
+                let YamlNode::Scalar(MetaValue::String(key)) = key.value.0 else {
                     return Err(if matches!(path, "flags" | "variables") {
                         schema(
                             "E_INVALID_IDENTIFIER",
@@ -186,14 +191,13 @@ fn parse_toml(header: &str) -> Result<MetaValue, Error> {
 fn parse_yaml(header: &str) -> Result<MetaValue, Error> {
     let mut options = serde_saphyr::Options::default();
     options.strict_booleans = true;
-    let raw =
-        serde_saphyr::from_str_with_options::<Spanned<YamlNode>>(header, options).map_err(|e| {
-            Error::new(
-                ErrorKind::InvalidMetadata,
-                format!("Invalid YAML in frontmatter: {e}"),
-            )
-            .caused_by(e)
-        })?;
+    let raw = serde_saphyr::from_str_with_options::<YamlValue>(header, options).map_err(|e| {
+        Error::new(
+            ErrorKind::InvalidMetadata,
+            format!("Invalid YAML in frontmatter: {e}"),
+        )
+        .caused_by(e)
+    })?;
     yaml_value(raw, header, "")
 }
 
@@ -636,13 +640,60 @@ fn to_toml(value: MetaValue, field: &str) -> Result<toml::Value, Error> {
     })
 }
 #[cfg(any(feature = "fs", test))]
+fn protect_toml_delimiter(header: String) -> Result<String, Error> {
+    use toml_parser::lexer::TokenKind;
+    use toml_writer::{ToTomlValue, TomlStringBuilder};
+
+    // Prompt and section readers recognize a delimiter before parsing the header.
+    // Keep ordinary TOML formatting and quote any multiline string that could end it.
+    let contains_delimiter = |text: &str| text.lines().any(|line| line.trim() == "---");
+    if !contains_delimiter(&header) {
+        return Ok(header);
+    }
+    let source = toml_parser::Source::new(&header);
+    let mut output = String::with_capacity(header.len());
+    let mut copied = 0;
+    for token in source.lex() {
+        if !matches!(
+            token.kind(),
+            TokenKind::MlBasicString | TokenKind::MlLiteralString
+        ) {
+            continue;
+        }
+        let raw = source.get(token).expect("token from the emitted TOML");
+        if contains_delimiter(raw.as_str()) {
+            let mut decoded = String::new();
+            let mut error: Option<toml_parser::ParseError> = None;
+            let _ = raw.decode_scalar(&mut decoded, &mut error);
+            if let Some(error) = error {
+                return Err(Error::new(ErrorKind::Save, error.description()));
+            }
+            output.push_str(&header[copied..token.span().start()]);
+            output.push_str(&TomlStringBuilder::new(&decoded).as_basic().to_toml_value());
+            copied = token.span().end();
+        }
+    }
+    output.push_str(&header[copied..]);
+    Ok(output)
+}
+
+#[cfg(any(feature = "fs", test))]
 pub(crate) fn encode(meta: &PromptMeta, format: SaveFormat) -> Result<String, Error> {
     validate(meta, MetadataMode::Allow)?;
     let fields = authored_fields(meta);
     match format {
-        SaveFormat::Toml => toml::to_string(&to_toml(MetaValue::Table(fields), "")?)
-            .map_err(|e| Error::new(ErrorKind::Save, e.to_string()).caused_by(e)),
-        SaveFormat::Yaml => serde_saphyr::to_string(&fields)
-            .map_err(|e| Error::new(ErrorKind::Save, e.to_string()).caused_by(e)),
+        SaveFormat::Toml => {
+            let header = toml::to_string(&to_toml(MetaValue::Table(fields), "")?)
+                .map_err(|e| Error::new(ErrorKind::Save, e.to_string()).caused_by(e))?;
+            protect_toml_delimiter(header)
+        }
+        SaveFormat::Yaml => {
+            // Quote embedded newlines so an indented delimiter in a block scalar
+            // cannot end the frontmatter during section discovery.
+            let mut options = serde_saphyr::SerializerOptions::default();
+            options.prefer_block_scalars = false;
+            serde_saphyr::to_string_with_options(&fields, options)
+                .map_err(|e| Error::new(ErrorKind::Save, e.to_string()).caused_by(e))
+        }
     }
 }

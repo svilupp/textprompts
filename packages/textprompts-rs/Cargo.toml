@@ -29,6 +29,8 @@ serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
 serde-saphyr = { version = "2.2", default-features = false, features = ["serialize", "deserialize"] }
 time = { version = "0.3", features = ["parsing", "macros"] }
 toml = { version = "1.2", features = ["preserve_order"] }
+toml_parser = "1"
+toml_writer = "1"
 
 [dev-dependencies]
 tempfile = "3"
