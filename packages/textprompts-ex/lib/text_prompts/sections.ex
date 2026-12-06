@@ -1510,7 +1510,7 @@ defmodule TextPrompts.Sections do
   ## ──────────────────────────────────────────────────────────────
 
   defp update_fence_state(line, state) do
-    trimmed = String.trim_leading(line, " \t") |> String.trim_leading("\t")
+    trimmed = String.replace(line, ~r/^[ \t]+/, "")
 
     if trimmed == "" do
       {false, state}

@@ -168,7 +168,7 @@ function _save_prompt_yaml(path, prompt::Prompt)
     end
     if !isnothing(meta.extras)
         for (k, v) in sort(collect(meta.extras); by=first)
-            push!(lines, "$(k): $(_serialize_yaml_value(v))")
+            push!(lines, "$(_quote_yaml(k)): $(_serialize_yaml_value(v))")
         end
     end
 
