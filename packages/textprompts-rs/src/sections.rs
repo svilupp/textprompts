@@ -310,8 +310,9 @@ static ATTR_ID: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\s+\{#([a-zA-Z0-9._-]+)\}\s*$").unwrap());
 static XML_COMMENT: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^\s*<!--\s*@id:([a-zA-Z0-9._-]+)\s*-->\s*$").unwrap());
-static OPEN_TAG: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^\s*<([A-Za-z][A-Za-z0-9:._-]*)([^>]*)>").unwrap());
+static OPEN_TAG: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r#"^\s*<([A-Za-z][A-Za-z0-9:._-]*)((?:[^"'>]|"[^"]*"|'[^']*')*)>"#).unwrap()
+});
 static CLOSE_TAG: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"</\s*([A-Za-z][A-Za-z0-9:._-]*)\s*>").unwrap());
 static TAG_ATTR: LazyLock<Regex> = LazyLock::new(|| {
@@ -824,15 +825,16 @@ fn collect_xml_blocks(
         if standalone_anchor(line).is_some() || comment_anchor(line).is_some() {
             continue;
         }
-        if let Some(token) = xml_start(line, line_num)
-            .filter(|token| !token.tag_name.eq_ignore_ascii_case("a") && !token.self_closing)
+        let token = xml_start(line, line_num);
+        let mut search_from = token.as_ref().map_or(0, |token| token.open_end_col);
+        if let Some(token) =
+            token.filter(|token| !token.tag_name.eq_ignore_ascii_case("a") && !token.self_closing)
         {
             // Match inline and multiline elements through the same stack so an
             // inner close cannot also close a same-name outer element.
             unclosed.insert(line_num, token.clone());
             stack.push(token);
         }
-        let mut search_from = 0;
         while let Some(top) = stack.last() {
             let Some(close) = closing_tag(line, &top.tag_name, search_from) else {
                 break;
@@ -1308,6 +1310,22 @@ mod tests {
         assert_eq!(doc.frontmatter().unwrap().format, "yaml");
         assert_eq!(doc.frontmatter().unwrap().raw, "title='Café'\r");
         assert_eq!(doc.frontmatter().unwrap().title, "");
+    }
+
+    #[test]
+    fn quoted_xml_attribute_delimiters_stay_inside_the_opener() {
+        let body = "café\nlast";
+        for attrs in [
+            r#"title="b > a" id="note_id""#,
+            r#"id="note_id" title="b > a""#,
+            "title='b > a' id='note_id'",
+            r#"title="b > a </note>" id="note_id""#,
+        ] {
+            let source = format!("<note {attrs}>{body}</note>");
+            let doc = parse_sections(&source);
+            assert_eq!(doc.sections()[0].char_count, body.len());
+            assert_eq!(doc.get_section_text("note_id").as_deref(), Some(body));
+        }
     }
 
     #[test]
