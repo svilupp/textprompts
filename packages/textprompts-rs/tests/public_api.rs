@@ -107,6 +107,19 @@ fn malformed_variables_still_follow_format_error_precedence() {
 }
 
 #[test]
+fn source_preparation_uses_the_same_whitespace_as_the_template_parser() {
+    let with_bom = "  first\n\u{feff}\n  last".parse::<Prompt>().unwrap();
+    assert_eq!(with_bom.body(), "first\n\nlast");
+    let next_line = "  first\n\u{85}\n  last";
+    assert_eq!(next_line.parse::<Prompt>().unwrap().body(), next_line);
+    assert_eq!("\u{85}".parse::<Prompt>().unwrap().body(), "\u{85}");
+    assert_eq!(
+        " \t\n".parse::<Prompt>().unwrap_err().code(),
+        Some("E_EMPTY_PROMPT")
+    );
+}
+
+#[test]
 fn body_preparation_preserves_boundaries_and_optional_source_path() {
     let opts = LoadOptions {
         source_path: Some(PathBuf::from("templates/chat.txt")),

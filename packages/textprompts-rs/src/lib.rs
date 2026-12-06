@@ -53,9 +53,10 @@ fn normalize(source: &str) -> String {
         .replace('\r', "\n")
 }
 fn dedent(text: &str) -> String {
+    let is_blank = |line: &str| line.chars().all(syntax::is_space);
     let indent = text
         .split('\n')
-        .filter(|line| !line.trim().is_empty())
+        .filter(|line| !is_blank(line))
         .map(|line| {
             line.bytes()
                 .take_while(|c| matches!(c, b' ' | b'\t'))
@@ -67,13 +68,7 @@ fn dedent(text: &str) -> String {
         return text.to_owned();
     }
     text.split('\n')
-        .map(|line| {
-            if line.trim().is_empty() {
-                ""
-            } else {
-                &line[indent..]
-            }
-        })
+        .map(|line| if is_blank(line) { "" } else { &line[indent..] })
         .collect::<Vec<_>>()
         .join("\n")
 }
@@ -179,13 +174,6 @@ impl Prompt {
         mode: MetadataMode,
         path: Option<&Path>,
     ) -> Result<Self, Error> {
-        if body.trim().is_empty() {
-            return Err(Error::coded(
-                ErrorKind::Parse,
-                "E_EMPTY_PROMPT",
-                "Prompt body is empty",
-            ));
-        }
         let nodes = syntax::parse(&body)?;
         let (refs, implicit) = format::reconcile(&nodes, &authored, mode)?;
         let with_inferred_flags = (!implicit.is_empty()).then(|| {
