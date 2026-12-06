@@ -1,7 +1,7 @@
 import { shareRuntime } from "./shared-runtime";
 /** Private per-prompt inference provenance; never serialized as metadata. */
 import type { FlagDecl } from "./frontmatter-schema";
-import type { Prompt } from "./models";
+import type { Prompt, PromptMeta } from "./models";
 
 type InferredFlag = {
   record: FlagDecl;
@@ -29,6 +29,7 @@ export const recordInferredFlags = (
     }
   }
   inferredFlags.set(prompt, inferred);
+  prompt.prompt.bindValidationMeta(() => effectiveMeta(prompt));
   return prompt;
 };
 
@@ -51,3 +52,11 @@ export const isAuthoredFlag = (prompt: Prompt, name: string, decl: FlagDecl): bo
   }
   return false;
 };
+
+/** Rendering and saving share the current authored declarations. */
+export const effectiveMeta = (prompt: Prompt): PromptMeta => ({
+  ...prompt.meta,
+  flags: Object.fromEntries(
+    Object.entries(prompt.meta.flags).filter(([name, decl]) => isAuthoredFlag(prompt, name, decl)),
+  ),
+});
