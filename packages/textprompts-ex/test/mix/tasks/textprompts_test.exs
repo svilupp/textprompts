@@ -34,7 +34,12 @@ defmodule Mix.Tasks.TextpromptsTest do
     File.write!(file, "Hello")
 
     for {task, target, shape} <- [{"show", file, :object}, {"list", dir, :array}] do
-      {stdout, 0} = System.cmd("mix", ["textprompts." <> task, target, "--json"])
+      # Reuse the parent's compiled project while starting a fresh VM.
+      {stdout, 0} =
+        System.cmd("mix", ["textprompts." <> task, target, "--json"],
+          env: [{"MIX_ENV", Atom.to_string(Mix.env())}]
+        )
+
       value = Jason.decode!(stdout)
 
       case shape do
