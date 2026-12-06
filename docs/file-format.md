@@ -158,8 +158,8 @@ The parser uses a **try TOML first, fallback to YAML** strategy:
 ### Content Body
 
 - Everything after the second `---` is the prompt content
-- Leading/trailing whitespace is preserved
-- Empty lines are preserved
+- The loader normalizes line endings to LF and removes common leading indentation.
+- When a blank separator line follows the closing delimiter, the loader consumes that line. Other body line breaks and trailing whitespace on nonblank lines are preserved.
 - Use `{variable}` for string formatting placeholders
 - Use `{{` and `}}` to write literal braces — `{{name}}` renders as the literal text `{name}` (matches Python's `str.format`)
 
