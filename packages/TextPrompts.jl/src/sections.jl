@@ -340,7 +340,7 @@ function _prescan_xml(lines::Vector{<:AbstractString}, content_start::Int)
 
         # Handle code fences
         if !in_code_fence
-            fm = match(r"^(`{3,}|~{3,})", line)
+            fm = match(r"^[ \t]*(`{3,}|~{3,})", line)
             if !isnothing(fm)
                 in_code_fence = true
                 fence_char = fm[1][1]
@@ -475,7 +475,7 @@ function parse_sections(text::Union{AbstractString, Vector{UInt8}})::ParseResult
 
         # Handle code fences
         if !in_code_fence
-            fm_match = match(r"^(`{3,}|~{3,})", line)
+            fm_match = match(r"^[ \t]*(`{3,}|~{3,})", line)
             if !isnothing(fm_match)
                 in_code_fence = true
                 fence_char = fm_match[1][1]
