@@ -177,7 +177,7 @@ fn from_toml(value: toml::Value) -> MetaValue {
         ),
     }
 }
-fn parse_toml(header: &str) -> Result<MetaValue, Error> {
+pub(crate) fn parse_toml(header: &str) -> Result<MetaValue, Error> {
     toml::from_str::<toml::Table>(header)
         .map(|value| from_toml(toml::Value::Table(value)))
         .map_err(|e| {
@@ -188,7 +188,7 @@ fn parse_toml(header: &str) -> Result<MetaValue, Error> {
             .caused_by(e)
         })
 }
-fn parse_yaml(header: &str) -> Result<MetaValue, Error> {
+pub(crate) fn parse_yaml(header: &str) -> Result<MetaValue, Error> {
     let mut options = serde_saphyr::Options::default();
     options.strict_booleans = true;
     let raw = serde_saphyr::from_str_with_options::<YamlValue>(header, options).map_err(|e| {

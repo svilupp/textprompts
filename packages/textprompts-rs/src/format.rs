@@ -59,7 +59,9 @@ impl Inputs {
 #[derive(Debug, Default)]
 struct EnumUses {
     cases: IndexSet<String>,
-    has_else: bool,
+    // Intersection of cases across switch occurrences without a fallback.
+    // None means every occurrence can accept any string via its fallback.
+    required_cases: Option<IndexSet<String>>,
 }
 
 #[derive(Debug, Default)]
@@ -100,7 +102,18 @@ impl Refs {
                     cases,
                     otherwise,
                 } => {
-                    self.enums.entry(flag.clone()).or_default().has_else |= otherwise.is_some();
+                    let usage = self.enums.entry(flag.clone()).or_default();
+                    if otherwise.is_none() {
+                        match &mut usage.required_cases {
+                            Some(required) => {
+                                required.retain(|value| cases.iter().any(|(case, _)| case == value))
+                            }
+                            None => {
+                                usage.required_cases =
+                                    Some(cases.iter().map(|(case, _)| case.clone()).collect());
+                            }
+                        }
+                    }
                     switches.push(SwitchUse {
                         name: flag,
                         cases,
@@ -329,7 +342,10 @@ impl Refs {
                 })?;
                 let valid = match meta.flags.get(name).map(|decl| &decl.kind) {
                     Some(FlagKind::Enum(values)) => values.iter().any(|v| v == val),
-                    _ => usage.has_else || usage.cases.contains(val),
+                    _ => usage
+                        .required_cases
+                        .as_ref()
+                        .is_none_or(|cases| cases.contains(val)),
                 };
                 if !valid {
                     return Err(format_error(
