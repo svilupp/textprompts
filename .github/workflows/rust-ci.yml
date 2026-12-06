@@ -1,0 +1,67 @@
+name: Rust CI
+
+on:
+  push:
+    branches: [main]
+    paths: &rust_paths
+      - 'packages/textprompts-rs/**'
+      - 'packages/textprompts-ts/src/**'
+      - 'packages/textprompts-ts/package.json'
+      - 'packages/textprompts-ts/bun.lock'
+      - 'src/textprompts/**'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - 'docs/specs/**'
+      - 'testdata/sections/**'
+      - 'Makefile'
+      - '.github/workflows/rust-ci.yml'
+  pull_request:
+    paths: *rust_paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  TEXTPROMPTS_METADATA_MODE: allow
+
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        toolchain: ['1.89.0', stable]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ matrix.toolchain }}
+          components: rustfmt, clippy
+      - name: Rust checks and both shared corpora
+        run: make rs-check rs-docs
+
+  package:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install and test the extracted crate
+        run: python packages/textprompts-rs/scripts/check-package.py
+
+  interoperability:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: astral-sh/setup-uv@v6
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.2.16'
+      - run: make rs-interop

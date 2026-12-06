@@ -214,3 +214,23 @@ version-minor: ## Bump minor version
 version-major: ## Bump major version
 	@echo "$(BLUE)Bumping major version...$(RESET)"
 	@echo "$(YELLOW)Note: Manual version bump required in pyproject.toml$(RESET)"
+
+.PHONY: rs-check rs-docs rs-interop rs-package-check
+RS_DIR := packages/textprompts-rs
+
+rs-check: ## Check Rust formatting, lint, tests and shared conformance
+	$(call quiet,cd $(RS_DIR) && cargo fmt --all -- --check)
+	$(call quiet,cd $(RS_DIR) && cargo clippy --locked --all-features --all-targets -- -D warnings)
+	$(call quiet,cd $(RS_DIR) && cargo clippy --locked --no-default-features -- -D warnings)
+	$(call quiet,cd $(RS_DIR) && cargo test --locked --all-features)
+	$(call quiet,cd $(RS_DIR) && cargo test --locked --no-default-features)
+
+rs-docs: ## Build the standalone Rust API reference and guide
+	$(call quiet,cd $(RS_DIR) && RUSTDOCFLAGS="-D warnings" cargo doc --locked --all-features --no-deps)
+
+rs-interop: ## Exercise real Python, TypeScript and Rust save/reopen workflows
+	$(call quiet,cd packages/textprompts-ts && bun install --frozen-lockfile)
+	$(call quiet,cd $(RS_DIR) && cargo test --locked --test interop -- --ignored --nocapture)
+
+rs-package-check: ## Test the extracted Rust crate and install its CLI
+	$(call quiet,python3 $(RS_DIR)/scripts/check-package.py)

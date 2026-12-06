@@ -1,12 +1,13 @@
 # textprompts
 
-Cross-language prompt-file toolkit. Plain text + optional TOML/YAML frontmatter, `{name}` placeholders, v2 conditional rendering (`{if}` / `{switch}`), Markdown/XML section parsing. Five language ports share one on-disk format.
+Cross-language prompt-file toolkit. Plain text + optional TOML/YAML frontmatter, `{name}` placeholders, v2 conditional rendering (`{if}` / `{switch}`), Markdown/XML section parsing. Six language ports share one on-disk format.
 
 ## Layout
 
 ```
 src/textprompts/                 Python (canonical for sections, savers, CLI)
 packages/textprompts-ts/         TypeScript / Node — v2 reference implementation
+packages/textprompts-rs/         Rust library and native CLI
 packages/textprompts-ex/         Elixir
 packages/textprompts-go/         Go
 packages/TextPrompts.jl/         Julia
@@ -34,6 +35,7 @@ when a command exits non-zero. Prefer them over raw `bun test` / `pytest` /
 
 - Python: `make test` / `make lint` / `make typecheck` / `make check` / `make build`
 - TypeScript: `make ts-test` / `make ts-typecheck` / `make ts-lint` / `make ts-format-check` / `make ts-check`
+- Rust: `make rs-check` / `make rs-docs` / `make rs-interop` / `make rs-package-check`
 - Elixir: `make ex-test` / `make ex-check` / `make ex-docs`
 - Go / Julia: native (`go test ./...`, `julia --project=...`, ...). See each package's `CLAUDE.md`.
 
