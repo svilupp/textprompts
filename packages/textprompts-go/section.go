@@ -551,6 +551,7 @@ func extractFrontmatterTitle(raw, format string) string {
 				return value
 			}
 		}
+
 		return ""
 	}
 	// Malformed section headers remain best-effort and keep their raw bytes.
