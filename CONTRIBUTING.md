@@ -173,7 +173,7 @@ TextPrompts follows these principles:
 1. **Simplicity**: Simple APIs, minimal magic
 2. **Reliability**: Fail fast with clear error messages  
 3. **Type Safety**: Full type hints and validation
-4. **Zero Dependencies**: Only Pydantic for validation
+4. **Runtime dependencies** include Pydantic v2 for validation and PyYAML for YAML parsing. Python 3.11 and later provide the TOML reader.
 5. **Backward Compatibility**: Changes should be additive
 
 ### Adding Features
