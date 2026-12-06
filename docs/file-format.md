@@ -189,7 +189,7 @@ title = "Empty Prompt"
 ---
 ```
 
-This will raise: `ValueError: Prompt body is empty`
+Loading this file raises `ParseError` with code `E_EMPTY_PROMPT`.
 
 ### Saving with Format Choice
 
