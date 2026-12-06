@@ -308,7 +308,12 @@ defmodule TextPrompts.Saver do
   # ---------------------------------------------------------------------------
 
   defp yaml_line({key, value}) do
-    "#{key}: #{yaml_value(value)}"
+    field =
+      if key in ~w(title description version author created),
+        do: key,
+        else: quote_yaml_string(key)
+
+    "#{field}: #{yaml_value(value)}"
   end
 
   defp yaml_value(nil), do: "null"

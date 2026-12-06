@@ -811,6 +811,22 @@ const FIXTURES_DIR = joinpath(@__DIR__, "fixtures")
                 end
             end
 
+            @testset "quoted root YAML keys remain data" begin
+                path = joinpath(tmpdir, "quoted-keys.yaml")
+                write(path, """---
+                    title: "Original"
+                    "# labels": "keep"
+                    "group: name": "kept too"
+                    "": "empty key"
+                    owner: {"# labels": "nested"}
+                    ---
+                    Body""")
+                original = load_prompt(path; meta=:allow)
+                @test original.meta.extras["# labels"] == "keep"
+                save_prompt(path, original; format=:yaml)
+                @test load_prompt(path; meta=:allow).meta.extras == original.meta.extras
+            end
+
             @testset "YAML collections remain structural" begin
                 extras = Dict{String,Any}(
                     "tags" => ["a", "b"],
