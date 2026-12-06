@@ -14,7 +14,7 @@ For inline form, the body nodes are substituted in place. Surrounding text
 on adjacent sibling :class:`~textprompts.syntax.ast.TextNode` instances is
 preserved without special whitespace handling.
 
-Substitution is single-pass (cross-port invariant in ``CLAUDE.md``): a
+Substitution is single-pass (cross-port invariant in ``AGENTS.md``): a
 variable value that itself contains ``{token}`` is **not** re-substituted.
 """
 

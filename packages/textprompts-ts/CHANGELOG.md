@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-12-06
+
+### Changed
+
+- Frontmatter requires an exact `---` opening line; `---suffix`, `----` and `--- ` load as body text.
+- Flag/variable names that collide between declarations and the body are rejected at load time.
+- Implicit `{switch}` coverage and enum exhaustiveness are checked for every occurrence.
+- JSON records render with the portable collection spelling (SPEC §5.2), including records with coercion-named keys.
+- `textprompts --json` uses the configured metadata mode instead of forcing `ignore`.
+
+### Fixed
+
+- Packaging: ESM/CJS root and core entries share runtime state and classes; `Prompt.fromPath` works from bundles; the core entry stays browser-compatible.
+- Metadata: signed 64-bit integers, TOML number spellings, records and mixed arrays round-trip; literal TOML keys are preserved; control characters are escaped; sparse arrays emit JSON nulls.
+- Flags: authored flag declarations survive metadata edits and apply to live rendering; inherited object keys are not treated as declared flags; custom coercion hooks are read once.
+- Sections: nested and compact XML tags, quoted XML attributes, fence suffixes, anchor lookup, and section frontmatter match the shared fixtures; `loadSection` keeps file metadata.
+
 ## [1.0.0] — 2026-05-19
 
 Conditional rendering. v2 reference implementation. Matches Python `textprompts` 2.0.0 on disk + error codes.
