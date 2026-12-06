@@ -994,3 +994,18 @@ func TestNestedInlineXMLPreservesParentBody(t *testing.T) {
 		}
 	}
 }
+
+func TestSectionTextWithQuotedGreaterThan(t *testing.T) {
+	const body = "café\nlast"
+	for _, attrs := range []string{
+		"title=\"b > a\" id=\"note_id\"",
+		"id=\"note_id\" title=\"b > a\"",
+		"title='b > a' id='note_id'",
+		"title=\"b > a </note>\" id=\"note_id\"",
+	} {
+		doc := "<note " + attrs + ">" + body + "</note>"
+		if got, ok := GetSectionText(doc, "note_id"); !ok || got != body {
+			t.Errorf("attributes %s: got (%q, %v), want (%q, true)", attrs, got, ok, body)
+		}
+	}
+}

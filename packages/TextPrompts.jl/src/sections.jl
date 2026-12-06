@@ -106,7 +106,7 @@ const SECTION_KIND_XML = "xml"
 const _RE_HEADING = r"^\s{0,3}(#{1,6})[ \t]+(.+?)\s*$"
 const _RE_ATTR_ID = r"\s+\{#([a-zA-Z0-9._-]+)\}\s*$"
 const _RE_XML_COMMENT = r"^\s*<!--\s*@id:([a-zA-Z0-9._-]+)\s*-->\s*$"
-const _RE_OPEN_TAG = r"^\s*<([A-Za-z][A-Za-z0-9:._-]*)([^>]*)>"
+const _RE_OPEN_TAG = r"^\s*<([A-Za-z][A-Za-z0-9:._-]*)((?:[^\"'>]|\"[^\"]*\"|'[^']*')*)>"
 const _RE_CLOSE_TAG = r"</([A-Za-z][A-Za-z0-9:._-]*)\s*>"
 const _RE_TAG_ATTR = r"([A-Za-z_:][A-Za-z0-9:._-]*)\s*=\s*(\"([^\"]*)\"|'([^']*)')"
 const _RE_MARKDOWN_LINK = r"\[([^\]]*)\]\(([^)]+)\)"
@@ -361,22 +361,21 @@ function _prescan_xml(lines::Vector{<:AbstractString}, content_start::Int)
             tag = lowercase(open_m[1])
             attrs_str = open_m[2]
 
-            # Skip <a> tags and self-closing tags
-            if tag != "a" && !occursin(r"/\s*>", open_m.match * (endswith(line, "/>") ? "" : ""))
-                is_self_closing = endswith(strip(attrs_str), "/") || occursin("/>", open_m.match)
-                if !is_self_closing
-                    attrs = _parse_tag_attrs(attrs_str)
-                    raw_tag = open_m.match
-                    info = _XmlOpenInfo(line_num, string(open_m[1]), attrs, raw_tag,
-                        open_m.offset + ncodeunits(open_m.match), 0)
-                    push!(all_opens, info)
-                    push!(stack, (tag, line_num, info))
-                end
+            # Skip <a> tags and self-closing tags.
+            if tag != "a" && !endswith(rstrip(attrs_str), "/")
+                attrs = _parse_tag_attrs(attrs_str)
+                raw_tag = open_m.match
+                info = _XmlOpenInfo(line_num, string(open_m[1]), attrs, raw_tag,
+                    open_m.offset + ncodeunits(open_m.match), 0)
+                push!(all_opens, info)
+                push!(stack, (tag, line_num, info))
             end
         end
 
-        # Match each closer once, including a same-line child closer.
+        # Match each closer once, starting after the complete opening tag.
+        close_from = isnothing(open_m) ? 1 : open_m.offset + ncodeunits(open_m.match)
         for cm in eachmatch(_RE_CLOSE_TAG, line)
+            cm.offset < close_from && continue
             close_tag = lowercase(cm[1])
             if close_tag == "a"
                 continue

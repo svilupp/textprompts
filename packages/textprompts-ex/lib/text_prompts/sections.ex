@@ -62,7 +62,7 @@ defmodule TextPrompts.Sections do
   @re_heading ~r/^\s{0,3}(\#{1,6})[ \t]+(.+?)\s*$/u
   @re_attr_id ~r/\s+\{#([a-zA-Z0-9._-]+)\}\s*$/u
   @re_xml_comment ~r/^\s*<!--\s*@id:([a-zA-Z0-9._-]+)\s*-->\s*$/u
-  @re_open_tag ~r/^\s*<([A-Za-z][A-Za-z0-9:._-]*)([^>]*)>/u
+  @re_open_tag ~r/^\s*<([A-Za-z][A-Za-z0-9:._-]*)((?:[^\"'>]|\"[^\"]*\"|'[^']*')*)>/u
   @re_tag_attr ~r/([A-Za-z_:][A-Za-z0-9:._-]*)\s*=\s*("([^"]*)"|'([^']*)')/u
   @re_markdown_link ~r/\[([^\]]*)\]\(([^)]+)\)/u
   @re_md_formatting ~r/[*_~`]/u
@@ -799,9 +799,9 @@ defmodule TextPrompts.Sections do
   end
 
   defp collect_xml_blocks_advance(st, line, line_num) do
-    st =
-      case parse_xml_start_token(line, line_num) do
-        {:ok, token} ->
+    case parse_xml_start_token(line, line_num) do
+      {:ok, token} ->
+        st =
           if token_is_anchor(token) or token_is_self_closing(token) do
             st
           else
@@ -812,11 +812,11 @@ defmodule TextPrompts.Sections do
             }
           end
 
-        :nomatch ->
-          st
-      end
+        drain_open_xml_stack(st, line, line_num, token.open_end_col)
 
-    drain_open_xml_stack(st, line, line_num, 0)
+      :nomatch ->
+        drain_open_xml_stack(st, line, line_num, 0)
+    end
   end
 
   defp drain_open_xml_stack(st, line, line_num, search_from) do

@@ -1010,3 +1010,12 @@ end
         @test get_section_text(doc, "inner") == "child"
     end
 end
+
+
+@testset "Quoted greater-than signs in XML attributes" begin
+    body = "café\nlast"
+    for attrs in ("title=\"b > a\" id=\"note_id\"", "id=\"note_id\" title=\"b > a\"",
+                  "title='b > a' id='note_id'", "title=\"b > a </note>\" id=\"note_id\"")
+        @test get_section_text("<note $attrs>$body</note>", "note_id") == body
+    end
+end

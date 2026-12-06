@@ -1938,5 +1938,113 @@
       "frontmatter": null,
       "totalChars": 77
     }
+  },
+  {
+    "name": "quoted-greater-before-id",
+    "document": "<note title=\"b > a\" id=\"note_id\">café\nlast</note>",
+    "expected": {
+      "sections": [
+        {
+          "kind": "xml",
+          "tagName": "note",
+          "heading": "b > a",
+          "anchorId": "note_id",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 2,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 10,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "note_id": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 50
+    }
+  },
+  {
+    "name": "quoted-greater-after-id",
+    "document": "<note id=\"note_id\" title=\"b > a\">café\nlast</note>",
+    "expected": {
+      "sections": [
+        {
+          "kind": "xml",
+          "tagName": "note",
+          "heading": "b > a",
+          "anchorId": "note_id",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 2,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 10,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "note_id": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 50
+    }
+  },
+  {
+    "name": "single-quote-greater-before-id",
+    "document": "<note title='b > a' id='note_id'>café\nlast</note>",
+    "expected": {
+      "sections": [
+        {
+          "kind": "xml",
+          "tagName": "note",
+          "heading": "b > a",
+          "anchorId": "note_id",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 2,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 10,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "note_id": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 50
+    }
+  },
+  {
+    "name": "quoted-close-text-before-id",
+    "document": "<note title=\"b > a </note>\" id=\"note_id\">café\nlast</note>",
+    "expected": {
+      "sections": [
+        {
+          "kind": "xml",
+          "tagName": "note",
+          "heading": "b > a </note>",
+          "anchorId": "note_id",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 2,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 10,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "note_id": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 58
+    }
   }
 ]

@@ -115,7 +115,7 @@ var (
 	reHeading      = regexp.MustCompile(`^\s{0,3}(#{1,6})[ \t]+(.+?)\s*$`)
 	reAttrID       = regexp.MustCompile(`\s+\{#([a-zA-Z0-9._-]+)\}\s*$`)
 	reXMLComment   = regexp.MustCompile(`^\s*<!--\s*@id:([a-zA-Z0-9._-]+)\s*-->\s*$`)
-	reOpenTag      = regexp.MustCompile(`^\s*<([A-Za-z][A-Za-z0-9:._-]*)([^>]*)>`)
+	reOpenTag      = regexp.MustCompile(`^\s*<([A-Za-z][A-Za-z0-9:._-]*)((?:[^"'>]|"[^"]*"|'[^']*')*)>`)
 	reTagAttr      = regexp.MustCompile(`([A-Za-z_:][A-Za-z0-9:._-]*)\s*=\s*("([^"]*)"|'([^']*)')`)
 	reMarkdownLink = regexp.MustCompile(`\[([^\]]*)\]\(([^)]+)\)`)
 	reMDFormatting = regexp.MustCompile(`[*_~` + "`" + `]`)
@@ -578,12 +578,13 @@ func collectXMLBlocks(lines []string, bodyStartLine int) (blocks []xmlBlock, unc
 			continue
 		}
 
-		if token, ok := parseXMLStartToken(line, lineNum); ok && !tokenIsAnchor(token) && !tokenIsSelfClosing(token) {
+		token, ok := parseXMLStartToken(line, lineNum)
+		if ok && !tokenIsAnchor(token) && !tokenIsSelfClosing(token) {
 			stack = append(stack, token)
 			unclosed[token.startLine] = token
 		}
 
-		searchFrom := 0
+		searchFrom := token.openEndCol
 		for len(stack) > 0 {
 			top := stack[len(stack)-1]
 			closeStart, ok := findClosingTagStart(line, top.tagName, searchFrom)
