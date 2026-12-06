@@ -57,3 +57,32 @@ test("objects and arrays keep their explicit native coercion hooks", () => {
     }
   }
 });
+
+
+test("coercion accessors are read once through both public renderers", () => {
+  const prompt = Prompt.fromString("{value}");
+  const cases = [
+    (hook: () => () => string) => Object.defineProperty({}, "toString", { get: hook }),
+    (hook: () => () => string) => Object.defineProperty({ toString: "data" }, "valueOf", { get: hook }),
+    (hook: () => () => string) => Object.defineProperty([1, 2], "toString", { get: hook }),
+    (hook: () => () => string) => Object.defineProperty([1, 2], "join", { get: hook }),
+    (hook: () => () => string) => {
+      const prototype = Object.create(Array.prototype);
+      Object.defineProperty(prototype, "join", { get: hook });
+      return Object.setPrototypeOf([1, 2], prototype);
+    },
+  ];
+  for (const makeValue of cases) {
+    for (const formatter of [prompt, prompt.prompt]) {
+      for (const nested of [false, true]) {
+        let reads = 0;
+        const value = makeValue(() => {
+          const read = ++reads;
+          return () => "read-" + read;
+        });
+        expect(formatter.format({ value: nested ? [value] : value })).toBe("read-1");
+        expect(reads).toBe(1);
+      }
+    }
+  }
+});

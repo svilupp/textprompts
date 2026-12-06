@@ -24,6 +24,28 @@ for (const Prompt of [EsmPrompt, EsmCorePrompt, CjsPrompt, CjsCorePrompt]) {
       target.format({ record: { toString: () => "object hook" }, array: hookedArray }),
       "object hook|array hook",
     );
+    const foreignArray = runInNewContext(`
+      let reads = 0;
+      const prototype = Object.create(Array.prototype, {
+        join: {
+          get() {
+            const count = ++reads;
+            return () => "foreign getter " + count;
+          },
+        },
+      });
+      Object.setPrototypeOf([], prototype);
+    `);
+    let reads = 0;
+    const accessor = { toString: "data", get valueOf() {
+      const count = ++reads;
+      return () => "local getter " + count;
+    } };
+    assert.equal(
+      target.format({ record: accessor, array: foreignArray }),
+      "local getter 1|foreign getter 1",
+    );
+    assert.equal(reads, 1);
   }
 }
 console.log("ESM and CommonJS root and core preserve JSON records in both renderers and across realms");
