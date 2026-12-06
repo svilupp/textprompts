@@ -1,16 +1,12 @@
 # Python quickstart
 
-> Target: textprompts v2.0 (Python). Engine ships once the TypeScript reference and `docs/specs/fixtures/` conformance corpus land. The signatures below are the v2 surface defined in SPEC `docs/specs/SPEC_conditional_syntax_v2.md` §6.2, §6.5, and §6.6; current PyPI releases (1.x) still expose the v1 subset.
-
-A runnable walkthrough of the Python API. Every snippet is pasteable into a REPL once v2 lands. For the full normative spec see `docs/specs/SPEC_conditional_syntax_v2.md`; for the body syntax see `conditional-syntax-cheatsheet.md`.
+Python package releases from 2.0.0 support the v2 prompt syntax. The [specification](../../specs/SPEC_conditional_syntax_v2.md) defines the API and the [cheatsheet](conditional-syntax-cheatsheet.md) covers body syntax.
 
 ## Install
 
 ```bash
 pip install "textprompts>=2.0"
 ```
-
-The v2 release is gated on the TypeScript reference engine and the cross-language conformance corpus. Until then `textprompts>=2.0` is **not yet on PyPI**. Pin against `1.x` for production today and follow the spec for v2 authoring.
 
 ## Loading a prompt — `load_prompt`
 
@@ -46,7 +42,7 @@ def load_prompt(
 `format` is the canonical render entry point (SPEC §6.2). It takes top-level variables as keyword arguments, and an optional dedicated `flags` mapping.
 
 ```python
-def format(self, /, **variables: Any, flags: Mapping[str, bool | str] | None = None) -> str: ...
+def format(self, /, *, flags: Mapping[str, bool | str] | None = None, **variables: Any) -> str: ...
 ```
 
 `flags` is a reserved keyword (SPEC §5.1) — you cannot have a variable named `flags`.

@@ -3,7 +3,7 @@ import { writeFile } from "node:fs/promises";
 import YAML from "yaml";
 
 import { TextPromptsError } from "./errors";
-import { isAuthoredFlag } from "./flag-provenance";
+import { effectiveMeta } from "./flag-provenance";
 import type { FlagDecl, VarDecl } from "./frontmatter-schema";
 import { Prompt, type PromptMeta } from "./models";
 
@@ -17,11 +17,25 @@ const tomlString = (value: string | null | undefined): string =>
 
 const tomlKey = (key: string): string => (/^[A-Za-z0-9_-]+$/.test(key) ? key : tomlString(key));
 
+const tomlNumber = (value: number | bigint): string => {
+  if (typeof value === "bigint") return String(value);
+  if (Number.isNaN(value)) return "nan";
+  if (value === Infinity) return "+inf";
+  if (value === -Infinity) return "-inf";
+  if (Object.is(value, -0)) return "-0.0";
+  const literal = String(value);
+  // Unsafe integral numbers came from floating-point TOML, not exact integers.
+  // Keep a float marker so the parser does not reload them as bigint.
+  return Number.isInteger(value) && !Number.isSafeInteger(value) && !/[.eE]/.test(literal)
+    ? `${literal}.0`
+    : literal;
+};
+
 const tomlValue = (value: unknown, active = new Set<object>()): string | null => {
   if (value == null) return null;
   if (typeof value === "string") return tomlString(value);
   if (typeof value === "boolean") return String(value);
-  if (typeof value === "number" || typeof value === "bigint") return String(value);
+  if (typeof value === "number" || typeof value === "bigint") return tomlNumber(value);
   if (!Array.isArray(value) && !isPlainObject(value)) return null;
   if (active.has(value)) return null;
   active.add(value);
@@ -228,17 +242,13 @@ export const savePrompt = async (
     throw new TypeError(`content must be string or Prompt, received ${typeof content}`);
   }
 
-  const meta: PromptMeta = content.meta ?? { extras: {}, flags: {}, variables: {} };
+  const meta = effectiveMeta(content);
 
   // For YAML we need a meta with at least title/description/version represented
   // even if null, because parseString expects them as strings on round-trip
   // when no override is given. The existing behavior emits empty strings.
   const normalized: PromptMeta = {
     ...meta,
-    // Omit unchanged inferred entries, retaining new records and user edits.
-    flags: Object.fromEntries(
-      Object.entries(meta.flags).filter(([name, decl]) => isAuthoredFlag(content, name, decl)),
-    ),
     title: meta.title ?? "",
     description: meta.description ?? "",
     version: meta.version ?? "",

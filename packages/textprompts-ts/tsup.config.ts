@@ -16,12 +16,10 @@ export default defineConfig({
   clean: true,
   target: "node18",
   splitting: true,
-  esbuildOptions(options, { format }) {
+  esbuildOptions(options) {
     options.define = {
       ...options.define,
-      __TEXTPROMPTS_NODE_ENTRY__: JSON.stringify(
-        format === "esm" ? "./index.mjs" : "./index.cjs",
-      ),
+      __TEXTPROMPTS_NODE_ENTRY__: JSON.stringify("textprompts"),
     };
   },
 });

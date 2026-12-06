@@ -1,18 +1,12 @@
 # Migrating from v1 to v2
 
-> **Target:** textprompts v2.0. The TypeScript reference implementation ships
-> in `packages/textprompts-ts` (v2.0.0). The Python engine ships once the TS
-> reference and the `docs/specs/fixtures/` conformance corpus stabilize.
-> v1 means the `1.x` line currently published on PyPI / npm; v2 means the
-> major-version release described by
-> [`docs/specs/SPEC_conditional_syntax_v2.md`](../../specs/SPEC_conditional_syntax_v2.md).
+This guide covers [v2 prompt syntax](../../specs/SPEC_conditional_syntax_v2.md). The packages version independently. Python supports this syntax from PyPI release `textprompts 2.0.0`. TypeScript supports it from npm release `textprompts@1.0.0`.
 
 This page is a diff-style reference for moving an existing v1 prompt + caller to v2. Every breaking change called out in SPEC §1.1 has a code-level before/after below. When a v1 pattern hits the v2 parser, the exception you get is documented in [`error-debugging.md`](./error-debugging.md).
 
-## 0. TypeScript caller diffs (v2.0.0)
+## 0. TypeScript caller changes
 
-The TypeScript port is the v2 reference. Every diff below works in
-`textprompts@2.0.0`.
+These examples use the TypeScript reference implementation of v2 syntax.
 
 **Positional → named placeholders + single-object `format`:**
 
@@ -121,7 +115,7 @@ p = load_prompt("prompts/greet.txt")
 print(p.format(name="Ada", product="textprompts"))
 ```
 
-If you leave `{0}` in the body, the v2 loader raises `ParseError` at parse time — see [`error-debugging.md`](./error-debugging.md#parseerror).
+If you leave `{0}` in the body, the v2 loader raises `ParseError` at parse time — see [`error-debugging.md`](./error-debugging.md#parseerror-v20).
 
 ## 3. Empty placeholders → named (SPEC §1.1, §3.1 rule 17)
 
@@ -367,7 +361,7 @@ print(p.format(
 
 Notes specific to this workflow:
 
-- `direct_line` must be passed in both calls. SPEC §5.2: every body reference is required at format time, even from an inactive branch. Stripping the variable from the false branch raises `FormatError`; see [`error-debugging.md`](./error-debugging.md#formaterror).
+- `direct_line` must be passed in both calls. SPEC §5.2: every body reference is required at format time, even from an inactive branch. Stripping the variable from the false branch raises `FormatError`; see [`error-debugging.md`](./error-debugging.md#formaterror-v20).
 - `flags={"is_premium": False}` must be passed explicitly. There is no implicit default (SPEC §1.2 — "Default values for flags ... are excluded"). Omitting it raises `FormatError`.
 - The flag declaration carries a non-empty `description` so the prompt loads under `metadata="strict"` (SPEC §4.6).
 - The `{if is_premium}` opener is alone on its line, so this is **block form** (SPEC §3.2); the `{end}` consumes its own line and the inactive branch leaves no whitespace behind (SPEC §3.3). If you want the SLA sentence to render inline at the end of the second paragraph instead, switch to inline form on one physical line: `... now.{if is_premium} As a premium customer ... on-call.{end}`.
