@@ -32,7 +32,7 @@ All ports parse the shared `testdata/sections/cases.json` fixtures into the same
 Prompts rot. Variables get renamed, flags drift away from the branches that use them, an Agent Skill ships with a `{customer_tier}` no one passes anymore. textprompts is built so those bugs fail loudly the moment they happen — one file holds the prompt, its variables, its feature flags, and the descriptions for all of them, validated together.
 
 - ✅ **One file, one contract** - prompt body, typed flags, variables, and their descriptions live side by side; the file *is* the spec
-- ✅ **Conditional DSL, not f-string spaghetti** - `{if}` / `{switch}` branch on declared flags; unknown flags, missing variables, and uncovered enum cases raise at `format()` time
+- **Conditional formatting** validates explicitly declared switch coverage when a prompt loads. Rendering checks required variables and flags used by the body. Extra caller flags are ignored.
 - ✅ **Catches drift over time** - rename a flag and every prompt that still references it breaks immediately instead of silently producing the wrong output
 - ✅ **Just text** - git diffs your changes, formatters can't touch it, no external UI to babysit
 
