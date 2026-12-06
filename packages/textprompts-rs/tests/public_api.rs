@@ -55,8 +55,85 @@ fn declared_enum_exhaustiveness_is_checked_for_each_occurrence() {
     assert_eq!(
         inferred
             .format(&Inputs::new().flag("tier", "enterprise"))
-            .unwrap(),
-        "|c"
+            .unwrap_err()
+            .code(),
+        Some("E_INVALID_FLAG_VALUE")
+    );
+}
+
+#[test]
+fn implicit_switches_match_independent_occurrence_evaluation() {
+    let shapes: Vec<_> = [&["free"][..], &["pro"][..], &["free", "pro"][..]]
+        .into_iter()
+        .flat_map(|cases| [false, true].map(move |fallback| (cases, fallback)))
+        .collect();
+    let source = |(cases, fallback): (&[&str], bool)| {
+        let branches: String = cases
+            .iter()
+            .map(|case| format!("{{case {case}}}{case}"))
+            .collect();
+        let otherwise = if fallback { "{else}OTHER" } else { "" };
+        format!("{{switch tier}}{branches}{otherwise}{{end}}")
+    };
+    let mut failures = Vec::new();
+    for &left in &shapes {
+        for &right in &shapes {
+            let prompt: Prompt = format!("{}|{}", source(left), source(right))
+                .parse()
+                .unwrap();
+            for value in ["free", "pro", "trial"] {
+                let uses = [left, right];
+                let acceptable = uses
+                    .iter()
+                    .all(|(cases, fallback)| cases.contains(&value) || *fallback);
+                let expected = if acceptable {
+                    Ok(uses
+                        .iter()
+                        .map(|(cases, _)| {
+                            if cases.contains(&value) {
+                                value
+                            } else {
+                                "OTHER"
+                            }
+                        })
+                        .collect::<Vec<_>>()
+                        .join("|"))
+                } else {
+                    Err(Some("E_INVALID_FLAG_VALUE".to_owned()))
+                };
+                let actual = prompt
+                    .format_json(&json!({"flags": {"tier": value}}))
+                    .map_err(|error| error.code().map(str::to_owned));
+                if actual != expected {
+                    failures.push(format!(
+                        "{left:?} {right:?} {value}: {actual:?} != {expected:?}"
+                    ));
+                }
+            }
+        }
+    }
+    assert!(
+        failures.is_empty(),
+        "{} of 108 combinations differ:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+}
+
+#[test]
+fn inactive_implicit_switch_still_requires_a_matching_case() {
+    let prompt: Prompt = concat!(
+        "{if active}{switch tier}{case pro}PRO{end}{end}|",
+        "{switch tier}{case free}FREE{else}OTHER{end}",
+    )
+    .parse()
+    .unwrap();
+    assert_eq!(
+        prompt
+            .format(&Inputs::new().flag("active", false).flag("tier", "free"))
+            .unwrap_err()
+            .code(),
+        Some("E_INVALID_FLAG_VALUE")
     );
 }
 
