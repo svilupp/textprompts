@@ -259,3 +259,16 @@ def get_cached_prompt(path: str):
 ### Memory Usage
 
 Each `Prompt` object stores the full file content in memory. For very large prompt files, consider streaming approaches or lazy loading patterns.
+
+
+### Replacing a Python prompt body
+
+Assigning a string or `PromptString` to `prompt.prompt` keeps the prompt's
+metadata mode and live authored flag declarations. Both `prompt.format(...)`
+and `prompt.prompt.format(...)` reconcile the current body before rendering.
+For a prompt loaded with `metadata="strict"`, an undeclared flag in a replacement
+body raises `E_UNDECLARED_FLAG` at formatting time, just as loading that body
+in strict mode would. Enum case validity and per-switch coverage checks also
+apply. Assignment remains lazy: malformed syntax is reported when formatting.
+The public `Prompt(path=..., meta=..., prompt=...)` constructor binds the same
+validation context using the default allow mode.

@@ -67,6 +67,7 @@ class Prompt(BaseModel):
     # cache is empty (e.g. when a Prompt is built manually via the constructor).
     _ast: Union[tuple["Node", ...], None] = PrivateAttr(default=None)
     _ast_source: Union[str, None] = PrivateAttr(default=None)
+    _metadata_mode: MetadataMode = PrivateAttr(default=MetadataMode.ALLOW)
     # Loaded declared-only view, retained for internal compatibility. Rendering
     # derives current authored declarations via _effective_meta instead.
     _validation_meta: Union["PromptMeta", None] = PrivateAttr(default=None)
@@ -74,6 +75,22 @@ class Prompt(BaseModel):
     _inferred_flags: dict[str, tuple[FlagDecl, dict[str, Any]]] = PrivateAttr(
         default_factory=dict
     )
+
+    def model_post_init(self, context: Any) -> None:
+        self._bind_body()
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        if name == "prompt" and isinstance(value, str):
+            value = PromptString(value)
+        super().__setattr__(name, value)
+        if name in {"prompt", "meta"}:
+            self._bind_body()
+
+    def _bind_body(self) -> None:
+        """Keep replacements and constructor-created bodies on the same contract."""
+        self.prompt._live_meta = self.meta or PromptMeta()
+        self.prompt._inferred_flags = self._inferred_flags
+        self.prompt._metadata_mode = self._metadata_mode
 
     @classmethod
     def from_path(
@@ -197,11 +214,19 @@ class Prompt(BaseModel):
                 "Prompt.format() does not accept positional arguments. "
                 "Use named placeholders (e.g. prompt.format(name=...))."
             )
+        from .reconcile import reconcile
         from .syntax.renderer import render
         from .syntax.validator import validate_inputs
 
         meta = self._effective_meta()
         ast = self._get_ast()
+        reconcile(
+            ast,
+            meta.flags,
+            meta.variables,
+            self._metadata_mode,
+            source_path=str(self.path) if self.path is not None else None,
+        )
         validate_inputs(meta, ast, variables, flags)
         return render(ast, variables, flags)
 
