@@ -2,6 +2,13 @@
 
 Load, validate, render and save the same textprompts v2 files used by the Python and TypeScript packages. The library also discovers Markdown and XML sections. The `textprompts-rs` executable displays a file’s template body or metadata.
 
+## Install the CLI
+
+```sh
+cargo install textprompts --locked
+textprompts-rs --help
+```
+
 ## Run from a checkout
 
 Use Rust 1.89 or newer. From the repository root:
@@ -16,10 +23,10 @@ The example prints `Hello Ada!`. Cargo installs the executable in its install ro
 
 ## Use the library
 
-From your Rust project, add a path dependency pointing to this crate:
+From your Rust project, add the dependency:
 
 ```sh
-cargo add textprompts --path /absolute/path/to/textprompts/packages/textprompts-rs
+cargo add textprompts
 ```
 
 ```rust
@@ -39,4 +46,4 @@ A project can also pin a Git revision that contains the Rust package. Use the re
 
 The [Rust guide](docs/guide.md) covers metadata modes, flags, saving and sections. Run `cargo doc --no-deps --open` from this directory for the local API reference.
 
-From the repository root, `make rs-check` runs formatting, Clippy, portable tests, doctests and both shared fixture corpora. `make rs-interop` additionally runs the real Python and TypeScript readers and writers and requires uv and Bun. `make rs-package-check` installs an extracted Cargo archive and exercises an independent library consumer. Registry publication is a separate release step.
+From the repository root, `make rs-check` runs formatting, Clippy, portable tests, doctests and both shared fixture corpora. `make rs-interop` additionally runs the real Python and TypeScript readers and writers and requires uv and Bun. `make rs-package-check` installs an extracted Cargo archive and exercises an independent library consumer.
