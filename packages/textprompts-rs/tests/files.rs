@@ -226,3 +226,25 @@ fn explicitly_editing_or_copying_an_inferred_record_authors_only_that_record() {
         );
     }
 }
+
+#[test]
+fn ignored_metadata_requires_a_complete_header() {
+    let dir = tempdir().unwrap();
+    let path = dir.path().join("prompt.txt");
+    let options = LoadOptions {
+        metadata: Some(MetadataMode::Ignore),
+        ..Default::default()
+    };
+    for (source, detected) in [
+        ("--- heading\nordinary prose\n---\nbody", false),
+        ("---\nordinary prose ---\nbody", false),
+        ("plain prose\n---\nbody", false),
+        ("---\r\ntitle = \"Example\"\r\n---\r\nbody", true),
+        ("---\ntitle = \"Example\"\n---\nbody", true),
+    ] {
+        fs::write(&path, source).unwrap();
+        let prompt = Prompt::from_path_with_options(&path, &options).unwrap();
+        assert_eq!(prompt.ignored_metadata(), detected, "{source:?}");
+        assert_eq!(prompt.body(), source.replace("\r\n", "\n"));
+    }
+}

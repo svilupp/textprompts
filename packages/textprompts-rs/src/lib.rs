@@ -152,8 +152,7 @@ impl Prompt {
             prompt.ignored_metadata = file
                 && mode == MetadataMode::Ignore
                 && defaults.warn
-                && normalized.starts_with("---")
-                && normalized[3..].contains("---");
+                && matches!(split_header(&normalized), Ok((Some(_), _)));
             Ok(prompt)
         })();
         result.map_err(|e: Error| e.with_path(path))
