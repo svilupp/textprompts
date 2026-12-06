@@ -206,8 +206,9 @@ prompt = get_prompt_with_fallback(
 ### Unit Testing Prompts
 
 ```python
+import re
 import unittest
-from textprompts import load_prompt, PromptString
+from textprompts import FormatError, load_prompt, PromptString
 
 class TestPrompts(unittest.TestCase):
     def test_greeting_prompt(self):
@@ -240,8 +241,9 @@ class TestPrompts(unittest.TestCase):
         self.assertEqual(result, "Hello Alice")
         
         # Should fail with missing variables
-        with self.assertRaises(ValueError):
+        with self.assertRaises(FormatError) as error:
             template.format()
+        self.assertEqual(error.exception.code, "E_MISSING_VARIABLE")
 ```
 
 ### Saving with YAML Front-Matter
