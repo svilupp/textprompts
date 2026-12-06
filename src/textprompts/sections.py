@@ -99,7 +99,9 @@ class _FenceState:
 _RE_HEADING = re.compile(r"^\s{0,3}(#{1,6})[ \t]+(.+?)\s*$")
 _RE_ATTR_ID = re.compile(r"\s+\{#([a-zA-Z0-9._-]+)\}\s*$")
 _RE_XML_COMMENT = re.compile(r"^\s*<!--\s*@id:([a-zA-Z0-9._-]+)\s*-->\s*$")
-_RE_OPEN_TAG = re.compile(r"^\s*<([A-Za-z][A-Za-z0-9:._-]*)([^>]*)>")
+_RE_OPEN_TAG = re.compile(
+    r"^\s*<([A-Za-z][A-Za-z0-9:._-]*)((?:[^\"'>]|\"[^\"]*\"|'[^']*')*)>"
+)
 _RE_TAG_ATTR = re.compile(
     r"([A-Za-z_:][A-Za-z0-9:._-]*)\s*=\s*(\"([^\"]*)\"|'([^']*)')"
 )
@@ -498,7 +500,7 @@ def _collect_xml_blocks(
             stack.append(token)
             unclosed[token.start_line] = token
 
-        search_from = 0
+        search_from = token.open_end_col if ok else 0
         while stack:
             top = stack[-1]
             close_start, found = _find_closing_tag_start(

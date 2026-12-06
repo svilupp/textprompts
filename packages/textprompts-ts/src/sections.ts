@@ -97,7 +97,7 @@ interface FenceState {
 const RE_HEADING = /^\s{0,3}(#{1,6})[ \t]+(.+?)\s*$/;
 const RE_ATTR_ID = /\s+\{#([a-zA-Z0-9._-]+)\}\s*$/;
 const RE_XML_COMMENT = /^\s*<!--\s*@id:([a-zA-Z0-9._-]+)\s*-->\s*$/;
-const RE_OPEN_TAG = /^\s*<([A-Za-z][A-Za-z0-9:._-]*)([^>]*)>/;
+const RE_OPEN_TAG = /^\s*<([A-Za-z][A-Za-z0-9:._-]*)((?:[^"'>]|"[^"]*"|'[^']*')*)>/;
 const RE_TAG_ATTR = /([A-Za-z_:][A-Za-z0-9:._-]*)\s*=\s*("([^"]*)"|'([^']*)')/g;
 const RE_MD_FORMATTING = /[*_~`]/g;
 const RE_LINK_INLINE = /\[([^\]]*)\]\([^)]+\)/g;
@@ -566,7 +566,7 @@ const collectXMLBlocks = (
       unclosed[startToken.token.startLine] = startToken.token;
     }
 
-    let searchFrom = 0;
+    let searchFrom = startToken.ok ? startToken.token.openEndCol : 0;
     while (stack.length > 0) {
       const top = stack[stack.length - 1];
       const [closeStart, found] = findClosingTagStart(line, top.tagName, searchFrom);
