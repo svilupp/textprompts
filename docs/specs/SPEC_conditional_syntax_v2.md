@@ -708,7 +708,15 @@ An empty `{case X}` body (no content before the next `{case}`, `{else}`, or `{en
 
 Case order in the body is cosmetic. Matching is by value.
 
-In implicit mode, enum values are inferred from the cases that appear; exhaustiveness is therefore trivially satisfied.
+In implicit mode, each switch infers its own case values and loads without an
+exhaustiveness error. At format time, the supplied value must match a case or
+an `{else}` branch in **every occurrence** of that flag's switch, including
+occurrences in inactive branches (§5.2). Otherwise formatting fails with
+`E_INVALID_FLAG_VALUE`. Cases or a fallback in a sibling occurrence cannot
+authorize an unmatched switch to silently render nothing. For example,
+`{switch tier}{case free}A{end}|{switch tier}{case pro}B{end}` loads, but
+formatting with either `free` or `pro` fails. Authored enum declarations retain
+the per-occurrence load-time coverage rule above.
 
 ### 5.4 Exhaustiveness for `{if}`
 
