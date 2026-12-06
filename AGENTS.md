@@ -16,7 +16,7 @@ docs/specs/                      v2 spec + conditional-syntax fixture corpus
 docs/writing-prompts-with-textprompts/   Authoring skill
 ```
 
-Each package has its own `CLAUDE.md`. Read it before touching that port.
+Each package has its own `AGENTS.md`. Read it before touching that port.
 
 ## Cross-language invariants
 
@@ -37,7 +37,7 @@ when a command exits non-zero. Prefer them over raw `bun test` / `pytest` /
 - TypeScript: `make ts-test` / `make ts-typecheck` / `make ts-lint` / `make ts-format-check` / `make ts-check`
 - Rust: `make rs-check` / `make rs-docs` / `make rs-interop` / `make rs-package-check`
 - Elixir: `make ex-test` / `make ex-check` / `make ex-docs`
-- Go / Julia: native (`go test ./...`, `julia --project=...`, ...). See each package's `CLAUDE.md`.
+- Go / Julia: native; see `packages/textprompts-go/AGENTS.md` and `packages/TextPrompts.jl/AGENTS.md`.
 
 ## Rules
 

@@ -1,7 +1,7 @@
 name = "TextPrompts"
 uuid = "c04547c9-bcc9-415a-98e0-c28ab642efa6"
 authors = ["J S @svilupp and contributors"]
-version = "0.2.0"
+version = "0.2.1"
 
 [deps]
 Dates = "ade2ca70-3891-5945-98fb-dc099432e06a"

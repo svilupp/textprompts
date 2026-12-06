@@ -1,5 +1,20 @@
 # Changelog
 
+## [2.2.0] — 2026-12-06
+
+### Changed
+
+- Non-string variables render with the portable spelling from SPEC §5.2, matching TypeScript: `true`/`false`, `null`, `1` for `1.0`, arrays comma-joined. Pass a string for exact text.
+- Implicit `{switch}` coverage and enum exhaustiveness are checked for every occurrence, not just the first.
+- `textprompts --json` uses the configured metadata mode instead of forcing `ignore`.
+
+### Fixed
+
+- Prompt bodies: cached AST and declared schema are refreshed on reassignment and copies; `self` is a valid variable name; authored flag declarations survive metadata edits.
+- Metadata: YAML boolean-like keys and literal TOML extras keys are preserved; control characters are escaped on save; the ignored-metadata warning fires only for paired delimiters.
+- Conditionals: inline form is kept across whitespace between tags; inline keyword lines compare against their opener.
+- Sections: nested and compact XML tags, quoted XML attributes, Markdown fence suffixes, pending anchors, and TOML section frontmatter are parsed consistently with the shared fixtures.
+
 ## [2.1.0] — 2026-06-23
 
 ### Added

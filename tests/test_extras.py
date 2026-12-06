@@ -262,16 +262,16 @@ Do the thing."""
         fp = tmp_path / "SKILL.md"
         fp.write_text(
             """---
-name: beads
+name: task-graph
 description: >
-  Tracks complex, multi-session work using the Beads issue tracker
+  Tracks complex, multi-session work using a task graph
   and dependency graphs.
 version: "0.34.0"
-author: "Steve Yegge <https://github.com/steveyegge>"
+author: "Test Author <https://example.com>"
 license: MIT
 ---
 
-# Beads
+# Task Graph
 
 Track issues."""
         )
@@ -279,7 +279,7 @@ Track issues."""
         assert prompt.meta is not None
         assert "Tracks complex" in (prompt.meta.description or "")
         assert prompt.meta.extras is not None
-        assert prompt.meta.extras["name"] == "beads"
+        assert prompt.meta.extras["name"] == "task-graph"
         assert prompt.meta.extras["license"] == "MIT"
 
     def test_skill_with_metadata_object(self, tmp_path: Path) -> None:

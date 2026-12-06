@@ -7,6 +7,15 @@ and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-06
+
+### Fixed
+
+- Saving preserves leading blank lines in the prompt body.
+- Placeholders next to literal `{{` / `}}` braces resolve correctly.
+- Strict mode validates authored metadata before applying the filename title default.
+- Sections: nested and compact XML tags, quoted XML attributes, fence suffixes, anchor lookup, section frontmatter, and file metadata on section loads match the shared fixtures.
+
 ## [0.4.0] - 2026-03-29
 
 ### Added

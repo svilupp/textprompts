@@ -371,16 +371,16 @@ Do the thing.`,
     await writeFile(
       filePath,
       `---
-name: beads
+name: task-graph
 description: >
-  Tracks complex, multi-session work using the Beads issue tracker
+  Tracks complex, multi-session work using a task graph
   and dependency graphs.
 version: "0.34.0"
-author: "Steve Yegge <https://github.com/steveyegge>"
+author: "Test Author <https://example.com>"
 license: MIT
 ---
 
-# Beads
+# Task Graph
 
 Track issues.`,
     );
@@ -388,7 +388,7 @@ Track issues.`,
     const prompt = await loadPrompt(filePath, { metadata: MetadataMode.ALLOW });
     expect(prompt.meta?.description).toContain("Tracks complex");
     expect(prompt.meta?.description).toContain("dependency graphs");
-    expect(prompt.meta?.extras?.name).toBe("beads");
+    expect(prompt.meta?.extras?.name).toBe("task-graph");
     expect(prompt.meta?.extras?.license).toBe("MIT");
 
     await cleanup();
