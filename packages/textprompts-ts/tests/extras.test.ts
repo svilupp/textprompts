@@ -637,7 +637,7 @@ describe("extras: YAML save round-trip", () => {
     await cleanup();
   });
 
-  test("TOML save rejects mixed-type extras arrays instead of dropping them", async () => {
+  test("TOML save preserves mixed-type extras arrays", async () => {
     await setup();
     const filePath = join(tempDir, "test.txt");
     const prompt = new Prompt({
@@ -654,9 +654,9 @@ describe("extras: YAML save round-trip", () => {
       prompt: "Body.",
     });
 
-    await expect(savePrompt(filePath, prompt)).rejects.toThrow(
-      /Cannot serialize top-level extras key 'mixed'/,
-    );
+    await savePrompt(filePath, prompt);
+    const loaded = await loadPrompt(filePath, { frontmatterFormat: "toml" });
+    expect(loaded.meta.extras).toEqual({ mixed: ["alpha", 42, true], keep: ["x", "y"] });
 
     await cleanup();
   });
