@@ -178,42 +178,41 @@ response = openai.chat.completions.create(
 
 ### Function Calling (Tool Definitions)
 
-Yes, you can version control your whole tool schemas too:
+Save the following prompt as `tools/search_products.txt`. Double braces in its body render as literal JSON braces.
 
-```python
-# tools/search_products.txt
+```text
 ---
 title = "Product Search Tool"
 version = "2.1.0"
 description = "Search our product catalog"
 ---
-{
+{{
     "type": "function",
-    "function": {
+    "function": {{
         "name": "search_products",
         "description": "Search for products in our catalog",
-        "parameters": {
+        "parameters": {{
             "type": "object",
-            "properties": {
-                "query": {
+            "properties": {{
+                "query": {{
                     "type": "string",
                     "description": "Search query for products"
-                },
-                "category": {
+                }},
+                "category": {{
                     "type": "string",
                     "enum": ["electronics", "clothing", "books"],
                     "description": "Product category to search within"
-                },
-                "max_results": {
+                }},
+                "max_results": {{
                     "type": "integer",
                     "default": 10,
                     "description": "Maximum number of results to return"
-                }
-            },
+                }}
+            }},
             "required": ["query"]
-        }
-    }
-}
+        }}
+    }}
+}}
 ```
 
 ```python
@@ -222,7 +221,7 @@ from textprompts import load_prompt
 
 # Load and parse the tool definition
 tool_prompt = load_prompt("tools/search_products.txt")
-tool_schema = json.loads(tool_prompt.prompt)
+tool_schema = json.loads(tool_prompt.format())
 
 # Use with OpenAI
 response = openai.chat.completions.create(
