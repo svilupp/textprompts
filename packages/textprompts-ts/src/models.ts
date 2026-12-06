@@ -66,6 +66,14 @@ const normalizeMeta = (input: PromptMetaInput | null): PromptMeta => {
   };
 };
 
+type PathLoader = (path: string, options?: PromptLoadOptions) => Promise<Prompt>;
+let pathLoader: PathLoader | undefined;
+
+// The Node entry binds its local loader so downstream bundles keep their runtime.
+export const bindPathLoader = (loader: PathLoader): void => {
+  pathLoader = loader;
+};
+
 export class Prompt {
   readonly path: string;
   readonly meta: PromptMeta;
@@ -81,7 +89,9 @@ export class Prompt {
   }
 
   static async fromPath(path: string, options?: PromptLoadOptions): Promise<Prompt> {
-    // Dynamic import kept opaque so bundlers don't inline node:fs into core.
+    if (pathLoader) return pathLoader(path, options ?? {});
+    // Core-only callers use a package self-reference, stable after relocation.
+    // Keep it opaque so browser bundlers do not inline the Node entry.
     const mod =
       typeof __TEXTPROMPTS_NODE_ENTRY__ === "string" ? __TEXTPROMPTS_NODE_ENTRY__ : "./loaders";
     const { loadPrompt } = await import(/* @vite-ignore */ mod);

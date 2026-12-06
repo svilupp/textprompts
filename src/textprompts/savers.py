@@ -233,20 +233,7 @@ def save_prompt(
     if not isinstance(content, Prompt):
         raise TypeError(f"content must be str or Prompt, not {type(content).__name__}")
 
-    meta = content.meta or PromptMeta()
-    # Only unchanged, loader-inferred declarations are omitted. New records
-    # and edits to inferred records are authored metadata and must survive.
-    meta = meta.model_copy(
-        update={
-            "flags": {
-                name: decl
-                for name, decl in meta.flags.items()
-                if name not in content._inferred_flags
-                or decl is not content._inferred_flags[name][0]
-                or decl.model_dump() != content._inferred_flags[name][1]
-            }
-        }
-    )
+    meta = content._effective_meta()
     if format == "yaml":
         serialized = _serialize_yaml_meta(meta)
     else:
