@@ -272,29 +272,48 @@ end
 Returns (FrontmatterBlock or nothing, first_content_line)."""
 function _detect_frontmatter(lines::Vector{<:AbstractString})
     nlines = length(lines)
-    if nlines == 0 || strip(lines[1]) != "---"
+    if nlines == 0 || !(strip(lines[1]) in ("---", "+++"))
         return (nothing, 1)
     end
 
-    # Find closing delimiter
+    # Section indexing accepts both delimiters independently of prompt loading.
+    delimiter = strip(lines[1])
     for i in 2:nlines
-        if strip(lines[i]) == "---"
+        if strip(lines[i]) == delimiter
             raw = join(lines[2:i-1], "\n")
-            # Detect format: try to find key: value pattern (YAML) vs key = "value" (TOML)
-            fmt = occursin(r"^\s*\w+\s*=", raw) ? "toml" : "yaml"
-            # Extract title
-            title = ""
-            for line in lines[2:i-1]
-                # YAML: title: value
-                tm = match(r"^title\s*[:=]\s*[\"']?([^\"'\n]*)[\"']?\s*$", line)
-                if !isnothing(tm)
-                    title = strip(tm[1])
-                    break
+            normalized = replace(raw, "\r\n" => "\n")
+            normalized = endswith(normalized, "\r") ? chop(normalized) : normalized
+            fmt = "toml"
+            data = try
+                TOML.parse(normalized)
+            catch
+                fmt = delimiter == "+++" ? "toml" : "yaml"
+                try
+                    fmt == "yaml" ? YAML.load(normalized) : nothing
+                catch
+                    nothing
                 end
             end
-            fm = FrontmatterBlock(raw, fmt, title, 1, i)
-            # Content starts after frontmatter
-            return (fm, i + 1)
+            title = ""
+            if data isa AbstractDict
+                for key in ("title", "name")
+                    value = get(data, key, nothing)
+                    if value isa AbstractString && !isempty(value)
+                        title = String(value)
+                        break
+                    end
+                end
+            else
+                # Preserve the non-throwing, best-effort malformed-header summary.
+                for line in lines[2:i-1]
+                    tm = match(r"^\s*(?:title|name)\s*[:=]\s*[\"']?([^\"'\n]*)[\"']?\s*$", line)
+                    if !isnothing(tm)
+                        title = strip(tm[1])
+                        break
+                    end
+                end
+            end
+            return (FrontmatterBlock(raw, fmt, title, 1, i), i + 1)
         end
     end
     return (nothing, 1)

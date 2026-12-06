@@ -151,6 +151,20 @@ defmodule TextPrompts.SaverTest do
   end
 
   describe "recursive YAML extras" do
+    test "YAML quotes control bytes in nested strings", %{tmp_dir: dir} do
+      path = tmp_path(dir, ".yaml")
+      value = <<"a", 8, 12, 127, 0x85::utf8, 0x2028::utf8, "b">>
+
+      prompt = %Prompt{
+        path: path,
+        prompt: "Body",
+        meta: %PromptMeta{extras: %{"labels" => [value]}}
+      }
+
+      assert :ok = Saver.save(path, prompt, format: :yaml)
+      assert Loader.load!(path).meta.extras == prompt.meta.extras
+    end
+
     test "quoted root keys survive load, save and reload", %{tmp_dir: dir} do
       path = tmp_path(dir, ".yaml")
 

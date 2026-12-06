@@ -32,3 +32,17 @@ for (const format of ["toml", "yaml"] as const) {
     }
   });
 }
+
+test("TOML control characters survive saving and locked-format loading", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "textprompts-controls-"));
+  try {
+    const controls = "\u0000\b\t\n\f\r\u000b\u001f\u007f";
+    const prompt = Prompt.fromString('---\nlabel = "\\u0000\\b\\t\\n\\f\\r\\u000b\\u001f\\u007f"\n---\nBody');
+    const path = join(dir, "saved.toml");
+    await savePrompt(path, prompt, { format: "toml" });
+    const loaded = await loadPrompt(path, { frontmatterFormat: "toml" });
+    expect(loaded.meta.extras.label).toBe(controls);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

@@ -11,8 +11,8 @@ TextPrompts solves the common problem of managing prompts in AI applications. In
 - **Zero runtime dependencies** (except Pydantic v2)
 - **Simple TOML frontmatter** with `---` delimiters
 - **PromptString** class prevents format() errors
-- **Recursive directory loading** with glob patterns
-- **Performance safeguards** with configurable limits
+- **Single-file loading** with `load_prompt(path)`
+- **Command-line inspection** of the prompt body or metadata JSON
 - **Comprehensive error handling**
 - **Full type hints** and IDE support
 

@@ -9,6 +9,7 @@ the loader routes those to ``meta.flags`` / ``meta.variables`` already.
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 from typing import Any, Literal, Union
@@ -23,21 +24,9 @@ from .models import FlagDecl, Prompt, PromptMeta, VariableDecl
 # ---------------------------------------------------------------------------
 
 
-def _escape_toml(value: str) -> str:
-    """Escape a string for TOML output (for use inside double quotes)."""
-    if not value:
-        return ""
-    return (
-        value.replace("\\", "\\\\")
-        .replace('"', '\\"')
-        .replace("\n", "\\n")
-        .replace("\r", "\\r")
-        .replace("\t", "\\t")
-    )
-
-
 def _toml_string(value: Union[str, None]) -> str:
-    return f'"{_escape_toml(value or "")}"'
+    # JSON basic-string escapes are also valid TOML. TOML also forbids raw DEL.
+    return json.dumps(value or "", ensure_ascii=False).replace("\x7f", "\\u007f")
 
 
 def _toml_key(key: str) -> str:

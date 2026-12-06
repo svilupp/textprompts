@@ -12,3 +12,8 @@ export { loadPrompt, loadSection } from "./loaders";
 export { parseFile } from "./parser";
 export type { FrontMatterFormat } from "./savers";
 export { savePrompt } from "./savers";
+
+// Bind the Node loader to this runtime, including when a consumer bundles it.
+import { loadPrompt } from "./loaders";
+import { bindPathLoader } from "./models";
+bindPathLoader(loadPrompt);

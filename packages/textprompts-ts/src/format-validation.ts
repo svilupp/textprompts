@@ -285,12 +285,15 @@ const checkFlagValue = (
       { code: "E_WRONG_FLAG_TYPE" },
     );
   }
-  const cases = refs.switches.get(name);
-  if (cases !== undefined && !cases.has(value) && !refs.switchesWithElse.has(name)) {
-    throw new FormatError(
-      `Flag '${name}' got value '${value}', expected one of [${[...cases].join(", ")}] (no '{else}' branch in '{switch ${name}}')`,
-      { code: "E_INVALID_FLAG_VALUE" },
-    );
+  for (const node of refs.switchNodes) {
+    if (node.flag !== name || node.elseBody !== undefined) continue;
+    const cases = node.cases.map((branch) => branch.value);
+    if (!cases.includes(value)) {
+      throw new FormatError(
+        `Flag '${name}' got value '${value}', expected one of [${cases.join(", ")}] (no '{else}' branch in '{switch ${name}}')`,
+        { code: "E_INVALID_FLAG_VALUE" },
+      );
+    }
   }
 };
 

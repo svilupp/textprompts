@@ -9,25 +9,37 @@ import { Prompt, type PromptMeta } from "./models";
 
 export type FrontMatterFormat = "toml" | "yaml";
 
-const escapeTomlString = (value: string): string =>
-  value.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, "\\n").replace(/\r/g, "\\r");
-
+// TOML basic strings accept JSON escapes and also require DEL to be escaped.
 const tomlString = (value: string | null | undefined): string =>
-  `"${escapeTomlString(value ?? "")}"`;
+  JSON.stringify(value ?? "").replaceAll("\u007f", "\\u007f");
 
 const tomlKey = (key: string): string => (/^[A-Za-z0-9_-]+$/.test(key) ? key : tomlString(key));
+
+const tomlNumber = (value: number | bigint): string => {
+  if (typeof value === "bigint") return String(value);
+  if (Number.isNaN(value)) return "nan";
+  if (value === Infinity) return "+inf";
+  if (value === -Infinity) return "-inf";
+  if (Object.is(value, -0)) return "-0.0";
+  const literal = String(value);
+  // Unsafe integral numbers came from floating-point TOML, not exact integers.
+  // Keep a float marker so the parser does not reload them as bigint.
+  return Number.isInteger(value) && !Number.isSafeInteger(value) && !/[.eE]/.test(literal)
+    ? `${literal}.0`
+    : literal;
+};
 
 const tomlValue = (value: unknown): string | null => {
   if (value == null) return null;
   if (typeof value === "string") return tomlString(value);
   if (typeof value === "boolean") return String(value);
-  if (typeof value === "number" || typeof value === "bigint") return String(value);
+  if (typeof value === "number" || typeof value === "bigint") return tomlNumber(value);
   if (Array.isArray(value)) {
     if (value.every((v) => typeof v === "string")) {
       return `[${value.map((v) => tomlString(v as string)).join(", ")}]`;
     }
     if (value.every((v) => typeof v === "number" || typeof v === "bigint")) {
-      return `[${(value as number[]).map(String).join(", ")}]`;
+      return `[${(value as (number | bigint)[]).map(tomlNumber).join(", ")}]`;
     }
     if (value.every((v) => typeof v === "boolean")) {
       return `[${(value as boolean[]).map(String).join(", ")}]`;

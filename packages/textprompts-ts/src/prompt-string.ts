@@ -1,3 +1,4 @@
+import { shareRuntime } from "./shared-runtime";
 /**
  * Internal `PromptString` wrapper (v2 — SPEC §6, Phase 4).
  *
@@ -22,7 +23,7 @@ import { prepareSource } from "./source";
 
 const EMPTY_META: PromptMeta = { extras: {}, flags: {}, variables: {} };
 
-export class PromptString {
+class PromptString {
   readonly source: string;
   readonly meta: PromptMeta;
   private readonly ast: Node[];
@@ -82,3 +83,7 @@ export class PromptString {
     return this.source;
   }
 }
+
+const SharedPromptString = shareRuntime("PromptString", () => PromptString);
+type SharedPromptString = PromptString;
+export { SharedPromptString as PromptString };

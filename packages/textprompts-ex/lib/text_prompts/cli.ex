@@ -36,6 +36,7 @@ defmodule TextPrompts.CLI do
   """
   @spec main([String.t()], opts()) :: any()
   def main(argv, opts \\ []) do
+    {:ok, _apps} = Application.ensure_all_started(:telemetry)
     io = Keyword.get(opts, :io, :stdio)
     err_io = Keyword.get(opts, :err_io, :stderr)
     exit_fun = Keyword.get(opts, :exit_fun, &System.halt/1)

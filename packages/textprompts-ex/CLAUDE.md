@@ -76,4 +76,4 @@ packages/textprompts-ex/
 Shared with the other ports. Do not duplicate.
 
 - Section parser parity: `../../testdata/sections/cases.json`
-- Cross-port scope: `../../docs/elixir-port-scope.md`
+- [Cross-language compatibility and shared fixtures](README.md#cross-language-compatibility)

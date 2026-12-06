@@ -1,4 +1,5 @@
 import { parseToml } from "./toml";
+import { parseYaml } from "./yaml";
 
 const SECTION_KIND_PREAMBLE = "preamble";
 const SECTION_KIND_MARKDOWN = "markdown";
@@ -474,7 +475,7 @@ const detectFrontmatter = (lines: string[], result: ParseResult): number => {
       const raw = lines.slice(1, idx).join("\n");
       if (delimiter === "---") {
         try {
-          parseToml(raw);
+          parseToml(raw.replace(/\r\n/g, "\n").replace(/\r$/, ""));
           format = "toml";
         } catch {
           format = "yaml";
@@ -494,6 +495,17 @@ const detectFrontmatter = (lines: string[], result: ParseResult): number => {
 };
 
 const extractFrontmatterTitle = (raw: string, format: FrontmatterBlock["format"]): string => {
+  const normalized = raw.replace(/\r\n/g, "\n").replace(/\r$/, "");
+  try {
+    const data = format === "toml" ? parseToml(normalized) : parseYaml(normalized);
+    for (const key of ["title", "name"]) {
+      const value = data[key];
+      if (typeof value === "string" && value) return value;
+    }
+    return "";
+  } catch {
+    // Retain the best-effort summary for malformed section headers.
+  }
   for (const line of raw.split("\n")) {
     const stripped = line.trim();
     for (const key of ["title", "name"]) {
