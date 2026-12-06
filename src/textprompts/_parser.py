@@ -301,8 +301,8 @@ def parse_file(
             name: (decl, decl.model_dump()) for name, decl in implicit_flags.items()
         }
         prompt.prompt._validation_meta = validation_meta
-        prompt.prompt._live_meta = prompt.meta
-        prompt.prompt._inferred_flags = prompt._inferred_flags
+        prompt._metadata_mode = metadata_mode
+        prompt._bind_body()
         return prompt
 
     # STRICT / ALLOW modes: try to parse front matter.
@@ -428,8 +428,8 @@ def parse_file(
         name: (decl, decl.model_dump()) for name, decl in implicit_flags.items()
     }
     prompt.prompt._validation_meta = validation_meta
-    prompt.prompt._live_meta = prompt.meta
-    prompt.prompt._inferred_flags = prompt._inferred_flags
+    prompt._metadata_mode = metadata_mode
+    prompt._bind_body()
     return prompt
 
 
@@ -525,8 +525,8 @@ def parse_string(
             name: (decl, decl.model_dump()) for name, decl in implicit_flags.items()
         }
         prompt.prompt._validation_meta = validation_meta
-        prompt.prompt._live_meta = prompt.meta
-        prompt.prompt._inferred_flags = prompt._inferred_flags
+        prompt._metadata_mode = metadata_mode
+        prompt._bind_body()
         return prompt
 
     # STRICT / ALLOW
@@ -631,6 +631,6 @@ def parse_string(
         name: (decl, decl.model_dump()) for name, decl in implicit_flags.items()
     }
     prompt.prompt._validation_meta = validation_meta
-    prompt.prompt._live_meta = prompt.meta
-    prompt.prompt._inferred_flags = prompt._inferred_flags
+    prompt._metadata_mode = metadata_mode
+    prompt._bind_body()
     return prompt
