@@ -11,12 +11,18 @@ const { Prompt: CjsCorePrompt } = require("textprompts/core");
 const foreignRecord = runInNewContext('JSON.parse(\'{"toString":"data"}\')');
 const localRecord = JSON.parse('{"toString":0,"valueOf":null}');
 const promptBody = "{record}|{array}";
+const array = Object.assign([null, [localRecord], []], { map: "ordinary data" });
+const hookedArray = Object.assign([1, 2], { join: () => "array hook" });
 for (const Prompt of [EsmPrompt, EsmCorePrompt, CjsPrompt, CjsCorePrompt]) {
   const prompt = Prompt.fromString(promptBody);
   for (const target of [prompt, prompt.prompt]) {
     assert.equal(
-      target.format({ record: foreignRecord, array: [null, [localRecord], []] }),
+      target.format({ record: foreignRecord, array }),
       "[object Object]|,[object Object],",
+    );
+    assert.equal(
+      target.format({ record: { toString: () => "object hook" }, array: hookedArray }),
+      "object hook|array hook",
     );
   }
 }

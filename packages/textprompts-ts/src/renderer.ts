@@ -44,19 +44,42 @@ const isRecord = (value: object): boolean => {
   );
 };
 
+const isBuiltinMethod = (value: unknown, builtin: () => unknown): boolean =>
+  value === builtin ||
+  (typeof value === "function" &&
+    Function.prototype.toString.call(value) === Function.prototype.toString.call(builtin));
+
 const stringifyValue = (value: unknown, ancestors?: Set<unknown>): string => {
+  if (value === null || typeof value !== "object" || Symbol.toPrimitive in value) {
+    return String(value);
+  }
   if (Array.isArray(value)) {
+    if (
+      !isBuiltinMethod(value.toString, Array.prototype.toString) ||
+      !isBuiltinMethod(value.join, Array.prototype.join)
+    ) {
+      return String(value);
+    }
     const seen = ancestors ?? new Set<unknown>();
     // Native array stringification treats a recursive occurrence as empty.
     if (seen.has(value)) return "";
     seen.add(value);
-    const rendered = value
-      .map((item) => (item == null ? "" : stringifyValue(item, seen)))
-      .join(",");
+    let rendered = "";
+    const length = value.length;
+    for (let index = 0; index < length; index += 1) {
+      if (index > 0) rendered += ",";
+      const item: unknown = value[index];
+      if (item != null) rendered += stringifyValue(item, seen);
+    }
     seen.delete(value);
     return rendered;
   }
-  if (value !== null && typeof value === "object" && isRecord(value)) {
+  if (
+    isRecord(value) &&
+    typeof value.toString !== "function" &&
+    (typeof value.valueOf !== "function" ||
+      isBuiltinMethod(value.valueOf, Object.prototype.valueOf))
+  ) {
     return "[object Object]";
   }
   return String(value);
