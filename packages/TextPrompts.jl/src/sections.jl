@@ -436,6 +436,9 @@ function parse_sections(text::Union{AbstractString, Vector{UInt8}})::ParseResult
     # Step 1: Detect frontmatter
     fm, content_start = _detect_frontmatter(lines)
 
+    # Keep frontmatter.raw verbatim, but count and extract body lines as LF.
+    lines = [endswith(line, "\r") ? chop(line) : line for line in lines]
+
     # Step 2: Pre-scan for XML open/close pairs
     xml_pairs, xml_opens = _prescan_xml(lines, content_start)
 
@@ -578,7 +581,7 @@ function parse_sections(text::Union{AbstractString, Vector{UInt8}})::ParseResult
 
             if tag_lower != "a"
                 attrs_str = open_m[2]
-                is_self_closing = endswith(strip(attrs_str), "/") || occursin("/>", open_m.match)
+                is_self_closing = endswith(rstrip(attrs_str), "/")
 
                 if !is_self_closing && line_num in matched_opens
                     close_line = xml_pairs[line_num]
@@ -973,7 +976,7 @@ Returns `nothing` if the section is not found.
 function get_section_text(text::Union{AbstractString, Vector{UInt8}}, anchor_id::AbstractString)::Union{String, Nothing}
     source = _coerce_text(text)
     result = parse_sections(source)
-    lines = split(source, "\n")
+    lines = split(replace(source, "\r\n" => "\n"), "\n")
 
     normalized = normalize_anchor_id(anchor_id)
 

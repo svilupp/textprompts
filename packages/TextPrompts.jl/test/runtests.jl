@@ -811,6 +811,22 @@ const FIXTURES_DIR = joinpath(@__DIR__, "fixtures")
                 end
             end
 
+            @testset "quoted root YAML keys remain data" begin
+                path = joinpath(tmpdir, "quoted-keys.yaml")
+                write(path, """---
+                    title: "Original"
+                    "# labels": "keep"
+                    "group: name": "kept too"
+                    "": "empty key"
+                    owner: {"# labels": "nested"}
+                    ---
+                    Body""")
+                original = load_prompt(path; meta=:allow)
+                @test original.meta.extras["# labels"] == "keep"
+                save_prompt(path, original; format=:yaml)
+                @test load_prompt(path; meta=:allow).meta.extras == original.meta.extras
+            end
+
             @testset "YAML collections remain structural" begin
                 extras = Dict{String,Any}(
                     "tags" => ["a", "b"],
@@ -1011,6 +1027,25 @@ end
     end
 end
 
+@testset "Section LF/CRLF byte and extraction parity" begin
+    source = "# Café\n你好\n\n## Léon\nOK\n"
+    bytes = collect(codeunits(replace(source, "\n" => "\r\n")))
+    original = copy(bytes)
+    result = parse_sections(bytes)
+    @test result.total_chars == 28
+    @test [s.char_count for s in result.sections] == [20, 3]
+    @test get_section_text(bytes, "caf") == "你好\n\n## Léon\nOK"
+    @test get_section_text(bytes, "l_on") == "OK"
+    @test bytes == original
+
+    xml = "preamble\n<outer id=\"outer\">début\n<inner id=\"inner\">你好</inner>\nfin\n</outer>\n"
+    crlf = replace(xml, "\n" => "\r\n")
+    @test get_section_text(crlf, "outer") == get_section_text(xml, "outer")
+    @test get_section_text(crlf, "inner") == "你好"
+
+    header = "---\r\ntitle = \"Public\"\r\n---\r\n# Visible\r\nbody\r\n"
+    @test parse_sections(header).frontmatter.raw == "title = \"Public\"\r"
+end
 
 @testset "Quoted greater-than signs in XML attributes" begin
     body = "café\nlast"
