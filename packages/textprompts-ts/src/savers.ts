@@ -3,7 +3,7 @@ import { writeFile } from "node:fs/promises";
 import YAML from "yaml";
 
 import { TextPromptsError } from "./errors";
-import { isAuthoredFlag } from "./flag-provenance";
+import { effectiveMeta } from "./flag-provenance";
 import type { FlagDecl, VarDecl } from "./frontmatter-schema";
 import { Prompt, type PromptMeta } from "./models";
 
@@ -228,17 +228,13 @@ export const savePrompt = async (
     throw new TypeError(`content must be string or Prompt, received ${typeof content}`);
   }
 
-  const meta: PromptMeta = content.meta ?? { extras: {}, flags: {}, variables: {} };
+  const meta = effectiveMeta(content);
 
   // For YAML we need a meta with at least title/description/version represented
   // even if null, because parseString expects them as strings on round-trip
   // when no override is given. The existing behavior emits empty strings.
   const normalized: PromptMeta = {
     ...meta,
-    // Omit unchanged inferred entries, retaining new records and user edits.
-    flags: Object.fromEntries(
-      Object.entries(meta.flags).filter(([name, decl]) => isAuthoredFlag(content, name, decl)),
-    ),
     title: meta.title ?? "",
     description: meta.description ?? "",
     version: meta.version ?? "",

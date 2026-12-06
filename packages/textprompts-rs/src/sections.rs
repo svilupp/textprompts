@@ -3,6 +3,7 @@
 //! Line numbers are one based. Character counts follow the shared textprompts
 //! convention: UTF-8 bytes with CRLF line endings counted as a single newline.
 
+use crate::{MetaValue, metadata};
 use indexmap::IndexMap;
 use regex::Regex;
 use serde::{Serialize, Serializer};
@@ -676,37 +677,36 @@ pub fn render_toc(document: &SectionDocument<'_>, path: &str) -> String {
 }
 
 fn detect_frontmatter(lines: &Lines<'_>) -> Option<FrontmatterBlock> {
-    let (delimiter, format) = match lines.line(1).trim() {
-        "---" => ("---", "yaml"),
-        "+++" => ("+++", "toml"),
+    let delimiter = match lines.line(1).trim() {
+        "---" => "---",
+        "+++" => "+++",
         _ => return None,
     };
     for idx in 1..lines.len() {
         if lines.line(idx + 1).trim() == delimiter {
             // Preserve frontmatter raw text exactly, including any CR characters.
             let raw = lines.raw[1..idx].join("\n");
-            let format = if delimiter == "---" && raw.parse::<toml::Table>().is_ok() {
-                "toml"
-            } else {
-                format
+            let normalized = lines.raw[1..idx]
+                .iter()
+                .map(|line| line.strip_suffix('\r').unwrap_or(line))
+                .collect::<Vec<_>>()
+                .join("\n");
+            let (format, parsed) = match metadata::parse_toml(&normalized) {
+                Ok(table) => ("toml", Ok(table)),
+                Err(error) if delimiter == "+++" => ("toml", Err(error)),
+                Err(_) => ("yaml", metadata::parse_yaml(&normalized)),
             };
-            let mut title = String::new();
-            'title: for line in raw.split('\n') {
-                let line = line.trim();
-                for key in ["title", "name"] {
-                    let prefixes = if format == "yaml" {
-                        vec![format!("{key}:")]
-                    } else {
-                        vec![format!("{key} ="), format!("{key}=")]
-                    };
-                    for prefix in prefixes {
-                        if let Some(value) = line.strip_prefix(&prefix) {
-                            title = value.trim().trim_matches(['\"', '\'']).to_owned();
-                            break 'title;
-                        }
-                    }
-                }
-            }
+            let title = match parsed {
+                Ok(MetaValue::Table(fields)) => ["title", "name"]
+                    .iter()
+                    .find_map(|key| match fields.get(*key) {
+                        Some(MetaValue::String(value)) if !value.is_empty() => Some(value.clone()),
+                        _ => None,
+                    })
+                    .unwrap_or_default(),
+                Ok(_) => String::new(),
+                Err(_) => malformed_frontmatter_title(&normalized, format),
+            };
             return Some(FrontmatterBlock {
                 raw,
                 format: format.to_owned(),
@@ -717,6 +717,21 @@ fn detect_frontmatter(lines: &Lines<'_>) -> Option<FrontmatterBlock> {
         }
     }
     None
+}
+
+fn malformed_frontmatter_title(raw: &str, format: &str) -> String {
+    for line in raw.lines().map(str::trim) {
+        for key in ["title", "name"] {
+            let Some(value) = line.strip_prefix(key) else {
+                continue;
+            };
+            let separator = if format == "yaml" { ':' } else { '=' };
+            if let Some(value) = value.trim_start().strip_prefix(separator) {
+                return value.trim().trim_matches(['"', '\'']).to_owned();
+            }
+        }
+    }
+    String::new()
 }
 
 fn parse_heading(line: &str) -> Option<(usize, String, Option<String>)> {
@@ -1290,6 +1305,20 @@ mod tests {
             ("title: Example", "yaml", "Example"),
             ("title: \"Example = value\"", "yaml", "Example = value"),
             ("title = \"broken", "yaml", ""),
+            (
+                "# comment\n\"title\" = \"Public\" # trailing",
+                "toml",
+                "Public",
+            ),
+            (
+                "name='Public'\n[settings]\ntitle='Internal'",
+                "toml",
+                "Public",
+            ),
+            ("[settings]\ntitle='Internal'", "toml", ""),
+            ("title: >-\n  Public\n  record", "yaml", "Public record"),
+            ("name: Fallback\ntitle: Public", "yaml", "Public"),
+            ("settings:\n  title: Internal", "yaml", ""),
             ("", "toml", ""),
         ] {
             let source = format!("---\n{raw}\n---\n# Body\nText");
@@ -1303,11 +1332,26 @@ mod tests {
         }
         let source = "---\r\ntitle='Café'\r\n---\r\n# Body\r\nText";
         let doc = parse_sections(source);
-        // Detection parses the preserved raw payload, matching the other ports:
-        // its terminal CR is not a TOML newline, so this payload falls back to YAML.
-        assert_eq!(doc.frontmatter().unwrap().format, "yaml");
+        assert_eq!(doc.frontmatter().unwrap().format, "toml");
         assert_eq!(doc.frontmatter().unwrap().raw, "title='Café'\r");
-        assert_eq!(doc.frontmatter().unwrap().title, "");
+        assert_eq!(doc.frontmatter().unwrap().title, "Café");
+    }
+
+    #[test]
+    fn section_title_retains_plus_delimiter_and_malformed_fallback() {
+        for (source, expected) in [
+            (
+                "+++\r\n\"name\" = 'Public' # comment\r\n+++\r\n# Body",
+                "Public",
+            ),
+            ("+++\ntitle = 'Public'\nbroken = [\n+++\n# Body", "Public"),
+        ] {
+            let doc = parse_sections(source);
+            let metadata = doc.frontmatter().unwrap();
+            assert_eq!(metadata.format, "toml");
+            assert_eq!(metadata.title, expected);
+            assert!(doc.anchors().contains_key("body"));
+        }
     }
 
     #[test]

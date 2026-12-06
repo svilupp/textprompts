@@ -263,12 +263,7 @@ fn edited_inferred_roundtrip(
         for (request, response) in writes.iter().zip(responses) {
             assert_eq!(response["save"], json!({"ok":true}), "{writer}: {response}");
             assert_eq!(response["view"]["meta"], authored_view["meta"]);
-            // Editing the introspection record does not rewrite the compiled
-            // validation snapshot. Saving and reopening makes it authored.
-            assert_eq!(
-                response["view"]["outcomes"][1],
-                json!(["ok", "Hello Ada: other\n"])
-            );
+            assert_eq!(response["view"], authored_view, "{writer} edited live");
             assert_eq!(
                 response["reopened"], authored_view,
                 "{writer} edited reopen"
