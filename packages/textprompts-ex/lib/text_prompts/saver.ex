@@ -265,7 +265,7 @@ defmodule TextPrompts.Saver do
   defp toml_value(false), do: "false"
   defp toml_value(value) when is_integer(value), do: Integer.to_string(value)
   defp toml_value(value) when is_float(value), do: Float.to_string(value)
-  defp toml_value(value) when is_binary(value), do: "\"#{escape_toml(value)}\""
+  defp toml_value(value) when is_binary(value), do: "\"#{escape_quoted(value)}\""
   defp toml_value(%Date{} = date), do: "\"#{Date.to_iso8601(date)}\""
   defp toml_value(%DateTime{} = dt), do: "\"#{DateTime.to_iso8601(dt)}\""
 
@@ -287,21 +287,22 @@ defmodule TextPrompts.Saver do
       reason: "unsupported TOML metadata value: #{inspect(value)}"
   end
 
-  defp escape_toml(text) do
-    text |> String.to_charlist() |> Enum.map_join(&escape_toml_char/1)
+  defp escape_quoted(text) do
+    text |> String.to_charlist() |> Enum.map_join(&escape_quoted_char/1)
   end
 
-  defp escape_toml_char(?\\), do: "\\\\"
-  defp escape_toml_char(?\"), do: "\\\""
-  defp escape_toml_char(?\n), do: "\\n"
-  defp escape_toml_char(?\r), do: "\\r"
-  defp escape_toml_char(?\t), do: "\\t"
+  defp escape_quoted_char(?\\), do: "\\\\"
+  defp escape_quoted_char(?\"), do: "\\\""
+  defp escape_quoted_char(?\n), do: "\\n"
+  defp escape_quoted_char(?\r), do: "\\r"
+  defp escape_quoted_char(?\t), do: "\\t"
 
-  defp escape_toml_char(char) when char < 0x20 or char == 0x7F do
+  defp escape_quoted_char(char)
+       when char < 0x20 or char in 0x7F..0x9F or char in [0x2028, 0x2029, 0xFFFE, 0xFFFF] do
     "\\u" <> (char |> Integer.to_string(16) |> String.pad_leading(4, "0"))
   end
 
-  defp escape_toml_char(char), do: <<char::utf8>>
+  defp escape_quoted_char(char), do: <<char::utf8>>
 
   # ---------------------------------------------------------------------------
   # YAML emitter
@@ -346,17 +347,5 @@ defmodule TextPrompts.Saver do
       reason: "unsupported YAML metadata value: #{inspect(value)}"
   end
 
-  # Always emit YAML strings as double-quoted to keep the emitter
-  # bullet-proof for the bounded metadata shape.
-  defp quote_yaml_string(text) do
-    escaped =
-      text
-      |> String.replace("\\", "\\\\")
-      |> String.replace("\"", "\\\"")
-      |> String.replace("\n", "\\n")
-      |> String.replace("\r", "\\r")
-      |> String.replace("\t", "\\t")
-
-    "\"#{escaped}\""
-  end
+  defp quote_yaml_string(text), do: ~s("#{escape_quoted(text)}")
 end

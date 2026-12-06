@@ -9,11 +9,9 @@ import { Prompt, type PromptMeta } from "./models";
 
 export type FrontMatterFormat = "toml" | "yaml";
 
-const escapeTomlString = (value: string): string =>
-  value.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, "\\n").replace(/\r/g, "\\r");
-
+// TOML basic strings accept JSON escapes and also require DEL to be escaped.
 const tomlString = (value: string | null | undefined): string =>
-  `"${escapeTomlString(value ?? "")}"`;
+  JSON.stringify(value ?? "").replaceAll("\u007f", "\\u007f");
 
 const tomlKey = (key: string): string => (/^[A-Za-z0-9_-]+$/.test(key) ? key : tomlString(key));
 
