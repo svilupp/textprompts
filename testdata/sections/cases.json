@@ -1460,6 +1460,486 @@
     }
   },
   {
+    "name": "fence-`-indent-flush",
+    "document": "```xml\n# Hidden\n<sample id=\"hidden_xml\">example</sample>\n```\n# Visible\nkept",
+    "expected": {
+      "sections": [
+        {
+          "kind": "preamble",
+          "tagName": "",
+          "heading": "",
+          "anchorId": "",
+          "level": 0,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 60,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 75
+    }
+  },
+  {
+    "name": "fence-`-indent-one",
+    "document": " ```xml\n# Hidden\n<sample id=\"hidden_xml\">example</sample>\n ```\n# Visible\nkept",
+    "expected": {
+      "sections": [
+        {
+          "kind": "preamble",
+          "tagName": "",
+          "heading": "",
+          "anchorId": "",
+          "level": 0,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 62,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 77
+    }
+  },
+  {
+    "name": "fence-`-indent-two",
+    "document": "  ```xml\n# Hidden\n<sample id=\"hidden_xml\">example</sample>\n  ```\n# Visible\nkept",
+    "expected": {
+      "sections": [
+        {
+          "kind": "preamble",
+          "tagName": "",
+          "heading": "",
+          "anchorId": "",
+          "level": 0,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 64,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 79
+    }
+  },
+  {
+    "name": "fence-`-indent-three",
+    "document": "   ```xml\n# Hidden\n<sample id=\"hidden_xml\">example</sample>\n   ```\n# Visible\nkept",
+    "expected": {
+      "sections": [
+        {
+          "kind": "preamble",
+          "tagName": "",
+          "heading": "",
+          "anchorId": "",
+          "level": 0,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 66,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 81
+    }
+  },
+  {
+    "name": "fence-`-indent-four",
+    "document": "    ```xml\n# Hidden\n<sample id=\"hidden_xml\">example</sample>\n    ```\n# Visible\nkept",
+    "expected": {
+      "sections": [
+        {
+          "kind": "preamble",
+          "tagName": "",
+          "heading": "",
+          "anchorId": "",
+          "level": 0,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 68,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 83
+    }
+  },
+  {
+    "name": "fence-`-indent-tab",
+    "document": "\t```xml\n# Hidden\n<sample id=\"hidden_xml\">example</sample>\n\t```\n# Visible\nkept",
+    "expected": {
+      "sections": [
+        {
+          "kind": "preamble",
+          "tagName": "",
+          "heading": "",
+          "anchorId": "",
+          "level": 0,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 62,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 77
+    }
+  },
+  {
+    "name": "fence-~-indent-flush",
+    "document": "~~~xml\n# Hidden\n<sample id=\"hidden_xml\">example</sample>\n~~~\n# Visible\nkept",
+    "expected": {
+      "sections": [
+        {
+          "kind": "preamble",
+          "tagName": "",
+          "heading": "",
+          "anchorId": "",
+          "level": 0,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 60,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 75
+    }
+  },
+  {
+    "name": "fence-~-indent-one",
+    "document": " ~~~xml\n# Hidden\n<sample id=\"hidden_xml\">example</sample>\n ~~~\n# Visible\nkept",
+    "expected": {
+      "sections": [
+        {
+          "kind": "preamble",
+          "tagName": "",
+          "heading": "",
+          "anchorId": "",
+          "level": 0,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 62,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 77
+    }
+  },
+  {
+    "name": "fence-~-indent-two",
+    "document": "  ~~~xml\n# Hidden\n<sample id=\"hidden_xml\">example</sample>\n  ~~~\n# Visible\nkept",
+    "expected": {
+      "sections": [
+        {
+          "kind": "preamble",
+          "tagName": "",
+          "heading": "",
+          "anchorId": "",
+          "level": 0,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 64,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 79
+    }
+  },
+  {
+    "name": "fence-~-indent-three",
+    "document": "   ~~~xml\n# Hidden\n<sample id=\"hidden_xml\">example</sample>\n   ~~~\n# Visible\nkept",
+    "expected": {
+      "sections": [
+        {
+          "kind": "preamble",
+          "tagName": "",
+          "heading": "",
+          "anchorId": "",
+          "level": 0,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 66,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 81
+    }
+  },
+  {
+    "name": "fence-~-indent-four",
+    "document": "    ~~~xml\n# Hidden\n<sample id=\"hidden_xml\">example</sample>\n    ~~~\n# Visible\nkept",
+    "expected": {
+      "sections": [
+        {
+          "kind": "preamble",
+          "tagName": "",
+          "heading": "",
+          "anchorId": "",
+          "level": 0,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 68,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 83
+    }
+  },
+  {
+    "name": "fence-~-indent-tab",
+    "document": "\t~~~xml\n# Hidden\n<sample id=\"hidden_xml\">example</sample>\n\t~~~\n# Visible\nkept",
+    "expected": {
+      "sections": [
+        {
+          "kind": "preamble",
+          "tagName": "",
+          "heading": "",
+          "anchorId": "",
+          "level": 0,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 62,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 77
+    }
+  },
+  {
     "name": "line-endings-markdown-lf",
     "document": "# Café\n你好\n\n## Léon\nOK\n",
     "expected": {
