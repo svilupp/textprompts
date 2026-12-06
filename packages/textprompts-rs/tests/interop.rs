@@ -152,8 +152,6 @@ fn source(declared: bool, fallback: bool, nested: bool) -> String {
     let top = if nested {
         "\"team.name\" = { nested = [1, 'two', true, { \"x.y\" = ['three', 4] }] }\n"
     } else {
-        // The TS TOML writer supports homogeneous arrays and scalars. Its
-        // unsupported nested-object writes are pinned separately below.
         "\"team.name\" = [1, 2]\n"
     };
     let audit = if nested {
@@ -326,16 +324,8 @@ fn reference_writers_and_readers_preserve_metadata_and_rendering() {
     let mut reference_writes = 0;
     for writer in ["python", "typescript"] {
         reference_writes += roundtrip(writer, &portable, dir, &mut verification, &mut expected);
+        reference_writes += roundtrip(writer, &nested, dir, &mut verification, &mut expected);
     }
-    reference_writes += roundtrip("python", &nested, dir, &mut verification, &mut expected);
-    // YAML is a supported TS output for these nested and heterogeneous values.
-    reference_writes += roundtrip(
-        "typescript",
-        &nested[1..],
-        dir,
-        &mut verification,
-        &mut expected,
-    );
     reference_writes += edited_inferred_roundtrip(dir, &mut verification, &mut expected);
 
     let rich = Prompt::from_path(&rich_path).unwrap();
@@ -347,6 +337,10 @@ fn reference_writers_and_readers_preserve_metadata_and_rendering() {
     assert_eq!(
         rich_view["meta"]["flags"]["tier"]["extras"]["audit"]["values"],
         json!([1,"two",{"a.b":false}])
+    );
+    assert_eq!(
+        rich_view["meta"]["variables"]["person"]["extras"]["context"],
+        json!({"labels":["name",2],"x.y":{"ok":true}})
     );
     for case in &nested {
         let path = dir.join(format!("rust-direct-{}.txt", case.name));
@@ -370,35 +364,10 @@ fn reference_writers_and_readers_preserve_metadata_and_rendering() {
         }
     }
 
-    // Keep the real reference limitation visible instead of filtering the
-    // failing value or altering the TypeScript package to make the test pass.
-    let unsupported_path = dir.join("typescript-unsupported-toml.txt");
-    let response = reference(
-        "typescript",
-        &[Request::new(
-            rich_path,
-            Some(unsupported_path.clone()),
-            "toml",
-        )],
-        dir,
-    )
-    .remove(0);
-    assert_eq!(response["view"], rich_view);
-    assert_eq!(response["save"]["ok"], false);
-    assert_eq!(response["save"]["name"], "TextPromptsError");
-    assert!(
-        response["save"]["message"].as_str().unwrap().contains(
-            "Cannot serialize top-level extras key 'team.name' to TOML: unsupported value"
-        )
-    );
-    assert!(!unsupported_path.exists());
     println!(
         "{reference_writes} reference-written files read and saved by Rust; {} Rust-written files reopened by both reference APIs ({} final file reads, 8 formatting probes each)",
         verification.len(),
         verification.len() * 2
-    );
-    println!(
-        "Observed expected TypeScript nested/mixed TOML write rejection; YAML writes and TOML/YAML reads preserved the complete metadata"
     );
     println!(
         "Four Python/TypeScript edited inferred declarations became authored after save/reopen, including in Rust"
