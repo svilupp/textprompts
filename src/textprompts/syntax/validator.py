@@ -193,14 +193,17 @@ def _check_flag_value(
             f"expected string (used in '{{switch {name}}}')",
             code="E_WRONG_FLAG_TYPE",
         )
-    cases = refs.enum_cases.get(name)
-    if cases is not None and value not in cases and name not in refs.switches_with_else:
-        raise FormatError(
-            f"Flag '{name}' got value '{value}', "
-            f"expected one of [{', '.join(sorted(cases))}] "
-            f"(no '{{else}}' branch in '{{switch {name}}}')",
-            code="E_INVALID_FLAG_VALUE",
-        )
+    for switch in refs.switches:
+        if switch.flag != name or switch.else_body is not None:
+            continue
+        cases = [branch.value for branch in switch.cases]
+        if value not in cases:
+            raise FormatError(
+                f"Flag '{name}' got value '{value}', "
+                f"expected one of [{', '.join(cases)}] "
+                f"(no '{{else}}' branch in '{{switch {name}}}')",
+                code="E_INVALID_FLAG_VALUE",
+            )
 
 
 __all__ = ["validate_inputs"]

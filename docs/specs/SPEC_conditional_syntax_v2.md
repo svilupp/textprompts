@@ -677,6 +677,9 @@ values containing braces are literal output.
 An empty array renders as an empty string. For example, `[true, null, [1, 2], {}]`
 renders as `true,,1,2,[object Object]`. Collections use these reference spellings;
 callers who want JSON text should serialize it explicitly and pass a string.
+Plain JSON objects always render as `[object Object]`, including objects with
+ordinary data properties named `toString` or `valueOf`. Such properties do not
+customize coercion, including when the record is nested inside an array.
 
 Variable numbers use IEEE-754 binary64 semantics, including integer inputs.
 Their spelling follows [ECMAScript Number::toString, radix 10](https://tc39.es/ecma262/multipage/ecmascript-data-types-and-values.html#sec-numeric-types-number-tostring):
@@ -708,7 +711,15 @@ An empty `{case X}` body (no content before the next `{case}`, `{else}`, or `{en
 
 Case order in the body is cosmetic. Matching is by value.
 
-In implicit mode, enum values are inferred from the cases that appear; exhaustiveness is therefore trivially satisfied.
+In implicit mode, each switch infers its own case values and loads without an
+exhaustiveness error. At format time, the supplied value must match a case or
+an `{else}` branch in **every occurrence** of that flag's switch, including
+occurrences in inactive branches (§5.2). Otherwise formatting fails with
+`E_INVALID_FLAG_VALUE`. Cases or a fallback in a sibling occurrence cannot
+authorize an unmatched switch to silently render nothing. For example,
+`{switch tier}{case free}A{end}|{switch tier}{case pro}B{end}` loads, but
+formatting with either `free` or `pro` fails. Authored enum declarations retain
+the per-occurrence load-time coverage rule above.
 
 ### 5.4 Exhaustiveness for `{if}`
 
@@ -948,7 +959,15 @@ observable edits to inferred records (values, description, or extras) are
 authored metadata and must be saved. Inference origin belongs to the original prompt, flag name and record.
 Assigning an inferred record to a new name or another prompt authors a new
 declaration. Private inference provenance must not appear in public metadata
-serialization.
+serialization. Deep copies preserve inference origin within the copied prompt.
+
+The effective authored declarations are live: edits and deletions apply to
+both the prompt formatter and its exposed body formatter immediately, using
+the same declarations that saving writes. A description-only edit to an
+inferred enum record authors that declaration, including its current values;
+unknown enum values then fail with `E_INVALID_FLAG_VALUE` before and after
+save/reload. An unchanged inferred enum with `{else}` continues to accept
+fallback inputs; copying or saving it must not add a value-set restriction.
 
 Saving must not silently drop declared flags or variables. If a target frontmatter format cannot represent a metadata value safely, the implementation should fail with a clear error rather than write a lossy file.
 

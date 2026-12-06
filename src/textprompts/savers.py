@@ -9,6 +9,7 @@ the loader routes those to ``meta.flags`` / ``meta.variables`` already.
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 from typing import Any, Literal, Union
@@ -23,21 +24,9 @@ from .models import FlagDecl, Prompt, PromptMeta, VariableDecl
 # ---------------------------------------------------------------------------
 
 
-def _escape_toml(value: str) -> str:
-    """Escape a string for TOML output (for use inside double quotes)."""
-    if not value:
-        return ""
-    return (
-        value.replace("\\", "\\\\")
-        .replace('"', '\\"')
-        .replace("\n", "\\n")
-        .replace("\r", "\\r")
-        .replace("\t", "\\t")
-    )
-
-
 def _toml_string(value: Union[str, None]) -> str:
-    return f'"{_escape_toml(value or "")}"'
+    # JSON basic-string escapes are also valid TOML. TOML also forbids raw DEL.
+    return json.dumps(value or "", ensure_ascii=False).replace("\x7f", "\\u007f")
 
 
 def _toml_key(key: str) -> str:
@@ -244,20 +233,7 @@ def save_prompt(
     if not isinstance(content, Prompt):
         raise TypeError(f"content must be str or Prompt, not {type(content).__name__}")
 
-    meta = content.meta or PromptMeta()
-    # Only unchanged, loader-inferred declarations are omitted. New records
-    # and edits to inferred records are authored metadata and must survive.
-    meta = meta.model_copy(
-        update={
-            "flags": {
-                name: decl
-                for name, decl in meta.flags.items()
-                if name not in content._inferred_flags
-                or decl is not content._inferred_flags[name][0]
-                or decl.model_dump() != content._inferred_flags[name][1]
-            }
-        }
-    )
+    meta = content._effective_meta()
     if format == "yaml":
         serialized = _serialize_yaml_meta(meta)
     else:

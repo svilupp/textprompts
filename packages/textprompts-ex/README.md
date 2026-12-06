@@ -202,7 +202,7 @@ Pre-release gate (matches CI): `make ex-check`.
 
 - HexDocs: <https://hexdocs.pm/textprompts>
 - [CHANGELOG](CHANGELOG.md)
-- Cross-language scope: [`docs/elixir-port-scope.md`](https://github.com/svilupp/textprompts/blob/main/docs/elixir-port-scope.md)
+- [Cross-language compatibility and shared fixtures](#cross-language-compatibility)
 
 ## License
 

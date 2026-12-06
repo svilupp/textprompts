@@ -38,7 +38,7 @@ make install-dev         # Install with all dev dependencies
 # Code Quality
 make lint                # Run linting checks
 make format              # Format code with ruff
-make typecheck           # Run type checking with mypy
+make typecheck           # Run type checking with ty
 
 # Testing
 make test                # Run tests
@@ -70,7 +70,7 @@ make all                 # Full setup and check
 We use automated code formatting and linting:
 
 - **Ruff** for linting and formatting
-- **MyPy** for type checking
+- **ty** for type checking
 - **Pytest** for testing
 
 Format your code before submitting:
@@ -107,7 +107,7 @@ from textprompts import MetadataMode, Prompt
 
 
 def load_prompt(
-    path: str | Path, *, meta: MetadataMode | str | None = None
+    path: str | Path, *, metadata: MetadataMode | str | None = None
 ) -> Prompt:
     """Load a single prompt file."""
     ...
@@ -139,10 +139,10 @@ make typecheck
 ## Code Organization
 
 ```
-textprompts/
+src/textprompts/
 ├── __init__.py          # Public API exports
 ├── models.py            # Pydantic models (Prompt, PromptMeta)
-├── safe_string.py       # SafeString class
+├── prompt_string.py     # PromptString formatting
 ├── loaders.py           # Main loading functions
 ├── _parser.py           # Internal parsing logic
 ├── errors.py            # Exception classes
@@ -151,12 +151,12 @@ textprompts/
 
 tests/
 ├── test_loaders.py      # Test loading functionality
-├── test_safe_string.py  # Test SafeString class
+├── test_prompt_string.py # Test PromptString formatting
 └── test_edge_cases.py   # Test edge cases and errors
 
 examples/
 ├── basic_usage.py       # Comprehensive usage examples
-├── simple_format_demo.py # SafeString demonstration
+├── simple_format_demo.py # Prompt formatting demonstration
 └── pydantic_ai_example.py # Integration example
 
 docs/                    # Documentation site
@@ -191,7 +191,7 @@ Before adding new features, consider:
 
 We use GitHub Actions for CI:
 
-- **Test**: Runs on multiple Python versions and OS
+- **Test**: Runs Python 3.11, 3.12 and 3.13 on Ubuntu
 - **Lint & Type Check**: Code quality checks
 - **Documentation**: Builds and deploys docs
 - **Build**: Creates distribution packages

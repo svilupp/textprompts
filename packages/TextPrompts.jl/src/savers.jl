@@ -12,6 +12,9 @@ Quote every YAML string so scalar resolution cannot change its type.
 """
 function _quote_yaml(val::AbstractString)::String
     escaped = replace(string(val), "\\" => "\\\\", "\"" => "\\\"", "\n" => "\\n", "\r" => "\\r", "\t" => "\\t")
+    # YAML forbids raw C0/C1 controls and treats several Unicode breaks as line ends.
+    escaped = replace(escaped, Regex("[\x00-\x1f\x7f-\u009f\u2028\u2029\ufffe\uffff]") =>
+        c -> "\\u" * string(Int(only(c)); base=16, pad=4))
     return "\"$(escaped)\""
 end
 
@@ -168,7 +171,7 @@ function _save_prompt_yaml(path, prompt::Prompt)
     end
     if !isnothing(meta.extras)
         for (k, v) in sort(collect(meta.extras); by=first)
-            push!(lines, "$(k): $(_serialize_yaml_value(v))")
+            push!(lines, "$(_quote_yaml(k)): $(_serialize_yaml_value(v))")
         end
     end
 
