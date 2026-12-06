@@ -1,3 +1,5 @@
+import { shareRuntime } from "./shared-runtime";
+
 export const MetadataMode = {
   STRICT: "strict",
   ALLOW: "allow",
@@ -25,7 +27,7 @@ const envMode =
     ? process.env.TEXTPROMPTS_METADATA_MODE
     : undefined;
 
-let currentMetadataMode: MetadataMode = (() => {
+const initialMetadataMode: MetadataMode = (() => {
   if (!envMode) {
     return MetadataMode.ALLOW;
   }
@@ -36,27 +38,30 @@ let currentMetadataMode: MetadataMode = (() => {
   }
 })();
 
-let warnIgnoredMetadata = true;
+const state = shareRuntime("config", () => ({
+  currentMetadataMode: initialMetadataMode,
+  warnIgnoredMetadata: true,
+}));
 
 export const setMetadata = (mode: MetadataMode | string): void => {
   const resolved = typeof mode === "string" ? normalizeMode(mode) : mode;
-  currentMetadataMode = resolved;
+  state.currentMetadataMode = resolved;
 };
 
-export const getMetadata = (): MetadataMode => currentMetadataMode;
+export const getMetadata = (): MetadataMode => state.currentMetadataMode;
 
 export const skipMetadata = ({ skipWarning = false }: { skipWarning?: boolean } = {}): void => {
-  warnIgnoredMetadata = !skipWarning;
+  state.warnIgnoredMetadata = !skipWarning;
   setMetadata(MetadataMode.IGNORE);
 };
 
-export const warnOnIgnoredMetadata = (): boolean => warnIgnoredMetadata;
+export const warnOnIgnoredMetadata = (): boolean => state.warnIgnoredMetadata;
 
 export const resolveMetadataMode = (
   mode: MetadataMode | string | null | undefined,
 ): MetadataMode => {
   if (mode == null) {
-    return currentMetadataMode;
+    return state.currentMetadataMode;
   }
   return typeof mode === "string" ? normalizeMode(mode) : mode;
 };
