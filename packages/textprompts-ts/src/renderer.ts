@@ -44,20 +44,64 @@ const isRecord = (value: object): boolean => {
   );
 };
 
+const isBuiltinMethod = (value: unknown, builtin: () => unknown): boolean =>
+  value === builtin ||
+  (typeof value === "function" &&
+    Function.prototype.toString.call(value) === Function.prototype.toString.call(builtin));
+
+// Inspect descriptors so choosing native coercion never evaluates a getter first.
+const coercionProperty = (value: object, key: string): PropertyDescriptor | undefined => {
+  let current: object | null = value;
+  while (current !== null) {
+    const descriptor = Object.getOwnPropertyDescriptor(current, key);
+    if (descriptor !== undefined) return descriptor;
+    current = Object.getPrototypeOf(current);
+  }
+  return undefined;
+};
+
 const stringifyValue = (value: unknown, ancestors?: Set<unknown>): string => {
+  if (value === null || typeof value !== "object" || Symbol.toPrimitive in value) {
+    return String(value);
+  }
   if (Array.isArray(value)) {
+    if (
+      !isBuiltinMethod(coercionProperty(value, "toString")?.value, Array.prototype.toString) ||
+      !isBuiltinMethod(coercionProperty(value, "join")?.value, Array.prototype.join)
+    ) {
+      return String(value);
+    }
     const seen = ancestors ?? new Set<unknown>();
     // Native array stringification treats a recursive occurrence as empty.
     if (seen.has(value)) return "";
     seen.add(value);
-    const rendered = value
-      .map((item) => (item == null ? "" : stringifyValue(item, seen)))
-      .join(",");
+    let rendered = "";
+    const length = value.length;
+    for (let index = 0; index < length; index += 1) {
+      if (index > 0) rendered += ",";
+      const item: unknown = value[index];
+      if (item != null) rendered += stringifyValue(item, seen);
+    }
     seen.delete(value);
     return rendered;
   }
-  if (value !== null && typeof value === "object" && isRecord(value)) {
-    return "[object Object]";
+  if (isRecord(value)) {
+    const stringDescriptor = coercionProperty(value, "toString");
+    if (
+      stringDescriptor &&
+      (!("value" in stringDescriptor) || typeof stringDescriptor.value === "function")
+    ) {
+      return String(value);
+    }
+    const valueDescriptor = coercionProperty(value, "valueOf");
+    if (
+      valueDescriptor === undefined ||
+      ("value" in valueDescriptor &&
+        (typeof valueDescriptor.value !== "function" ||
+          isBuiltinMethod(valueDescriptor.value, Object.prototype.valueOf)))
+    ) {
+      return "[object Object]";
+    }
   }
   return String(value);
 };
