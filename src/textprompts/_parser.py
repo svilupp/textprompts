@@ -249,18 +249,20 @@ def parse_file(
 
     # IGNORE mode: full file becomes body, no header detection.
     if metadata_mode.value == MetadataMode.IGNORE.value:
-        if (
-            warn_on_ignored_metadata()
-            and normalized.startswith(DELIM)
-            and normalized.find(DELIM, len(DELIM)) != -1
-        ):
-            import warnings
+        if warn_on_ignored_metadata():
+            try:
+                header, _ = _split_front_matter(normalized)
+            except MalformedHeaderError:
+                # An unpaired opener is still body text in IGNORE mode.
+                header = None
+            if header is not None:
+                import warnings
 
-            warnings.warn(
-                "Metadata detected but ignored; use set_metadata('allow') or "
-                "skip_metadata(skip_warning=True) to silence",
-                stacklevel=2,
-            )
+                warnings.warn(
+                    "Metadata detected but ignored; use set_metadata('allow') or "
+                    "skip_metadata(skip_warning=True) to silence",
+                    stacklevel=2,
+                )
         prepared_body = prepare_source(normalized, dedent=True)
         if prepared_body.strip() == "":
             raise ParseError(

@@ -1,3 +1,4 @@
+import { shareRuntime } from "./shared-runtime";
 import type { MetadataMode } from "./config";
 import type { FlagDecl, VarDecl } from "./frontmatter-schema";
 import { PromptString } from "./prompt-string";
@@ -67,14 +68,16 @@ const normalizeMeta = (input: PromptMetaInput | null): PromptMeta => {
 };
 
 type PathLoader = (path: string, options?: PromptLoadOptions) => Promise<Prompt>;
-let pathLoader: PathLoader | undefined;
+const pathLoader = shareRuntime("pathLoader", () => ({
+  current: undefined as PathLoader | undefined,
+}));
 
 // The Node entry binds its local loader so downstream bundles keep their runtime.
 export const bindPathLoader = (loader: PathLoader): void => {
-  pathLoader = loader;
+  pathLoader.current = loader;
 };
 
-export class Prompt {
+class Prompt {
   readonly path: string;
   readonly meta: PromptMeta;
   readonly prompt: PromptString;
@@ -89,7 +92,7 @@ export class Prompt {
   }
 
   static async fromPath(path: string, options?: PromptLoadOptions): Promise<Prompt> {
-    if (pathLoader) return pathLoader(path, options ?? {});
+    if (pathLoader.current) return pathLoader.current(path, options ?? {});
     // Core-only callers use a package self-reference, stable after relocation.
     // Keep it opaque so browser bundlers do not inline the Node entry.
     const mod =
@@ -129,3 +132,7 @@ export class Prompt {
     return this.prompt.format(inputs);
   }
 }
+
+const SharedPrompt = shareRuntime("Prompt", () => Prompt);
+type SharedPrompt = Prompt;
+export { SharedPrompt as Prompt };
