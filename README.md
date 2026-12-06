@@ -430,14 +430,14 @@ from textprompts import (
 TextPrompts includes a CLI for quick prompt inspection:
 
 ```bash
-# View a single prompt
-textprompts show greeting.txt
+# Print the file, including any frontmatter
+textprompts greeting.txt
 
-# List all prompts in a directory
-textprompts list prompts/ --recursive
+# Read its metadata as JSON
+textprompts --json greeting.txt
 
-# Validate prompts
-textprompts validate prompts/
+# Check a strict header and print the body
+textprompts --metadata strict greeting.txt
 ```
 
 ## Best Practices
