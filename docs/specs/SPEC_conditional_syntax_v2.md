@@ -677,6 +677,9 @@ values containing braces are literal output.
 An empty array renders as an empty string. For example, `[true, null, [1, 2], {}]`
 renders as `true,,1,2,[object Object]`. Collections use these reference spellings;
 callers who want JSON text should serialize it explicitly and pass a string.
+Plain JSON objects always render as `[object Object]`, including objects with
+ordinary data properties named `toString` or `valueOf`. Such properties do not
+customize coercion, including when the record is nested inside an array.
 
 Variable numbers use IEEE-754 binary64 semantics, including integer inputs.
 Their spelling follows [ECMAScript Number::toString, radix 10](https://tc39.es/ecma262/multipage/ecmascript-data-types-and-values.html#sec-numeric-types-number-tostring):

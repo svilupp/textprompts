@@ -1,0 +1,25 @@
+{
+  "variables": {
+    "record": {
+      "toString": "plain data"
+    },
+    "array": [
+      {
+        "toString": "ordinary",
+        "valueOf": 42
+      },
+      null,
+      []
+    ],
+    "nested": [
+      [
+        {
+          "toString": "nested"
+        }
+      ],
+      {
+        "toString": null
+      }
+    ]
+  }
+}
