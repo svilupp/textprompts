@@ -158,7 +158,7 @@ Build the escript:
 ```bash
 mix escript.build
 ./textprompts show prompts/greet.md
-./textprompts validate prompts/*.md --mode strict
+./textprompts validate prompts/greet.md --mode strict
 ./textprompts list prompts --json
 ```
 
@@ -166,8 +166,8 @@ Mix tasks (no escript build):
 
 ```bash
 mix textprompts.show prompts/greet.md
-mix textprompts.list "prompts/**/*.md"
-mix textprompts.validate "prompts/**/*.md"
+mix textprompts.list prompts
+mix textprompts.validate prompts/greet.md
 ```
 
 Global flags: `--mode strict|allow|ignore`, `--json` (requires `:jason`).
