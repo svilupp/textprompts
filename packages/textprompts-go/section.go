@@ -517,7 +517,7 @@ func detectFrontmatter(lines []string, result *ParseResult) int {
 		if strings.TrimSpace(lines[i]) == delim {
 			raw := strings.Join(lines[1:i], "\n")
 			if delim == FrontmatterDelimiter {
-				if _, err := parseTOMLHeader(raw); err == nil {
+				if _, err := parseTOMLHeader(strings.TrimSuffix(strings.ReplaceAll(raw, "\r\n", "\n"), "\r")); err == nil {
 					format = frontmatterTOML
 				}
 			}
@@ -537,6 +537,23 @@ func detectFrontmatter(lines []string, result *ParseResult) int {
 }
 
 func extractFrontmatterTitle(raw, format string) string {
+	normalized := strings.TrimSuffix(strings.ReplaceAll(raw, "\r\n", "\n"), "\r")
+	var data map[string]interface{}
+	var err error
+	if format == frontmatterTOML {
+		data, err = parseTOMLHeader(normalized)
+	} else {
+		data, err = parseYAMLHeader(normalized)
+	}
+	if err == nil {
+		for _, key := range []string{"title", "name"} {
+			if value, ok := data[key].(string); ok && value != "" {
+				return value
+			}
+		}
+		return ""
+	}
+	// Malformed section headers remain best-effort and keep their raw bytes.
 	for _, line := range strings.Split(raw, "\n") {
 		line = strings.TrimSpace(line)
 		for _, key := range []string{"title", "name"} {
