@@ -17,31 +17,32 @@ const tomlString = (value: string | null | undefined): string =>
 
 const tomlKey = (key: string): string => (/^[A-Za-z0-9_-]+$/.test(key) ? key : tomlString(key));
 
-const tomlValue = (value: unknown): string | null => {
+const tomlValue = (value: unknown, active = new Set<object>()): string | null => {
   if (value == null) return null;
   if (typeof value === "string") return tomlString(value);
   if (typeof value === "boolean") return String(value);
   if (typeof value === "number" || typeof value === "bigint") return String(value);
-  if (Array.isArray(value)) {
-    if (value.every((v) => typeof v === "string")) {
-      return `[${value.map((v) => tomlString(v as string)).join(", ")}]`;
+  if (!Array.isArray(value) && !isPlainObject(value)) return null;
+  if (active.has(value)) return null;
+  active.add(value);
+  try {
+    if (!Array.isArray(value)) return tomlInlineTable(value, active);
+    const parts: string[] = [];
+    for (const item of value) {
+      const serialized = tomlValue(item, active);
+      if (serialized === null) return null;
+      parts.push(serialized);
     }
-    if (value.every((v) => typeof v === "number" || typeof v === "bigint")) {
-      return `[${(value as number[]).map(String).join(", ")}]`;
-    }
-    if (value.every((v) => typeof v === "boolean")) {
-      return `[${(value as boolean[]).map(String).join(", ")}]`;
-    }
-    return null;
+    return `[${parts.join(", ")}]`;
+  } finally {
+    active.delete(value);
   }
-  if (isPlainObject(value)) return tomlInlineTable(value);
-  return null;
 };
 
-const tomlInlineTable = (value: Record<string, unknown>): string | null => {
+const tomlInlineTable = (value: Record<string, unknown>, active: Set<object>): string | null => {
   const parts: string[] = [];
   for (const [k, v] of Object.entries(value)) {
-    const serialized = tomlValue(v);
+    const serialized = tomlValue(v, active);
     if (serialized === null) return null;
     parts.push(`${tomlKey(k)} = ${serialized}`);
   }

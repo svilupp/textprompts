@@ -229,7 +229,7 @@ describe("savePrompt: v2 round-trip", () => {
         title: "T",
         description: "D",
         version: "1.0.0",
-        extras: { complex: { nested: [{ unsupported: true }] } },
+        extras: { complex: { nested: [{ unsupported: null }] } },
       },
       prompt: "Body.",
     });
