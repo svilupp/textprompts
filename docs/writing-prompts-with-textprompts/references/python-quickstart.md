@@ -46,7 +46,7 @@ def load_prompt(
 `format` is the canonical render entry point (SPEC §6.2). It takes top-level variables as keyword arguments, and an optional dedicated `flags` mapping.
 
 ```python
-def format(self, /, **variables: Any, flags: Mapping[str, bool | str] | None = None) -> str: ...
+def format(self, /, *, flags: Mapping[str, bool | str] | None = None, **variables: Any) -> str: ...
 ```
 
 `flags` is a reserved keyword (SPEC §5.1) — you cannot have a variable named `flags`.
