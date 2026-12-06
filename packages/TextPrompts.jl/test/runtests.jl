@@ -1026,3 +1026,23 @@ end
         @test get_section_text(doc, "inner") == "child"
     end
 end
+
+@testset "Section LF/CRLF byte and extraction parity" begin
+    source = "# Café\n你好\n\n## Léon\nOK\n"
+    bytes = collect(codeunits(replace(source, "\n" => "\r\n")))
+    original = copy(bytes)
+    result = parse_sections(bytes)
+    @test result.total_chars == 28
+    @test [s.char_count for s in result.sections] == [20, 3]
+    @test get_section_text(bytes, "caf") == "你好\n\n## Léon\nOK"
+    @test get_section_text(bytes, "l_on") == "OK"
+    @test bytes == original
+
+    xml = "preamble\n<outer id=\"outer\">début\n<inner id=\"inner\">你好</inner>\nfin\n</outer>\n"
+    crlf = replace(xml, "\n" => "\r\n")
+    @test get_section_text(crlf, "outer") == get_section_text(xml, "outer")
+    @test get_section_text(crlf, "inner") == "你好"
+
+    header = "---\r\ntitle = \"Public\"\r\n---\r\n# Visible\r\nbody\r\n"
+    @test parse_sections(header).frontmatter.raw == "title = \"Public\"\r"
+end
