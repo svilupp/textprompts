@@ -15,7 +15,7 @@ from pydantic import GetCoreSchemaHandler
 from pydantic_core import core_schema
 
 if TYPE_CHECKING:  # pragma: no cover
-    from .models import PromptMeta
+    from .models import FlagDecl, PromptMeta
     from .syntax.ast import Node
 
 
@@ -25,6 +25,9 @@ class PromptString(str):
     _ast_cache: Union[tuple["Node", ...], None]
     _validation_meta: Union["PromptMeta", None]
 
+    _live_meta: Union["PromptMeta", None]
+    _inferred_flags: dict[str, tuple["FlagDecl", dict[str, Any]]]
+
     def __new__(cls, value: str) -> "PromptString":
         instance = str.__new__(cls, value)
         # AST is parsed lazily on first ``.format()`` call so that constructing
@@ -33,6 +36,8 @@ class PromptString(str):
         # construction, matching how ``str.format`` behaves.
         instance._ast_cache = None
         instance._validation_meta = None
+        instance._live_meta = None
+        instance._inferred_flags = {}
         return instance
 
     def _get_ast(self) -> tuple["Node", ...]:
@@ -68,7 +73,7 @@ class PromptString(str):
                 "PromptString.format() does not accept positional arguments. "
                 "Use named placeholders (e.g. s.format(name=...))."
             )
-        from .models import PromptMeta
+        from .models import PromptMeta, _authored_meta
         from .syntax.renderer import render
         from .syntax.validator import validate_inputs
 
@@ -76,6 +81,8 @@ class PromptString(str):
         meta = (
             self._validation_meta if self._validation_meta is not None else PromptMeta()
         )
+        if self._live_meta is not None:
+            meta = _authored_meta(self._live_meta, self._inferred_flags)
         validate_inputs(meta, ast, variables, flags)
         return render(ast, variables, flags)
 
