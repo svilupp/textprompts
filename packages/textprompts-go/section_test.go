@@ -1009,3 +1009,14 @@ func TestSectionTextWithQuotedGreaterThan(t *testing.T) {
 		}
 	}
 }
+
+func TestCompactNestedSectionText(t *testing.T) {
+	leaf := "<section id='leaf'>café</section>"
+	inner := "<section id='inner'>" + leaf + "</section>"
+	doc := "<section id='outer'>" + inner + " keep</section>"
+	for id, want := range map[string]string{"outer": inner + " keep", "inner": leaf, "leaf": "café"} {
+		if got, ok := GetSectionText(doc, id); !ok || got != want {
+			t.Errorf("section %q = (%q, %v), want (%q, true)", id, got, ok, want)
+		}
+	}
+}

@@ -786,7 +786,6 @@ defmodule TextPrompts.Sections do
     init = %{
       blocks: [],
       stack: [],
-      unclosed: %{},
       fence: %{active: false, marker: "", count: 0}
     }
 
@@ -799,7 +798,16 @@ defmodule TextPrompts.Sections do
       final.blocks
       |> Enum.sort_by(fn b -> {b.start_line, -b.end_line, b.open_end_col} end)
 
-    {blocks, final.unclosed}
+    matched_lines = MapSet.new(blocks, & &1.start_line)
+
+    unclosed =
+      Enum.reduce(final.stack, %{}, fn token, acc ->
+        if MapSet.member?(matched_lines, token.start_line),
+          do: acc,
+          else: Map.put_new(acc, token.start_line, token)
+      end)
+
+    {blocks, unclosed}
   end
 
   defp collect_xml_blocks_step(st, lines, idx) do
@@ -819,23 +827,27 @@ defmodule TextPrompts.Sections do
   end
 
   defp collect_xml_blocks_advance(st, line, line_num) do
-    case parse_xml_start_token(line, line_num) do
-      {:ok, token} ->
-        st =
-          if token_is_anchor(token) or token_is_self_closing(token) do
-            st
-          else
-            %{
-              st
-              | stack: st.stack ++ [token],
-                unclosed: Map.put(st.unclosed, token.start_line, token)
-            }
-          end
+    {st, search_from} = collect_line_openers(st, line, line_num, 0)
+    drain_open_xml_stack(st, line, line_num, search_from)
+  end
 
-        drain_open_xml_stack(st, line, line_num, token.open_end_col)
+  defp collect_line_openers(st, line, line_num, offset) do
+    suffix = binary_part(line, offset, byte_size(line) - offset)
+
+    case parse_xml_start_token(suffix, line_num) do
+      {:ok, token} ->
+        offset = offset + token.open_end_col
+        token = %{token | open_end_col: offset}
+
+        st =
+          if token_is_anchor(token) or token_is_self_closing(token),
+            do: st,
+            else: %{st | stack: st.stack ++ [token]}
+
+        collect_line_openers(st, line, line_num, offset)
 
       :nomatch ->
-        drain_open_xml_stack(st, line, line_num, 0)
+        {st, offset}
     end
   end
 
@@ -862,10 +874,9 @@ defmodule TextPrompts.Sections do
             }
 
             new_stack = Enum.drop(st.stack, -1)
-            new_unclosed = Map.delete(st.unclosed, top.start_line)
 
             drain_open_xml_stack(
-              %{st | stack: new_stack, unclosed: new_unclosed, blocks: [block | st.blocks]},
+              %{st | stack: new_stack, blocks: [block | st.blocks]},
               line,
               line_num,
               close_start + 1

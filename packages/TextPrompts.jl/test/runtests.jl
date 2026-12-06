@@ -1063,3 +1063,13 @@ end
         @test get_section_text("<note $attrs>$body</note>", "note_id") == body
     end
 end
+
+
+@testset "Compact nested XML sections have separate bodies" begin
+    leaf = "<section id='leaf'>café</section>"
+    inner = "<section id='inner'>" * leaf * "</section>"
+    doc = "<section id='outer'>" * inner * " keep</section>"
+    @test get_section_text(doc, "outer") == inner * " keep"
+    @test get_section_text(doc, "inner") == leaf
+    @test get_section_text(doc, "leaf") == "café"
+end

@@ -596,13 +596,18 @@ func collectXMLBlocks(lines []string, bodyStartLine int) (blocks []xmlBlock, unc
 			continue
 		}
 
-		token, ok := parseXMLStartToken(line, lineNum)
-		if ok && !tokenIsAnchor(token) && !tokenIsSelfClosing(token) {
-			stack = append(stack, token)
-			unclosed[token.startLine] = token
+		searchFrom := 0
+		for {
+			token, ok := parseXMLStartToken(line[searchFrom:], lineNum)
+			if !ok {
+				break
+			}
+			searchFrom += token.openEndCol
+			token.openEndCol = searchFrom
+			if !tokenIsAnchor(token) && !tokenIsSelfClosing(token) {
+				stack = append(stack, token)
+			}
 		}
-
-		searchFrom := token.openEndCol
 		for len(stack) > 0 {
 			top := stack[len(stack)-1]
 			closeStart, ok := findClosingTagStart(line, top.tagName, searchFrom)
@@ -617,7 +622,6 @@ func collectXMLBlocks(lines []string, bodyStartLine int) (blocks []xmlBlock, unc
 				openEndCol:    top.openEndCol,
 				closeStartCol: closeStart,
 			})
-			delete(unclosed, top.startLine)
 			stack = stack[:len(stack)-1]
 			searchFrom = closeStart + 1
 		}
@@ -636,6 +640,16 @@ func collectXMLBlocks(lines []string, bodyStartLine int) (blocks []xmlBlock, unc
 			return left.openEndCol < right.openEndCol
 		}
 	})
+
+	matchedLines := make(map[int]bool, len(blocks))
+	for _, block := range blocks {
+		matchedLines[block.startLine] = true
+	}
+	for _, token := range stack {
+		if _, exists := unclosed[token.startLine]; !exists && !matchedLines[token.startLine] {
+			unclosed[token.startLine] = token
+		}
+	}
 
 	return blocks, unclosed
 }
