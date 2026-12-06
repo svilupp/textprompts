@@ -33,7 +33,7 @@ All ports parse the shared `testdata/sections/cases.json` fixtures into the same
 Prompts rot. Variables get renamed, flags drift away from the branches that use them, an Agent Skill ships with a `{customer_tier}` no one passes anymore. textprompts is built so those bugs fail loudly the moment they happen — one file holds the prompt, its variables, its feature flags, and the descriptions for all of them, validated together.
 
 - ✅ **One file, one contract** - prompt body, typed flags, variables, and their descriptions live side by side; the file *is* the spec
-- ✅ **Conditional DSL, not f-string spaghetti** - `{if}` / `{switch}` branch on declared flags; unknown flags, missing variables, and uncovered enum cases raise at `format()` time
+- **Conditional formatting** validates explicitly declared switch coverage when a prompt loads. Rendering checks required variables and flags used by the body. Extra caller flags are ignored.
 - ✅ **Catches drift over time** - rename a flag and every prompt that still references it breaks immediately instead of silently producing the wrong output
 - ✅ **Just text** - git diffs your changes, formatters can't touch it, no external UI to babysit
 
@@ -179,42 +179,41 @@ response = openai.chat.completions.create(
 
 ### Function Calling (Tool Definitions)
 
-Yes, you can version control your whole tool schemas too:
+Save the following prompt as `tools/search_products.txt`. Double braces in its body render as literal JSON braces.
 
-```python
-# tools/search_products.txt
+```text
 ---
 title = "Product Search Tool"
 version = "2.1.0"
 description = "Search our product catalog"
 ---
-{
+{{
     "type": "function",
-    "function": {
+    "function": {{
         "name": "search_products",
         "description": "Search for products in our catalog",
-        "parameters": {
+        "parameters": {{
             "type": "object",
-            "properties": {
-                "query": {
+            "properties": {{
+                "query": {{
                     "type": "string",
                     "description": "Search query for products"
-                },
-                "category": {
+                }},
+                "category": {{
                     "type": "string",
                     "enum": ["electronics", "clothing", "books"],
                     "description": "Product category to search within"
-                },
-                "max_results": {
+                }},
+                "max_results": {{
                     "type": "integer",
                     "default": 10,
                     "description": "Maximum number of results to return"
-                }
-            },
+                }}
+            }},
             "required": ["query"]
-        }
-    }
-}
+        }}
+    }}
+}}
 ```
 
 ```python
@@ -223,7 +222,7 @@ from textprompts import load_prompt
 
 # Load and parse the tool definition
 tool_prompt = load_prompt("tools/search_products.txt")
-tool_schema = json.loads(tool_prompt.prompt)
+tool_schema = json.loads(tool_prompt.format())
 
 # Use with OpenAI
 response = openai.chat.completions.create(
@@ -394,6 +393,8 @@ print(anchored_text)  # <a id="intro"></a>\n## Intro...
 print(render_toc(anchored, "prompt.txt"))
 ```
 
+XML sections can nest on separate lines or begin with consecutive opening tags on the same line. Each section has its own anchor and body. Text after a nested closing tag remains in the parent body.
+
 Anchor IDs use a canonical underscore form. For example, `generate_slug("My Section")` returns `my_section`, `id="my-section"` normalizes to `my_section`, and generic XML sections default to the normalized tag name when no explicit `id` is present.
 
 ### `PromptString`
@@ -431,14 +432,14 @@ from textprompts import (
 TextPrompts includes a CLI for quick prompt inspection:
 
 ```bash
-# View a single prompt
-textprompts show greeting.txt
+# Print the file, including any frontmatter
+textprompts greeting.txt
 
-# List all prompts in a directory
-textprompts list prompts/ --recursive
+# Read its metadata as JSON
+textprompts --json greeting.txt
 
-# Validate prompts
-textprompts validate prompts/
+# Check a strict header and print the body
+textprompts --metadata strict greeting.txt
 ```
 
 ## Best Practices

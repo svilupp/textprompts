@@ -994,3 +994,29 @@ func TestNestedInlineXMLPreservesParentBody(t *testing.T) {
 		}
 	}
 }
+
+func TestSectionTextWithQuotedGreaterThan(t *testing.T) {
+	const body = "café\nlast"
+	for _, attrs := range []string{
+		"title=\"b > a\" id=\"note_id\"",
+		"id=\"note_id\" title=\"b > a\"",
+		"title='b > a' id='note_id'",
+		"title=\"b > a </note>\" id=\"note_id\"",
+	} {
+		doc := "<note " + attrs + ">" + body + "</note>"
+		if got, ok := GetSectionText(doc, "note_id"); !ok || got != body {
+			t.Errorf("attributes %s: got (%q, %v), want (%q, true)", attrs, got, ok, body)
+		}
+	}
+}
+
+func TestCompactNestedSectionText(t *testing.T) {
+	leaf := "<section id='leaf'>café</section>"
+	inner := "<section id='inner'>" + leaf + "</section>"
+	doc := "<section id='outer'>" + inner + " keep</section>"
+	for id, want := range map[string]string{"outer": inner + " keep", "inner": leaf, "leaf": "café"} {
+		if got, ok := GetSectionText(doc, id); !ok || got != want {
+			t.Errorf("section %q = (%q, %v), want (%q, true)", id, got, ok, want)
+		}
+	}
+}

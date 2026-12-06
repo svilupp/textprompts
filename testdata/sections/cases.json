@@ -1458,5 +1458,2101 @@
       "frontmatter": null,
       "totalChars": 115
     }
+  },
+  {
+    "name": "fence-`-indent-flush",
+    "document": "```xml\n# Hidden\n<sample id=\"hidden_xml\">example</sample>\n```\n# Visible\nkept",
+    "expected": {
+      "sections": [
+        {
+          "kind": "preamble",
+          "tagName": "",
+          "heading": "",
+          "anchorId": "",
+          "level": 0,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 60,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 75
+    }
+  },
+  {
+    "name": "fence-`-indent-one",
+    "document": " ```xml\n# Hidden\n<sample id=\"hidden_xml\">example</sample>\n ```\n# Visible\nkept",
+    "expected": {
+      "sections": [
+        {
+          "kind": "preamble",
+          "tagName": "",
+          "heading": "",
+          "anchorId": "",
+          "level": 0,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 62,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 77
+    }
+  },
+  {
+    "name": "fence-`-indent-two",
+    "document": "  ```xml\n# Hidden\n<sample id=\"hidden_xml\">example</sample>\n  ```\n# Visible\nkept",
+    "expected": {
+      "sections": [
+        {
+          "kind": "preamble",
+          "tagName": "",
+          "heading": "",
+          "anchorId": "",
+          "level": 0,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 64,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 79
+    }
+  },
+  {
+    "name": "fence-`-indent-three",
+    "document": "   ```xml\n# Hidden\n<sample id=\"hidden_xml\">example</sample>\n   ```\n# Visible\nkept",
+    "expected": {
+      "sections": [
+        {
+          "kind": "preamble",
+          "tagName": "",
+          "heading": "",
+          "anchorId": "",
+          "level": 0,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 66,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 81
+    }
+  },
+  {
+    "name": "fence-`-indent-four",
+    "document": "    ```xml\n# Hidden\n<sample id=\"hidden_xml\">example</sample>\n    ```\n# Visible\nkept",
+    "expected": {
+      "sections": [
+        {
+          "kind": "preamble",
+          "tagName": "",
+          "heading": "",
+          "anchorId": "",
+          "level": 0,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 68,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 83
+    }
+  },
+  {
+    "name": "fence-`-indent-tab",
+    "document": "\t```xml\n# Hidden\n<sample id=\"hidden_xml\">example</sample>\n\t```\n# Visible\nkept",
+    "expected": {
+      "sections": [
+        {
+          "kind": "preamble",
+          "tagName": "",
+          "heading": "",
+          "anchorId": "",
+          "level": 0,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 62,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 77
+    }
+  },
+  {
+    "name": "fence-~-indent-flush",
+    "document": "~~~xml\n# Hidden\n<sample id=\"hidden_xml\">example</sample>\n~~~\n# Visible\nkept",
+    "expected": {
+      "sections": [
+        {
+          "kind": "preamble",
+          "tagName": "",
+          "heading": "",
+          "anchorId": "",
+          "level": 0,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 60,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 75
+    }
+  },
+  {
+    "name": "fence-~-indent-one",
+    "document": " ~~~xml\n# Hidden\n<sample id=\"hidden_xml\">example</sample>\n ~~~\n# Visible\nkept",
+    "expected": {
+      "sections": [
+        {
+          "kind": "preamble",
+          "tagName": "",
+          "heading": "",
+          "anchorId": "",
+          "level": 0,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 62,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 77
+    }
+  },
+  {
+    "name": "fence-~-indent-two",
+    "document": "  ~~~xml\n# Hidden\n<sample id=\"hidden_xml\">example</sample>\n  ~~~\n# Visible\nkept",
+    "expected": {
+      "sections": [
+        {
+          "kind": "preamble",
+          "tagName": "",
+          "heading": "",
+          "anchorId": "",
+          "level": 0,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 64,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 79
+    }
+  },
+  {
+    "name": "fence-~-indent-three",
+    "document": "   ~~~xml\n# Hidden\n<sample id=\"hidden_xml\">example</sample>\n   ~~~\n# Visible\nkept",
+    "expected": {
+      "sections": [
+        {
+          "kind": "preamble",
+          "tagName": "",
+          "heading": "",
+          "anchorId": "",
+          "level": 0,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 66,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 81
+    }
+  },
+  {
+    "name": "fence-~-indent-four",
+    "document": "    ~~~xml\n# Hidden\n<sample id=\"hidden_xml\">example</sample>\n    ~~~\n# Visible\nkept",
+    "expected": {
+      "sections": [
+        {
+          "kind": "preamble",
+          "tagName": "",
+          "heading": "",
+          "anchorId": "",
+          "level": 0,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 68,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 83
+    }
+  },
+  {
+    "name": "fence-~-indent-tab",
+    "document": "\t~~~xml\n# Hidden\n<sample id=\"hidden_xml\">example</sample>\n\t~~~\n# Visible\nkept",
+    "expected": {
+      "sections": [
+        {
+          "kind": "preamble",
+          "tagName": "",
+          "heading": "",
+          "anchorId": "",
+          "level": 0,
+          "startLine": 1,
+          "endLine": 4,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 62,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 77
+    }
+  },
+  {
+    "name": "line-endings-markdown-lf",
+    "document": "# Café\n你好\n\n## Léon\nOK\n",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Café",
+          "anchorId": "caf",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [
+            1
+          ],
+          "charCount": 20,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Léon",
+          "anchorId": "l_on",
+          "level": 2,
+          "startLine": 4,
+          "endLine": 6,
+          "parentIdx": 0,
+          "children": [],
+          "charCount": 3,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "caf": 0,
+        "l_on": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 28
+    }
+  },
+  {
+    "name": "line-endings-markdown-crlf",
+    "document": "# Café\r\n你好\r\n\r\n## Léon\r\nOK\r\n",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Café",
+          "anchorId": "caf",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [
+            1
+          ],
+          "charCount": 20,
+          "links": []
+        },
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Léon",
+          "anchorId": "l_on",
+          "level": 2,
+          "startLine": 4,
+          "endLine": 6,
+          "parentIdx": 0,
+          "children": [],
+          "charCount": 3,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "caf": 0,
+        "l_on": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 28
+    }
+  },
+  {
+    "name": "line-endings-xml-lf",
+    "document": "préface\n<outer id=\"outer\">début\n<inner id=\"inner\">你好</inner>\nfin\n</outer>\n",
+    "expected": {
+      "sections": [
+        {
+          "kind": "preamble",
+          "tagName": "",
+          "heading": "",
+          "anchorId": "",
+          "level": 0,
+          "startLine": 1,
+          "endLine": 1,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 8,
+          "links": []
+        },
+        {
+          "kind": "xml",
+          "tagName": "outer",
+          "heading": "Outer",
+          "anchorId": "outer",
+          "level": 1,
+          "startLine": 2,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [
+            2
+          ],
+          "charCount": 44,
+          "links": []
+        },
+        {
+          "kind": "xml",
+          "tagName": "inner",
+          "heading": "Inner",
+          "anchorId": "inner",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 3,
+          "parentIdx": 1,
+          "children": [],
+          "charCount": 6,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "outer": 1,
+        "inner": 2
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 80
+    }
+  },
+  {
+    "name": "line-endings-xml-crlf",
+    "document": "préface\r\n<outer id=\"outer\">début\r\n<inner id=\"inner\">你好</inner>\r\nfin\r\n</outer>\r\n",
+    "expected": {
+      "sections": [
+        {
+          "kind": "preamble",
+          "tagName": "",
+          "heading": "",
+          "anchorId": "",
+          "level": 0,
+          "startLine": 1,
+          "endLine": 1,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 8,
+          "links": []
+        },
+        {
+          "kind": "xml",
+          "tagName": "outer",
+          "heading": "Outer",
+          "anchorId": "outer",
+          "level": 1,
+          "startLine": 2,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [
+            2
+          ],
+          "charCount": 44,
+          "links": []
+        },
+        {
+          "kind": "xml",
+          "tagName": "inner",
+          "heading": "Inner",
+          "anchorId": "inner",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 3,
+          "parentIdx": 1,
+          "children": [],
+          "charCount": 6,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "outer": 1,
+        "inner": 2
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 80
+    }
+  },
+  {
+    "name": "header-summary-simple-lf",
+    "document": "---\ntitle = \"Public\"\n---\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title = \"Public\"",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-simple-crlf",
+    "document": "---\r\ntitle = \"Public\"\r\n---\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title = \"Public\"\r",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-toml-comment-lf",
+    "document": "---\n# notes\ntitle = \"Public\" # comment\n---\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "# notes\ntitle = \"Public\" # comment",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 4,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-toml-comment-crlf",
+    "document": "---\r\n# notes\r\ntitle = \"Public\" # comment\r\n---\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "# notes\r\ntitle = \"Public\" # comment\r",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 4,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-toml-quoted-lf",
+    "document": "---\n\"title\" = \"Public\"\n---\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "\"title\" = \"Public\"",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-toml-quoted-crlf",
+    "document": "---\r\n\"title\" = \"Public\"\r\n---\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "\"title\" = \"Public\"\r",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-toml-name-quoted-lf",
+    "document": "---\n\"name\" = 'Public'\n---\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "\"name\" = 'Public'",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-toml-name-quoted-crlf",
+    "document": "---\r\n\"name\" = 'Public'\r\n---\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "\"name\" = 'Public'\r",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-toml-nested-only-lf",
+    "document": "---\n[owner]\ntitle = \"Internal\"\n---\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "[owner]\ntitle = \"Internal\"",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 4,
+        "title": ""
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-toml-nested-only-crlf",
+    "document": "---\r\n[owner]\r\ntitle = \"Internal\"\r\n---\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "[owner]\r\ntitle = \"Internal\"\r",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 4,
+        "title": ""
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-toml-name-nested-lf",
+    "document": "---\nname = \"Public\"\n[owner]\ntitle = \"Internal\"\n---\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 6,
+          "endLine": 7,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "name = \"Public\"\n[owner]\ntitle = \"Internal\"",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 5,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-toml-name-nested-crlf",
+    "document": "---\r\nname = \"Public\"\r\n[owner]\r\ntitle = \"Internal\"\r\n---\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 6,
+          "endLine": 7,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "name = \"Public\"\r\n[owner]\r\ntitle = \"Internal\"\r",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 5,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-toml-plus-lf",
+    "document": "+++\n# notes\n\"title\" = \"Public\" # comment\n+++\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "# notes\n\"title\" = \"Public\" # comment",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 4,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-toml-plus-crlf",
+    "document": "+++\r\n# notes\r\n\"title\" = \"Public\" # comment\r\n+++\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "# notes\r\n\"title\" = \"Public\" # comment\r",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 4,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-comment-lf",
+    "document": "---\ntitle: \"Public\" # comment\n---\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title: \"Public\" # comment",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-comment-crlf",
+    "document": "---\r\ntitle: \"Public\" # comment\r\n---\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title: \"Public\" # comment\r",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-quoted-lf",
+    "document": "---\n\"title\": \"Public\"\n---\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "\"title\": \"Public\"",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-quoted-crlf",
+    "document": "---\r\n\"title\": \"Public\"\r\n---\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "\"title\": \"Public\"\r",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-folded-lf",
+    "document": "---\ntitle: >-\n  Public\n  record\n---\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 6,
+          "endLine": 7,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title: >-\n  Public\n  record",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 5,
+        "title": "Public record"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-folded-crlf",
+    "document": "---\r\ntitle: >-\r\n  Public\r\n  record\r\n---\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 6,
+          "endLine": 7,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title: >-\r\n  Public\r\n  record\r",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 5,
+        "title": "Public record"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-literal-lf",
+    "document": "---\ntitle: |-\n  Public\n  record\n---\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 6,
+          "endLine": 7,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title: |-\n  Public\n  record",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 5,
+        "title": "Public\nrecord"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-literal-crlf",
+    "document": "---\r\ntitle: |-\r\n  Public\r\n  record\r\n---\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 6,
+          "endLine": 7,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title: |-\r\n  Public\r\n  record\r",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 5,
+        "title": "Public\nrecord"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-nested-lf",
+    "document": "---\nowner:\n  title: Internal\ntitle: Public\n---\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 6,
+          "endLine": 7,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "owner:\n  title: Internal\ntitle: Public",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 5,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-nested-crlf",
+    "document": "---\r\nowner:\r\n  title: Internal\r\ntitle: Public\r\n---\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 6,
+          "endLine": 7,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "owner:\r\n  title: Internal\r\ntitle: Public\r",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 5,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-nested-only-lf",
+    "document": "---\nowner:\n  title: Internal\n---\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "owner:\n  title: Internal",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 4,
+        "title": ""
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-nested-only-crlf",
+    "document": "---\r\nowner:\r\n  title: Internal\r\n---\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "owner:\r\n  title: Internal\r",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 4,
+        "title": ""
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-name-lf",
+    "document": "---\n\"name\": Public\n---\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "\"name\": Public",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-name-crlf",
+    "document": "---\r\n\"name\": Public\r\n---\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 4,
+          "endLine": 5,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "\"name\": Public\r",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 3,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-title-priority-lf",
+    "document": "---\nname: Fallback\ntitle: Public\n---\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "name: Fallback\ntitle: Public",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 4,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-title-priority-crlf",
+    "document": "---\r\nname: Fallback\r\ntitle: Public\r\n---\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "name: Fallback\r\ntitle: Public\r",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 4,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-malformed-lf",
+    "document": "---\ntitle: Public\nbroken: [\n---\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title: Public\nbroken: [",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 4,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-yaml-malformed-crlf",
+    "document": "---\r\ntitle: Public\r\nbroken: [\r\n---\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title: Public\r\nbroken: [\r",
+        "format": "yaml",
+        "startLine": 1,
+        "endLine": 4,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-toml-malformed-lf",
+    "document": "+++\ntitle = \"Public\"\nbroken = [\n+++\n# Visible\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title = \"Public\"\nbroken = [",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 4,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "header-summary-toml-malformed-crlf",
+    "document": "+++\r\ntitle = \"Public\"\r\nbroken = [\r\n+++\r\n# Visible\r\nbody",
+    "expected": {
+      "sections": [
+        {
+          "kind": "markdown",
+          "tagName": "",
+          "heading": "Visible",
+          "anchorId": "visible",
+          "level": 1,
+          "startLine": 5,
+          "endLine": 6,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 4,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "visible": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": {
+        "raw": "title = \"Public\"\r\nbroken = [\r",
+        "format": "toml",
+        "startLine": 1,
+        "endLine": 4,
+        "title": "Public"
+      },
+      "totalChars": 14
+    }
+  },
+  {
+    "name": "quoted-greater-before-id",
+    "document": "<note title=\"b > a\" id=\"note_id\">café\nlast</note>",
+    "expected": {
+      "sections": [
+        {
+          "kind": "xml",
+          "tagName": "note",
+          "heading": "b > a",
+          "anchorId": "note_id",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 2,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 10,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "note_id": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 50
+    }
+  },
+  {
+    "name": "quoted-greater-after-id",
+    "document": "<note id=\"note_id\" title=\"b > a\">café\nlast</note>",
+    "expected": {
+      "sections": [
+        {
+          "kind": "xml",
+          "tagName": "note",
+          "heading": "b > a",
+          "anchorId": "note_id",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 2,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 10,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "note_id": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 50
+    }
+  },
+  {
+    "name": "single-quote-greater-before-id",
+    "document": "<note title='b > a' id='note_id'>café\nlast</note>",
+    "expected": {
+      "sections": [
+        {
+          "kind": "xml",
+          "tagName": "note",
+          "heading": "b > a",
+          "anchorId": "note_id",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 2,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 10,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "note_id": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 50
+    }
+  },
+  {
+    "name": "quoted-close-text-before-id",
+    "document": "<note title=\"b > a </note>\" id=\"note_id\">café\nlast</note>",
+    "expected": {
+      "sections": [
+        {
+          "kind": "xml",
+          "tagName": "note",
+          "heading": "b > a </note>",
+          "anchorId": "note_id",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 2,
+          "parentIdx": -1,
+          "children": [],
+          "charCount": 10,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "note_id": 0
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 58
+    }
+  },
+  {
+    "name": "compact-xml-same-tag",
+    "document": "<section id='outer'><section id='inner'>café</section> keep</section>",
+    "expected": {
+      "sections": [
+        {
+          "kind": "xml",
+          "tagName": "section",
+          "heading": "Outer",
+          "anchorId": "outer",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 1,
+          "parentIdx": -1,
+          "children": [
+            1
+          ],
+          "charCount": 40,
+          "links": []
+        },
+        {
+          "kind": "xml",
+          "tagName": "section",
+          "heading": "Inner",
+          "anchorId": "inner",
+          "level": 2,
+          "startLine": 1,
+          "endLine": 1,
+          "parentIdx": 0,
+          "children": [],
+          "charCount": 5,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "outer": 0,
+        "inner": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 70
+    }
+  },
+  {
+    "name": "compact-xml-different-tag",
+    "document": "<section id='outer'> <note id='inner'>café</note> keep</section>",
+    "expected": {
+      "sections": [
+        {
+          "kind": "xml",
+          "tagName": "section",
+          "heading": "Outer",
+          "anchorId": "outer",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 1,
+          "parentIdx": -1,
+          "children": [
+            1
+          ],
+          "charCount": 35,
+          "links": []
+        },
+        {
+          "kind": "xml",
+          "tagName": "note",
+          "heading": "Inner",
+          "anchorId": "inner",
+          "level": 2,
+          "startLine": 1,
+          "endLine": 1,
+          "parentIdx": 0,
+          "children": [],
+          "charCount": 5,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "outer": 0,
+        "inner": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 65
+    }
+  },
+  {
+    "name": "compact-xml-multiline",
+    "document": "<section id='outer'><section id='inner'>café</section>\nkeep\n</section>",
+    "expected": {
+      "sections": [
+        {
+          "kind": "xml",
+          "tagName": "section",
+          "heading": "Outer",
+          "anchorId": "outer",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 3,
+          "parentIdx": -1,
+          "children": [
+            1
+          ],
+          "charCount": 41,
+          "links": []
+        },
+        {
+          "kind": "xml",
+          "tagName": "section",
+          "heading": "Inner",
+          "anchorId": "inner",
+          "level": 2,
+          "startLine": 1,
+          "endLine": 1,
+          "parentIdx": 0,
+          "children": [],
+          "charCount": 5,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "outer": 0,
+        "inner": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 71
+    }
+  },
+  {
+    "name": "compact-xml-three-level",
+    "document": "<section id='outer'><section id='inner'><section id='leaf'>café</section></section> keep</section>",
+    "expected": {
+      "sections": [
+        {
+          "kind": "xml",
+          "tagName": "section",
+          "heading": "Outer",
+          "anchorId": "outer",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 1,
+          "parentIdx": -1,
+          "children": [
+            1
+          ],
+          "charCount": 69,
+          "links": []
+        },
+        {
+          "kind": "xml",
+          "tagName": "section",
+          "heading": "Inner",
+          "anchorId": "inner",
+          "level": 2,
+          "startLine": 1,
+          "endLine": 1,
+          "parentIdx": 0,
+          "children": [
+            2
+          ],
+          "charCount": 34,
+          "links": []
+        },
+        {
+          "kind": "xml",
+          "tagName": "section",
+          "heading": "Leaf",
+          "anchorId": "leaf",
+          "level": 3,
+          "startLine": 1,
+          "endLine": 1,
+          "parentIdx": 1,
+          "children": [],
+          "charCount": 5,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "outer": 0,
+        "inner": 1,
+        "leaf": 2
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 99
+    }
   }
 ]

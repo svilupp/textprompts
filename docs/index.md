@@ -1,6 +1,6 @@
 # TextPrompts Documentation
 
-A minimal, zero-dependency prompt loader for Python that keeps your prompts close to your code but out of your source files.
+TextPrompts loads prompt files in Python so you can edit them alongside the code that uses them.
 
 ## Overview
 
@@ -8,11 +8,11 @@ TextPrompts solves the common problem of managing prompts in AI applications. In
 
 ## Key Features
 
-- **Zero runtime dependencies** (except Pydantic v2)
+- **Metadata parsing** with Pydantic v2, PyYAML and Python’s built-in TOML reader
 - **Simple TOML frontmatter** with `---` delimiters
 - **PromptString** class prevents format() errors
-- **Recursive directory loading** with glob patterns
-- **Performance safeguards** with configurable limits
+- **Single-file loading** with `load_prompt(path)`
+- **Command-line inspection** of the prompt body or metadata JSON
 - **Comprehensive error handling**
 - **Full type hints** and IDE support
 

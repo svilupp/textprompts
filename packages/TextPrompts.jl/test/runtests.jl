@@ -790,6 +790,15 @@ const FIXTURES_DIR = joinpath(@__DIR__, "fixtures")
                 @test String(loaded) == String(original)
             end
 
+            @testset "YAML escapes control characters" begin
+                value = "a\b\f\x7f\u0085\u2028b"
+                original = Prompt("input.txt", PromptMeta(extras=Dict("label" => value)), "Body")
+                path = joinpath(tmpdir, "control-characters.yaml")
+                save_prompt(path, original; format=:yaml)
+                @test !any(c -> c in ['\b', '\f', '\x7f', '\u0085', '\u2028'], read(path, String))
+                @test load_prompt(path; meta=:allow).meta.extras["label"] == value
+            end
+
             @testset "YAML strings retain scalar types" begin
                 strings = ["0123", "123", "1.5", "1e3", ".inf", ".NaN", "TRUE", "~",
                            "2024-06-15", "12:34:56", "-4", "0x10", "", "plain", "a\tb"]
@@ -809,6 +818,22 @@ const FIXTURES_DIR = joinpath(@__DIR__, "fixtures")
                     @test loaded.meta.extras["float"] isa AbstractFloat
                     @test loaded.meta.extras["boolean"] isa Bool
                 end
+            end
+
+            @testset "quoted root YAML keys remain data" begin
+                path = joinpath(tmpdir, "quoted-keys.yaml")
+                write(path, """---
+                    title: "Original"
+                    "# labels": "keep"
+                    "group: name": "kept too"
+                    "": "empty key"
+                    owner: {"# labels": "nested"}
+                    ---
+                    Body""")
+                original = load_prompt(path; meta=:allow)
+                @test original.meta.extras["# labels"] == "keep"
+                save_prompt(path, original; format=:yaml)
+                @test load_prompt(path; meta=:allow).meta.extras == original.meta.extras
             end
 
             @testset "YAML collections remain structural" begin
@@ -1009,4 +1034,42 @@ end
         @test get_section_text(doc, "outer") == child * tail
         @test get_section_text(doc, "inner") == "child"
     end
+end
+
+@testset "Section LF/CRLF byte and extraction parity" begin
+    source = "# Café\n你好\n\n## Léon\nOK\n"
+    bytes = collect(codeunits(replace(source, "\n" => "\r\n")))
+    original = copy(bytes)
+    result = parse_sections(bytes)
+    @test result.total_chars == 28
+    @test [s.char_count for s in result.sections] == [20, 3]
+    @test get_section_text(bytes, "caf") == "你好\n\n## Léon\nOK"
+    @test get_section_text(bytes, "l_on") == "OK"
+    @test bytes == original
+
+    xml = "preamble\n<outer id=\"outer\">début\n<inner id=\"inner\">你好</inner>\nfin\n</outer>\n"
+    crlf = replace(xml, "\n" => "\r\n")
+    @test get_section_text(crlf, "outer") == get_section_text(xml, "outer")
+    @test get_section_text(crlf, "inner") == "你好"
+
+    header = "---\r\ntitle = \"Public\"\r\n---\r\n# Visible\r\nbody\r\n"
+    @test parse_sections(header).frontmatter.raw == "title = \"Public\"\r"
+end
+
+@testset "Quoted greater-than signs in XML attributes" begin
+    body = "café\nlast"
+    for attrs in ("title=\"b > a\" id=\"note_id\"", "id=\"note_id\" title=\"b > a\"",
+                  "title='b > a' id='note_id'", "title=\"b > a </note>\" id=\"note_id\"")
+        @test get_section_text("<note $attrs>$body</note>", "note_id") == body
+    end
+end
+
+
+@testset "Compact nested XML sections have separate bodies" begin
+    leaf = "<section id='leaf'>café</section>"
+    inner = "<section id='inner'>" * leaf * "</section>"
+    doc = "<section id='outer'>" * inner * " keep</section>"
+    @test get_section_text(doc, "outer") == inner * " keep"
+    @test get_section_text(doc, "inner") == leaf
+    @test get_section_text(doc, "leaf") == "café"
 end

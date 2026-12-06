@@ -1,4 +1,5 @@
 import { parseToml } from "./toml";
+import { parseYaml } from "./yaml";
 
 const SECTION_KIND_PREAMBLE = "preamble";
 const SECTION_KIND_MARKDOWN = "markdown";
@@ -96,7 +97,7 @@ interface FenceState {
 const RE_HEADING = /^\s{0,3}(#{1,6})[ \t]+(.+?)\s*$/;
 const RE_ATTR_ID = /\s+\{#([a-zA-Z0-9._-]+)\}\s*$/;
 const RE_XML_COMMENT = /^\s*<!--\s*@id:([a-zA-Z0-9._-]+)\s*-->\s*$/;
-const RE_OPEN_TAG = /^\s*<([A-Za-z][A-Za-z0-9:._-]*)([^>]*)>/;
+const RE_OPEN_TAG = /^\s*<([A-Za-z][A-Za-z0-9:._-]*)((?:[^"'>]|"[^"]*"|'[^']*')*)>/;
 const RE_TAG_ATTR = /([A-Za-z_:][A-Za-z0-9:._-]*)\s*=\s*("([^"]*)"|'([^']*)')/g;
 const RE_MD_FORMATTING = /[*_~`]/g;
 const RE_LINK_INLINE = /\[([^\]]*)\]\([^)]+\)/g;
@@ -474,7 +475,7 @@ const detectFrontmatter = (lines: string[], result: ParseResult): number => {
       const raw = lines.slice(1, idx).join("\n");
       if (delimiter === "---") {
         try {
-          parseToml(raw);
+          parseToml(raw.replace(/\r\n/g, "\n").replace(/\r$/, ""));
           format = "toml";
         } catch {
           format = "yaml";
@@ -494,6 +495,17 @@ const detectFrontmatter = (lines: string[], result: ParseResult): number => {
 };
 
 const extractFrontmatterTitle = (raw: string, format: FrontmatterBlock["format"]): string => {
+  const normalized = raw.replace(/\r\n/g, "\n").replace(/\r$/, "");
+  try {
+    const data = format === "toml" ? parseToml(normalized) : parseYaml(normalized);
+    for (const key of ["title", "name"]) {
+      const value = data[key];
+      if (typeof value === "string" && value) return value;
+    }
+    return "";
+  } catch {
+    // Retain the best-effort summary for malformed section headers.
+  }
   for (const line of raw.split("\n")) {
     const stripped = line.trim();
     for (const key of ["title", "name"]) {
@@ -544,17 +556,14 @@ const collectXMLBlocks = (
       continue;
     }
 
-    const startToken = parseXMLStartToken(line, lineNum);
-    if (
-      startToken.ok &&
-      !tokenIsAnchor(startToken.token) &&
-      !tokenIsSelfClosing(startToken.token)
-    ) {
-      stack.push(startToken.token);
-      unclosed[startToken.token.startLine] = startToken.token;
-    }
-
     let searchFrom = 0;
+    while (true) {
+      const { token, ok } = parseXMLStartToken(line.slice(searchFrom), lineNum);
+      if (!ok) break;
+      searchFrom += token.openEndCol;
+      token.openEndCol = searchFrom;
+      if (!tokenIsAnchor(token) && !tokenIsSelfClosing(token)) stack.push(token);
+    }
     while (stack.length > 0) {
       const top = stack[stack.length - 1];
       const [closeStart, found] = findClosingTagStart(line, top.tagName, searchFrom);
@@ -569,7 +578,6 @@ const collectXMLBlocks = (
         openEndCol: top.openEndCol,
         closeStartCol: closeStart,
       });
-      delete unclosed[top.startLine];
       stack.pop();
       searchFrom = closeStart + 1;
     }
@@ -585,6 +593,10 @@ const collectXMLBlocks = (
     return a.startLine - b.startLine;
   });
 
+  const matchedLines = new Set(blocks.map((block) => block.startLine));
+  for (const token of stack) {
+    if (!matchedLines.has(token.startLine)) unclosed[token.startLine] ??= token;
+  }
   return [blocks, unclosed];
 };
 

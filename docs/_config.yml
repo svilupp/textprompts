@@ -2,8 +2,8 @@
 
 # Site settings
 title: TextPrompts
-description: A minimal, zero-dependency prompt loader for Python
-url: "https://svilupp.github.io/textprompts"
+description: Load and format prompt files with optional TOML or YAML metadata in Python
+url: "https://siml.earth"
 baseurl: "/textprompts"
 
 # Theme

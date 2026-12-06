@@ -12,7 +12,7 @@
 
 - Reserved keywords cannot be flag names, variable names, or enum case values: `if`, `else`, `end`, `switch`, `case`, `flags`.
 - `flags` is reserved across the whole API surface.
-- Removals above (`{0}`, `{}`, `skip_validation=`) raise `ParseError` / `TypeError` instead of silently working.
+- The positional placeholders `{0}` and `{}` raise `ParseError` at load time.
 - Migration guide in the Agents skill: `docs/writing-prompts-with-textprompts` (details in `references/migration-from-v1.md`).
 
 ### Added
@@ -34,7 +34,7 @@
 
 - `{0}` positional placeholders.
 - `{}` empty placeholders.
-- `skip_validation=` on `format()`. Validator always runs.
+- The `skip_validation=` option on `format()` was removed. It now behaves like an ordinary template variable. An unused value is ignored, and missing required inputs still raise `FormatError`.
 
 ## [1.6.0] — 2026-03-29
 

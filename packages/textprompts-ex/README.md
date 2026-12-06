@@ -158,7 +158,7 @@ Build the escript:
 ```bash
 mix escript.build
 ./textprompts show prompts/greet.md
-./textprompts validate prompts/*.md --mode strict
+./textprompts validate prompts/greet.md --mode strict
 ./textprompts list prompts --json
 ```
 
@@ -166,8 +166,8 @@ Mix tasks (no escript build):
 
 ```bash
 mix textprompts.show prompts/greet.md
-mix textprompts.list "prompts/**/*.md"
-mix textprompts.validate "prompts/**/*.md"
+mix textprompts.list prompts
+mix textprompts.validate prompts/greet.md
 ```
 
 Global flags: `--mode strict|allow|ignore`, `--json` (requires `:jason`).
@@ -202,7 +202,7 @@ Pre-release gate (matches CI): `make ex-check`.
 
 - HexDocs: <https://hexdocs.pm/textprompts>
 - [CHANGELOG](CHANGELOG.md)
-- Cross-language scope: [`docs/elixir-port-scope.md`](https://github.com/svilupp/textprompts/blob/main/docs/elixir-port-scope.md)
+- [Cross-language compatibility and shared fixtures](#cross-language-compatibility)
 
 ## License
 

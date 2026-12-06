@@ -12,11 +12,11 @@ Both TOML and YAML are supported automatically — the parser tries TOML first a
 
 ```
 ---
-title = "Required: Human-readable name"
-version = "Optional: Semantic version"
-author = "Optional: Author name"
-created = "Optional: Creation date (YYYY-MM-DD)"
-description = "Optional: Description"
+title = "Product support"
+version = "1.0.0"
+author = "Support team"
+created = "2024-01-15"
+description = "Respond to product questions"
 ---
 Your prompt content goes here.
 You can use {variables} for string formatting.
@@ -26,11 +26,11 @@ You can use {variables} for string formatting.
 
 ```
 ---
-title: Required - Human-readable name
+title: Product support
 version: "1.0.0"
-author: Optional - Author name
+author: Support team
 created: 2024-01-15
-description: Optional - Description
+description: Respond to product questions
 ---
 Your prompt content goes here.
 You can use {variables} for string formatting.
@@ -38,16 +38,15 @@ You can use {variables} for string formatting.
 
 ## Metadata Fields
 
-### Required Fields
+The metadata mode determines which fields a prompt must supply.
 
-- `title`: Human-readable name for the prompt
+| Mode | Header requirements |
+| --- | --- |
+| `allow` (default) | The header and all its fields are optional. File loading uses the filename stem as a fallback title. |
+| `strict` | Supply a header with nonempty `title`, `version` and `description` fields. |
+| `ignore` | The loader treats the entire file, including delimiters, as prompt text. |
 
-### Optional Fields
-
-- `version`: Semantic version string (e.g., "1.0.0")
-- `author`: Author name
-- `created`: Creation date in YYYY-MM-DD format
-- `description`: Description of the prompt's purpose
+Use `author` for the author’s name and `created` for an ISO date such as `2024-01-15`. Both fields are optional. A version is a string label. Semantic versions such as `1.0.0` are a convention.
 
 ## Examples
 
@@ -140,11 +139,14 @@ Alternatively, you can use YAML syntax:
 - Comments allowed: `# This is a comment`
 - Quote strings with special characters: `description: "Has: colons"`
 
-**Important YAML notes:**
-- Nested objects are not supported (use flat key-value pairs only)
-- Unquoted numbers are automatically converted to strings (e.g., `version: 1.0` becomes `"1.0"`)
-- YAML boolean values (`yes`, `no`, `true`, `false`) are converted to strings
-- For version numbers, always quote: `version: "1.0.0"`
+Custom metadata is available in `prompt.meta.extras`. Nested mappings and lists keep their structure, including boolean and numeric values. Quote strings such as version labels when their spelling matters.
+
+```yaml
+version: "1.0"
+settings:
+  tone: warm
+  retries: 2
+```
 
 ### Format Detection
 
@@ -156,8 +158,8 @@ The parser uses a **try TOML first, fallback to YAML** strategy:
 ### Content Body
 
 - Everything after the second `---` is the prompt content
-- Leading/trailing whitespace is preserved
-- Empty lines are preserved
+- The loader normalizes line endings to LF and removes common leading indentation.
+- When a blank separator line follows the closing delimiter, the loader consumes that line. Other body line breaks and trailing whitespace on nonblank lines are preserved.
 - Use `{variable}` for string formatting placeholders
 - Use `{{` and `}}` to write literal braces — `{{name}}` renders as the literal text `{name}` (matches Python's `str.format`)
 
@@ -189,7 +191,7 @@ title = "Empty Prompt"
 ---
 ```
 
-This will raise: `ValueError: Prompt body is empty`
+Loading this file raises `ParseError` with code `E_EMPTY_PROMPT`.
 
 ### Saving with Format Choice
 
@@ -236,13 +238,7 @@ Content here
 
 ## Validation
 
-TextPrompts validates:
-- TOML or YAML syntax in frontmatter
-- Required fields (title when metadata is present)
-- Flat structure (nested YAML objects are rejected)
-- Version format (if provided)
-- Non-empty content body
-- UTF-8 encoding
+When reading metadata, TextPrompts validates header syntax and requires a mapping. Strict mode also checks the required fields and flag declarations. The loader expects a nonempty prompt body and UTF-8 file contents.
 
 ## File Extensions
 

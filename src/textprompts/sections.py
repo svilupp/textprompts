@@ -4,6 +4,8 @@ import re
 import tomllib
 from dataclasses import dataclass, field
 
+import yaml  # type: ignore[import-untyped]
+
 SECTION_KIND_MARKDOWN = "markdown"
 SECTION_KIND_PREAMBLE = "preamble"
 SECTION_KIND_XML = "xml"
@@ -97,7 +99,9 @@ class _FenceState:
 _RE_HEADING = re.compile(r"^\s{0,3}(#{1,6})[ \t]+(.+?)\s*$")
 _RE_ATTR_ID = re.compile(r"\s+\{#([a-zA-Z0-9._-]+)\}\s*$")
 _RE_XML_COMMENT = re.compile(r"^\s*<!--\s*@id:([a-zA-Z0-9._-]+)\s*-->\s*$")
-_RE_OPEN_TAG = re.compile(r"^\s*<([A-Za-z][A-Za-z0-9:._-]*)([^>]*)>")
+_RE_OPEN_TAG = re.compile(
+    r"^\s*<([A-Za-z][A-Za-z0-9:._-]*)((?:[^\"'>]|\"[^\"]*\"|'[^']*')*)>"
+)
 _RE_TAG_ATTR = re.compile(
     r"([A-Za-z_:][A-Za-z0-9:._-]*)\s*=\s*(\"([^\"]*)\"|'([^']*)')"
 )
@@ -425,7 +429,7 @@ def _detect_frontmatter(lines: list[str], result: ParseResult) -> int:
             raw = "\n".join(lines[1:idx])
             if delimiter == "---":
                 try:
-                    tomllib.loads(raw)
+                    tomllib.loads(raw.replace("\r\n", "\n").removesuffix("\r"))
                     format_name = "toml"
                 except tomllib.TOMLDecodeError:
                     format_name = "yaml"
@@ -441,6 +445,23 @@ def _detect_frontmatter(lines: list[str], result: ParseResult) -> int:
 
 
 def _extract_frontmatter_title(raw: str, format_name: str) -> str:
+    # Section headers are best effort: retain raw bytes and tolerate malformed
+    # metadata, but use the parsed top-level mapping whenever it is valid.
+    normalized = raw.replace("\r\n", "\n").removesuffix("\r")
+    try:
+        data = (
+            tomllib.loads(normalized)
+            if format_name == "toml"
+            else yaml.safe_load(normalized)
+        )
+        if isinstance(data, dict):
+            for key in ("title", "name"):
+                value = data.get(key)
+                if isinstance(value, str) and value:
+                    return value
+            return ""
+    except (tomllib.TOMLDecodeError, yaml.YAMLError):
+        pass
     for line in raw.split("\n"):
         stripped = line.strip()
         for key in ("title", "name"):
@@ -474,12 +495,15 @@ def _collect_xml_blocks(
         if _parse_standalone_anchor_tag(line)[1] or _extract_xml_comment_anchor(line):
             continue
 
-        token, ok = _parse_xml_start_token(line, line_num)
-        if ok and not _token_is_anchor(token) and not _token_is_self_closing(token):
-            stack.append(token)
-            unclosed[token.start_line] = token
-
         search_from = 0
+        while True:
+            token, ok = _parse_xml_start_token(line[search_from:], line_num)
+            if not ok:
+                break
+            search_from += token.open_end_col
+            token.open_end_col = search_from
+            if not _token_is_anchor(token) and not _token_is_self_closing(token):
+                stack.append(token)
         while stack:
             top = stack[-1]
             close_start, found = _find_closing_tag_start(
@@ -497,13 +521,16 @@ def _collect_xml_blocks(
                     close_start_col=close_start,
                 )
             )
-            unclosed.pop(top.start_line, None)
             stack.pop()
             search_from = close_start + 1
 
     blocks.sort(
         key=lambda block: (block.start_line, -block.end_line, block.open_end_col)
     )
+    matched_lines = {block.start_line for block in blocks}
+    for token in stack:
+        if token.start_line not in matched_lines:
+            unclosed.setdefault(token.start_line, token)
     return blocks, unclosed
 
 

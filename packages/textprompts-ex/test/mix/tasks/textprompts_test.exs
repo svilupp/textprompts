@@ -27,4 +27,25 @@ defmodule Mix.Tasks.TextpromptsTest do
     assert function_exported?(ValidateTask, :run, 1)
     assert ValidateTask.__info__(:attributes)[:shortdoc]
   end
+
+  @tag :tmp_dir
+  test "fresh Mix processes emit a single JSON document", %{tmp_dir: dir} do
+    file = Path.join(dir, "prompt.md")
+    File.write!(file, "Hello")
+
+    for {task, target, shape} <- [{"show", file, :object}, {"list", dir, :array}] do
+      # Reuse the parent's compiled project while starting a fresh VM.
+      {stdout, 0} =
+        System.cmd("mix", ["textprompts." <> task, target, "--json"],
+          env: [{"MIX_ENV", Atom.to_string(Mix.env())}]
+        )
+
+      value = Jason.decode!(stdout)
+
+      case shape do
+        :object -> assert value["prompt"] == "Hello"
+        :array -> assert [%{"path" => ^file, "ok" => true}] = value
+      end
+    end
+  end
 end

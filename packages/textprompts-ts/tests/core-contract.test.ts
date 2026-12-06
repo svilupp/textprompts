@@ -132,6 +132,7 @@ describe("core purity", () => {
     const allowlist = new Set([
       resolve(srcDir, "core.ts"),
       resolve(srcDir, "config.ts"),
+      resolve(srcDir, "shared-runtime.ts"),
       resolve(srcDir, "errors.ts"),
       resolve(srcDir, "frontmatter-schema.ts"),
       resolve(srcDir, "flag-provenance.ts"),

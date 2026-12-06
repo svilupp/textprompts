@@ -1,3 +1,4 @@
+import { shareRuntime } from "./shared-runtime";
 /** Private per-prompt inference provenance; never serialized as metadata. */
 import type { FlagDecl } from "./frontmatter-schema";
 import type { Prompt, PromptMeta } from "./models";
@@ -8,7 +9,10 @@ type InferredFlag = {
   values?: string[];
 };
 
-const inferredFlags = new WeakMap<Prompt, Map<string, InferredFlag>>();
+const inferredFlags = shareRuntime(
+  "inferredFlags",
+  () => new WeakMap<Prompt, Map<string, InferredFlag>>(),
+);
 
 export const recordInferredFlags = (
   prompt: Prompt,

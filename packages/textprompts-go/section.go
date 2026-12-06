@@ -115,7 +115,7 @@ var (
 	reHeading      = regexp.MustCompile(`^\s{0,3}(#{1,6})[ \t]+(.+?)\s*$`)
 	reAttrID       = regexp.MustCompile(`\s+\{#([a-zA-Z0-9._-]+)\}\s*$`)
 	reXMLComment   = regexp.MustCompile(`^\s*<!--\s*@id:([a-zA-Z0-9._-]+)\s*-->\s*$`)
-	reOpenTag      = regexp.MustCompile(`^\s*<([A-Za-z][A-Za-z0-9:._-]*)([^>]*)>`)
+	reOpenTag      = regexp.MustCompile(`^\s*<([A-Za-z][A-Za-z0-9:._-]*)((?:[^"'>]|"[^"]*"|'[^']*')*)>`)
 	reTagAttr      = regexp.MustCompile(`([A-Za-z_:][A-Za-z0-9:._-]*)\s*=\s*("([^"]*)"|'([^']*)')`)
 	reMarkdownLink = regexp.MustCompile(`\[([^\]]*)\]\(([^)]+)\)`)
 	reMDFormatting = regexp.MustCompile(`[*_~` + "`" + `]`)
@@ -517,7 +517,7 @@ func detectFrontmatter(lines []string, result *ParseResult) int {
 		if strings.TrimSpace(lines[i]) == delim {
 			raw := strings.Join(lines[1:i], "\n")
 			if delim == FrontmatterDelimiter {
-				if _, err := parseTOMLHeader(raw); err == nil {
+				if _, err := parseTOMLHeader(strings.TrimSuffix(strings.ReplaceAll(raw, "\r\n", "\n"), "\r")); err == nil {
 					format = frontmatterTOML
 				}
 			}
@@ -537,6 +537,24 @@ func detectFrontmatter(lines []string, result *ParseResult) int {
 }
 
 func extractFrontmatterTitle(raw, format string) string {
+	normalized := strings.TrimSuffix(strings.ReplaceAll(raw, "\r\n", "\n"), "\r")
+	var data map[string]interface{}
+	var err error
+	if format == frontmatterTOML {
+		data, err = parseTOMLHeader(normalized)
+	} else {
+		data, err = parseYAMLHeader(normalized)
+	}
+	if err == nil {
+		for _, key := range []string{"title", "name"} {
+			if value, ok := data[key].(string); ok && value != "" {
+				return value
+			}
+		}
+
+		return ""
+	}
+	// Malformed section headers remain best-effort and keep their raw bytes.
 	for _, line := range strings.Split(raw, "\n") {
 		line = strings.TrimSpace(line)
 		for _, key := range []string{"title", "name"} {
@@ -578,12 +596,18 @@ func collectXMLBlocks(lines []string, bodyStartLine int) (blocks []xmlBlock, unc
 			continue
 		}
 
-		if token, ok := parseXMLStartToken(line, lineNum); ok && !tokenIsAnchor(token) && !tokenIsSelfClosing(token) {
-			stack = append(stack, token)
-			unclosed[token.startLine] = token
-		}
-
 		searchFrom := 0
+		for {
+			token, ok := parseXMLStartToken(line[searchFrom:], lineNum)
+			if !ok {
+				break
+			}
+			searchFrom += token.openEndCol
+			token.openEndCol = searchFrom
+			if !tokenIsAnchor(token) && !tokenIsSelfClosing(token) {
+				stack = append(stack, token)
+			}
+		}
 		for len(stack) > 0 {
 			top := stack[len(stack)-1]
 			closeStart, ok := findClosingTagStart(line, top.tagName, searchFrom)
@@ -598,7 +622,6 @@ func collectXMLBlocks(lines []string, bodyStartLine int) (blocks []xmlBlock, unc
 				openEndCol:    top.openEndCol,
 				closeStartCol: closeStart,
 			})
-			delete(unclosed, top.startLine)
 			stack = stack[:len(stack)-1]
 			searchFrom = closeStart + 1
 		}
@@ -617,6 +640,16 @@ func collectXMLBlocks(lines []string, bodyStartLine int) (blocks []xmlBlock, unc
 			return left.openEndCol < right.openEndCol
 		}
 	})
+
+	matchedLines := make(map[int]bool, len(blocks))
+	for _, block := range blocks {
+		matchedLines[block.startLine] = true
+	}
+	for _, token := range stack {
+		if _, exists := unclosed[token.startLine]; !exists && !matchedLines[token.startLine] {
+			unclosed[token.startLine] = token
+		}
+	}
 
 	return blocks, unclosed
 }

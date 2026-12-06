@@ -77,6 +77,29 @@ defmodule TextPrompts.SectionsTest do
       assert {"B", true} = Sections.get_section_text(text, "child")
     end
 
+    test "compact nested XML retains each body's boundaries" do
+      leaf = "<section id='leaf'>café</section>"
+      inner = "<section id='inner'>#{leaf}</section>"
+      doc = "<section id='outer'>#{inner} keep</section>"
+      assert Sections.get_section_text(doc, "outer") == {inner <> " keep", true}
+      assert Sections.get_section_text(doc, "inner") == {leaf, true}
+      assert Sections.get_section_text(doc, "leaf") == {"café", true}
+    end
+
+    test "quoted greater-than signs stay inside XML attributes" do
+      body = "café\nlast"
+
+      for attrs <- [
+            ~s(title="b > a" id="note_id"),
+            ~s(id="note_id" title="b > a"),
+            "title='b > a' id='note_id'",
+            ~s(title="b > a </note>" id="note_id")
+          ] do
+        assert {^body, true} =
+                 Sections.get_section_text("<note #{attrs}>#{body}</note>", "note_id")
+      end
+    end
+
     test "nested inline XML preserves the parent's final instruction" do
       for tag <- ["section", "note"] do
         child = ~s(<#{tag} id="inner">middle</#{tag}>)

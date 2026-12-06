@@ -354,7 +354,7 @@ response = query_engine.query("What are the main benefits?")
 ```python
 import streamlit as st
 from pathlib import Path
-from textprompts import load_prompt, PromptString
+from textprompts import FormatError, load_prompt
 
 # Load available prompts
 prompt_dict = {}
@@ -397,7 +397,7 @@ if selected_prompt:
             result = prompt.prompt.format(**values)
             st.subheader("Result")
             st.text_area("Generated prompt:", result, height=200)
-        except ValueError as e:
+        except FormatError as e:
             st.error(f"Error: {e}")
 ```
 
@@ -409,7 +409,7 @@ if selected_prompt:
 from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from textprompts import load_prompt, TextPromptsError
+from textprompts import FormatError, load_prompt, TextPromptsError
 from typing import Dict, Optional
 
 app = FastAPI()
@@ -441,7 +441,7 @@ async def format_prompt(request: FormatRequest):
     try:
         result = prompt.prompt.format(**request.variables)
         return {"result": result}
-    except ValueError as e:
+    except FormatError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
 @app.get("/prompts")
