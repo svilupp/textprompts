@@ -1,3 +1,4 @@
+import { shareRuntime } from "./shared-runtime";
 import type { MetadataMode } from "./config";
 import type { FlagDecl, VarDecl } from "./frontmatter-schema";
 import { PromptString } from "./prompt-string";
@@ -66,7 +67,17 @@ const normalizeMeta = (input: PromptMetaInput | null): PromptMeta => {
   };
 };
 
-export class Prompt {
+type PathLoader = (path: string, options?: PromptLoadOptions) => Promise<Prompt>;
+const pathLoader = shareRuntime("pathLoader", () => ({
+  current: undefined as PathLoader | undefined,
+}));
+
+// The Node entry binds its local loader so downstream bundles keep their runtime.
+export const bindPathLoader = (loader: PathLoader): void => {
+  pathLoader.current = loader;
+};
+
+class Prompt {
   readonly path: string;
   readonly meta: PromptMeta;
   readonly prompt: PromptString;
@@ -81,7 +92,9 @@ export class Prompt {
   }
 
   static async fromPath(path: string, options?: PromptLoadOptions): Promise<Prompt> {
-    // Dynamic import kept opaque so bundlers don't inline node:fs into core.
+    if (pathLoader.current) return pathLoader.current(path, options ?? {});
+    // Core-only callers use a package self-reference, stable after relocation.
+    // Keep it opaque so browser bundlers do not inline the Node entry.
     const mod =
       typeof __TEXTPROMPTS_NODE_ENTRY__ === "string" ? __TEXTPROMPTS_NODE_ENTRY__ : "./loaders";
     const { loadPrompt } = await import(/* @vite-ignore */ mod);
@@ -119,3 +132,7 @@ export class Prompt {
     return this.prompt.format(inputs);
   }
 }
+
+const SharedPrompt = shareRuntime("Prompt", () => Prompt);
+type SharedPrompt = Prompt;
+export { SharedPrompt as Prompt };

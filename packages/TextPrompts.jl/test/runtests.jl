@@ -790,6 +790,15 @@ const FIXTURES_DIR = joinpath(@__DIR__, "fixtures")
                 @test String(loaded) == String(original)
             end
 
+            @testset "YAML escapes control characters" begin
+                value = "a\b\f\x7f\u0085\u2028b"
+                original = Prompt("input.txt", PromptMeta(extras=Dict("label" => value)), "Body")
+                path = joinpath(tmpdir, "control-characters.yaml")
+                save_prompt(path, original; format=:yaml)
+                @test !any(c -> c in ['\b', '\f', '\x7f', '\u0085', '\u2028'], read(path, String))
+                @test load_prompt(path; meta=:allow).meta.extras["label"] == value
+            end
+
             @testset "YAML strings retain scalar types" begin
                 strings = ["0123", "123", "1.5", "1e3", ".inf", ".NaN", "TRUE", "~",
                            "2024-06-15", "12:34:56", "-4", "0x10", "", "plain", "a\tb"]

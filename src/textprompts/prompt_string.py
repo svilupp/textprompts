@@ -14,6 +14,8 @@ from typing import TYPE_CHECKING, Any, Union
 from pydantic import GetCoreSchemaHandler
 from pydantic_core import core_schema
 
+from .config import MetadataMode
+
 if TYPE_CHECKING:  # pragma: no cover
     from .models import FlagDecl, PromptMeta
     from .syntax.ast import Node
@@ -25,6 +27,7 @@ class PromptString(str):
     _ast_cache: Union[tuple["Node", ...], None]
     _validation_meta: Union["PromptMeta", None]
 
+    _metadata_mode: Union[MetadataMode, None]
     _live_meta: Union["PromptMeta", None]
     _inferred_flags: dict[str, tuple["FlagDecl", dict[str, Any]]]
 
@@ -36,6 +39,7 @@ class PromptString(str):
         # construction, matching how ``str.format`` behaves.
         instance._ast_cache = None
         instance._validation_meta = None
+        instance._metadata_mode = None
         instance._live_meta = None
         instance._inferred_flags = {}
         return instance
@@ -74,6 +78,7 @@ class PromptString(str):
                 "Use named placeholders (e.g. s.format(name=...))."
             )
         from .models import PromptMeta, _authored_meta
+        from .reconcile import reconcile
         from .syntax.renderer import render
         from .syntax.validator import validate_inputs
 
@@ -83,6 +88,8 @@ class PromptString(str):
         )
         if self._live_meta is not None:
             meta = _authored_meta(self._live_meta, self._inferred_flags)
+        if self._metadata_mode is not None:
+            reconcile(ast, meta.flags, meta.variables, self._metadata_mode)
         validate_inputs(meta, ast, variables, flags)
         return render(ast, variables, flags)
 

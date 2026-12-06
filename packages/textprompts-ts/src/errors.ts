@@ -1,32 +1,33 @@
-export class TextPromptsError extends Error {
+import { shareRuntime } from "./shared-runtime";
+class TextPromptsError extends Error {
   constructor(message: string) {
     super(message);
     this.name = "TextPromptsError";
   }
 }
 
-export class FileMissingError extends TextPromptsError {
+class FileMissingError extends TextPromptsError {
   constructor(path: string) {
     super(`File not found: ${path}`);
     this.name = "FileMissingError";
   }
 }
 
-export class MissingMetadataError extends TextPromptsError {
+class MissingMetadataError extends TextPromptsError {
   constructor(message = "Metadata is required but missing") {
     super(message);
     this.name = "MissingMetadataError";
   }
 }
 
-export class InvalidMetadataError extends TextPromptsError {
+class InvalidMetadataError extends TextPromptsError {
   constructor(message: string) {
     super(message);
     this.name = "InvalidMetadataError";
   }
 }
 
-export class MalformedHeaderError extends TextPromptsError {
+class MalformedHeaderError extends TextPromptsError {
   constructor(message: string) {
     super(message);
     this.name = "MalformedHeaderError";
@@ -54,7 +55,7 @@ export interface ParseErrorOptions {
  * and identifier-validity problems in the prompt body. Frontmatter errors use
  * a different class (added in Phase 2).
  */
-export class ParseError extends TextPromptsError {
+class ParseError extends TextPromptsError {
   readonly code?: string;
   readonly path?: string;
   readonly line?: number;
@@ -107,7 +108,7 @@ export interface FrontmatterErrorOptions {
  * invalid `[flags.*]` / `[variables.*]` declarations. Carries a stable `code`
  * plus optional `path`/`line`/`column` context.
  */
-export class FrontmatterError extends TextPromptsError {
+class FrontmatterError extends TextPromptsError {
   readonly code?: FrontmatterErrorCode;
   readonly path?: string;
   readonly line?: number;
@@ -167,7 +168,7 @@ export interface FormatErrorOptions {
  * wrong type, or use a reserved keyword as their key. See SPEC §5.5–§5.7 and
  * §7.4.
  */
-export class FormatError extends TextPromptsError {
+class FormatError extends TextPromptsError {
   readonly code?: FormatErrorCode;
   readonly path?: string;
   readonly line?: number;
@@ -221,7 +222,7 @@ export interface SemanticErrorOptions {
  * usage disagree, or when the body uses a name in two incompatible roles.
  * Class declared in Phase 3; wired into the loader in Phase 4.
  */
-export class SemanticError extends TextPromptsError {
+class SemanticError extends TextPromptsError {
   readonly code?: SemanticErrorCode;
   readonly path?: string;
   readonly line?: number;
@@ -236,3 +237,39 @@ export class SemanticError extends TextPromptsError {
     if (options.column !== undefined) this.column = options.column;
   }
 }
+
+const SharedTextPromptsError = shareRuntime("TextPromptsError", () => TextPromptsError);
+type SharedTextPromptsError = TextPromptsError;
+export { SharedTextPromptsError as TextPromptsError };
+
+const SharedFileMissingError = shareRuntime("FileMissingError", () => FileMissingError);
+type SharedFileMissingError = FileMissingError;
+export { SharedFileMissingError as FileMissingError };
+
+const SharedMissingMetadataError = shareRuntime("MissingMetadataError", () => MissingMetadataError);
+type SharedMissingMetadataError = MissingMetadataError;
+export { SharedMissingMetadataError as MissingMetadataError };
+
+const SharedInvalidMetadataError = shareRuntime("InvalidMetadataError", () => InvalidMetadataError);
+type SharedInvalidMetadataError = InvalidMetadataError;
+export { SharedInvalidMetadataError as InvalidMetadataError };
+
+const SharedMalformedHeaderError = shareRuntime("MalformedHeaderError", () => MalformedHeaderError);
+type SharedMalformedHeaderError = MalformedHeaderError;
+export { SharedMalformedHeaderError as MalformedHeaderError };
+
+const SharedParseError = shareRuntime("ParseError", () => ParseError);
+type SharedParseError = ParseError;
+export { SharedParseError as ParseError };
+
+const SharedFrontmatterError = shareRuntime("FrontmatterError", () => FrontmatterError);
+type SharedFrontmatterError = FrontmatterError;
+export { SharedFrontmatterError as FrontmatterError };
+
+const SharedFormatError = shareRuntime("FormatError", () => FormatError);
+type SharedFormatError = FormatError;
+export { SharedFormatError as FormatError };
+
+const SharedSemanticError = shareRuntime("SemanticError", () => SemanticError);
+type SharedSemanticError = SemanticError;
+export { SharedSemanticError as SemanticError };

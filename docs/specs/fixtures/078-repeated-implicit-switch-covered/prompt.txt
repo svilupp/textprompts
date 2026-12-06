@@ -1,0 +1,1 @@
+{switch tier}{case free}A{else}X{end}|{switch tier}{case pro}B{else}Y{end}

@@ -1,6 +1,7 @@
+from collections.abc import Mapping
 from datetime import date
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Literal, Union
+from typing import TYPE_CHECKING, Any, Literal, Self, Union
 
 from pydantic import BaseModel, Field, PrivateAttr, field_validator
 
@@ -67,6 +68,7 @@ class Prompt(BaseModel):
     # cache is empty (e.g. when a Prompt is built manually via the constructor).
     _ast: Union[tuple["Node", ...], None] = PrivateAttr(default=None)
     _ast_source: Union[str, None] = PrivateAttr(default=None)
+    _metadata_mode: MetadataMode = PrivateAttr(default=MetadataMode.ALLOW)
     # Loaded declared-only view, retained for internal compatibility. Rendering
     # derives current authored declarations via _effective_meta instead.
     _validation_meta: Union["PromptMeta", None] = PrivateAttr(default=None)
@@ -74,6 +76,34 @@ class Prompt(BaseModel):
     _inferred_flags: dict[str, tuple[FlagDecl, dict[str, Any]]] = PrivateAttr(
         default_factory=dict
     )
+
+    def model_post_init(self, context: Any) -> None:
+        self._bind_body()
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        if name == "prompt" and isinstance(value, str):
+            value = PromptString(value)
+        super().__setattr__(name, value)
+        if name in {"prompt", "meta"}:
+            self._bind_body(isolate=name == "meta")
+
+    def model_copy(
+        self, *, update: Mapping[str, Any] | None = None, deep: bool = False
+    ) -> Self:
+        copied = super().model_copy(update=update, deep=deep)
+        if update and ("prompt" in update or "meta" in update):
+            # Pydantic's trusted updates bypass __setattr__.
+            copied._bind_body(isolate=True)
+        return copied
+
+    def _bind_body(self, *, isolate: bool = False) -> None:
+        """Keep replacements and constructor-created bodies on the same contract."""
+        if isolate:
+            # Shallow copies share the original string until one is rebound.
+            super().__setattr__("prompt", PromptString(self.prompt))
+        self.prompt._live_meta = self.meta or PromptMeta()
+        self.prompt._inferred_flags = self._inferred_flags
+        self.prompt._metadata_mode = self._metadata_mode
 
     @classmethod
     def from_path(
@@ -197,11 +227,19 @@ class Prompt(BaseModel):
                 "Prompt.format() does not accept positional arguments. "
                 "Use named placeholders (e.g. prompt.format(name=...))."
             )
+        from .reconcile import reconcile
         from .syntax.renderer import render
         from .syntax.validator import validate_inputs
 
         meta = self._effective_meta()
         ast = self._get_ast()
+        reconcile(
+            ast,
+            meta.flags,
+            meta.variables,
+            self._metadata_mode,
+            source_path=str(self.path) if self.path is not None else None,
+        )
         validate_inputs(meta, ast, variables, flags)
         return render(ast, variables, flags)
 
