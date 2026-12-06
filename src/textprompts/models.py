@@ -67,12 +67,8 @@ class Prompt(BaseModel):
     # cache is empty (e.g. when a Prompt is built manually via the constructor).
     _ast: Union[tuple["Node", ...], None] = PrivateAttr(default=None)
     _ast_source: Union[str, None] = PrivateAttr(default=None)
-    # Validation snapshot taken before implicit-flag materialization (SPEC §4.5).
-    # ``meta.flags`` is augmented with body-only flag decls for introspection,
-    # but ``format()``'s value-set validation must continue to use the
-    # declared-only view to preserve pre-implicit semantics (e.g. unknown enum
-    # values still flow through the `{else}`-aware implicit-mode check).
-    # Mirrors the TS port's ``cloneMetaForValidation`` in ``parser-core.ts``.
+    # Loaded declared-only view, retained for internal compatibility. Rendering
+    # derives current authored declarations via _effective_meta instead.
     _validation_meta: Union["PromptMeta", None] = PrivateAttr(default=None)
     # Original inferred records and shapes, kept outside public metadata.
     _inferred_flags: dict[str, tuple[FlagDecl, dict[str, Any]]] = PrivateAttr(
@@ -175,6 +171,14 @@ class Prompt(BaseModel):
         self._ast_source = source
         return ast
 
+    def __deepcopy__(self, memo: dict[int, Any] | None = None) -> "Prompt":
+        # Pydantic 2.11 passes None to separate deepcopy calls for public and
+        # private fields. Share one memo so inference records retain identity.
+        return super().__deepcopy__({} if memo is None else memo)
+
+    def _effective_meta(self) -> "PromptMeta":
+        return _authored_meta(self.meta or PromptMeta(), self._inferred_flags)
+
     def format(
         self,
         /,
@@ -196,11 +200,24 @@ class Prompt(BaseModel):
         from .syntax.renderer import render
         from .syntax.validator import validate_inputs
 
-        # Prefer the pre-implicit validation snapshot when available so that
-        # body-only flags do not gain declared value-set checks (SPEC §4.5).
-        meta = self._validation_meta
-        if meta is None:
-            meta = self.meta if self.meta is not None else PromptMeta()
+        meta = self._effective_meta()
         ast = self._get_ast()
         validate_inputs(meta, ast, variables, flags)
         return render(ast, variables, flags)
+
+
+def _authored_meta(
+    meta: PromptMeta, inferred: dict[str, tuple[FlagDecl, dict[str, Any]]]
+) -> PromptMeta:
+    """Use the same live authored declarations for rendering and persistence."""
+    return meta.model_copy(
+        update={
+            "flags": {
+                name: decl
+                for name, decl in meta.flags.items()
+                if name not in inferred
+                or decl is not inferred[name][0]
+                or decl.model_dump() != inferred[name][1]
+            }
+        }
+    )

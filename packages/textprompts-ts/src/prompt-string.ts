@@ -26,6 +26,7 @@ export class PromptString {
   readonly source: string;
   readonly meta: PromptMeta;
   private readonly ast: Node[];
+  private validationMeta?: () => PromptMeta;
 
   constructor(source: string, meta?: PromptMeta, sourcePath?: string) {
     const prepared = prepareSource(source, { dedent: true });
@@ -38,6 +39,10 @@ export class PromptString {
     this.source = prepared;
     this.meta = meta ?? EMPTY_META;
     this.ast = parseBody(tokenize(prepared, sourcePath), sourcePath);
+  }
+
+  bindValidationMeta(provider: () => PromptMeta): void {
+    this.validationMeta = provider;
   }
 
   /**
@@ -60,7 +65,7 @@ export class PromptString {
       // E_BAD_FLAGS_TYPE distinctly.
       flags: (flagsProvided ? flags : undefined) as unknown as Record<string, boolean | string>,
     };
-    validateInputs(this.meta, this.ast, fi);
+    validateInputs(this.validationMeta?.() ?? this.meta, this.ast, fi);
     // After validation: if flags was omitted (and prompt uses no flags),
     // default to an empty object so the renderer can index into it safely.
     if (fi.flags === undefined || fi.flags === null) {
