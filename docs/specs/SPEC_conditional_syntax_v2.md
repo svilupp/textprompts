@@ -948,7 +948,15 @@ observable edits to inferred records (values, description, or extras) are
 authored metadata and must be saved. Inference origin belongs to the original prompt, flag name and record.
 Assigning an inferred record to a new name or another prompt authors a new
 declaration. Private inference provenance must not appear in public metadata
-serialization.
+serialization. Deep copies preserve inference origin within the copied prompt.
+
+The effective authored declarations are live: edits and deletions apply to
+both the prompt formatter and its exposed body formatter immediately, using
+the same declarations that saving writes. A description-only edit to an
+inferred enum record authors that declaration, including its current values;
+unknown enum values then fail with `E_INVALID_FLAG_VALUE` before and after
+save/reload. An unchanged inferred enum with `{else}` continues to accept
+fallback inputs; copying or saving it must not add a value-set restriction.
 
 Saving must not silently drop declared flags or variables. If a target frontmatter format cannot represent a metadata value safely, the implementation should fail with a clear error rather than write a lossy file.
 
