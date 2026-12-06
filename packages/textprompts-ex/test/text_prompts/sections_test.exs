@@ -77,6 +77,15 @@ defmodule TextPrompts.SectionsTest do
       assert {"B", true} = Sections.get_section_text(text, "child")
     end
 
+    test "compact nested XML retains each body's boundaries" do
+      leaf = "<section id='leaf'>café</section>"
+      inner = "<section id='inner'>#{leaf}</section>"
+      doc = "<section id='outer'>#{inner} keep</section>"
+      assert Sections.get_section_text(doc, "outer") == {inner <> " keep", true}
+      assert Sections.get_section_text(doc, "inner") == {leaf, true}
+      assert Sections.get_section_text(doc, "leaf") == {"café", true}
+    end
+
     test "quoted greater-than signs stay inside XML attributes" do
       body = "café\nlast"
 

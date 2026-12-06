@@ -2244,5 +2244,193 @@
       "frontmatter": null,
       "totalChars": 58
     }
+  },
+  {
+    "name": "compact-xml-same-tag",
+    "document": "<section id='outer'><section id='inner'>café</section> keep</section>",
+    "expected": {
+      "sections": [
+        {
+          "kind": "xml",
+          "tagName": "section",
+          "heading": "Outer",
+          "anchorId": "outer",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 1,
+          "parentIdx": -1,
+          "children": [
+            1
+          ],
+          "charCount": 40,
+          "links": []
+        },
+        {
+          "kind": "xml",
+          "tagName": "section",
+          "heading": "Inner",
+          "anchorId": "inner",
+          "level": 2,
+          "startLine": 1,
+          "endLine": 1,
+          "parentIdx": 0,
+          "children": [],
+          "charCount": 5,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "outer": 0,
+        "inner": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 70
+    }
+  },
+  {
+    "name": "compact-xml-different-tag",
+    "document": "<section id='outer'> <note id='inner'>café</note> keep</section>",
+    "expected": {
+      "sections": [
+        {
+          "kind": "xml",
+          "tagName": "section",
+          "heading": "Outer",
+          "anchorId": "outer",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 1,
+          "parentIdx": -1,
+          "children": [
+            1
+          ],
+          "charCount": 35,
+          "links": []
+        },
+        {
+          "kind": "xml",
+          "tagName": "note",
+          "heading": "Inner",
+          "anchorId": "inner",
+          "level": 2,
+          "startLine": 1,
+          "endLine": 1,
+          "parentIdx": 0,
+          "children": [],
+          "charCount": 5,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "outer": 0,
+        "inner": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 65
+    }
+  },
+  {
+    "name": "compact-xml-multiline",
+    "document": "<section id='outer'><section id='inner'>café</section>\nkeep\n</section>",
+    "expected": {
+      "sections": [
+        {
+          "kind": "xml",
+          "tagName": "section",
+          "heading": "Outer",
+          "anchorId": "outer",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 3,
+          "parentIdx": -1,
+          "children": [
+            1
+          ],
+          "charCount": 41,
+          "links": []
+        },
+        {
+          "kind": "xml",
+          "tagName": "section",
+          "heading": "Inner",
+          "anchorId": "inner",
+          "level": 2,
+          "startLine": 1,
+          "endLine": 1,
+          "parentIdx": 0,
+          "children": [],
+          "charCount": 5,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "outer": 0,
+        "inner": 1
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 71
+    }
+  },
+  {
+    "name": "compact-xml-three-level",
+    "document": "<section id='outer'><section id='inner'><section id='leaf'>café</section></section> keep</section>",
+    "expected": {
+      "sections": [
+        {
+          "kind": "xml",
+          "tagName": "section",
+          "heading": "Outer",
+          "anchorId": "outer",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 1,
+          "parentIdx": -1,
+          "children": [
+            1
+          ],
+          "charCount": 69,
+          "links": []
+        },
+        {
+          "kind": "xml",
+          "tagName": "section",
+          "heading": "Inner",
+          "anchorId": "inner",
+          "level": 2,
+          "startLine": 1,
+          "endLine": 1,
+          "parentIdx": 0,
+          "children": [
+            2
+          ],
+          "charCount": 34,
+          "links": []
+        },
+        {
+          "kind": "xml",
+          "tagName": "section",
+          "heading": "Leaf",
+          "anchorId": "leaf",
+          "level": 3,
+          "startLine": 1,
+          "endLine": 1,
+          "parentIdx": 1,
+          "children": [],
+          "charCount": 5,
+          "links": []
+        }
+      ],
+      "anchors": {
+        "outer": 0,
+        "inner": 1,
+        "leaf": 2
+      },
+      "duplicateAnchors": {},
+      "frontmatter": null,
+      "totalChars": 99
+    }
   }
 ]

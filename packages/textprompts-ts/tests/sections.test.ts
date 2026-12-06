@@ -277,3 +277,13 @@ test("quoted greater-than signs stay inside XML attributes", () => {
     expect(getSectionText("<note " + attrs + ">" + body + "</note>", "note_id")).toBe(body);
   }
 });
+
+
+test("compact nested XML retains each body's boundaries", () => {
+  const leaf = "<section id='leaf'>café</section>";
+  const inner = "<section id='inner'>" + leaf + "</section>";
+  const doc = "<section id='outer'>" + inner + " keep</section>";
+  expect(getSectionText(doc, "outer")).toBe(inner + " keep");
+  expect(getSectionText(doc, "inner")).toBe(leaf);
+  expect(getSectionText(doc, "leaf")).toBe("café");
+});

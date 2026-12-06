@@ -393,6 +393,8 @@ print(anchored_text)  # <a id="intro"></a>\n## Intro...
 print(render_toc(anchored, "prompt.txt"))
 ```
 
+XML sections can nest on separate lines or begin with consecutive opening tags on the same line. Each section has its own anchor and body. Text after a nested closing tag remains in the parent body.
+
 Anchor IDs use a canonical underscore form. For example, `generate_slug("My Section")` returns `my_section`, `id="my-section"` normalizes to `my_section`, and generic XML sections default to the normalized tag name when no explicit `id` is present.
 
 ### `PromptString`

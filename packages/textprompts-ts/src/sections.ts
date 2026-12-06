@@ -544,17 +544,14 @@ const collectXMLBlocks = (
       continue;
     }
 
-    const startToken = parseXMLStartToken(line, lineNum);
-    if (
-      startToken.ok &&
-      !tokenIsAnchor(startToken.token) &&
-      !tokenIsSelfClosing(startToken.token)
-    ) {
-      stack.push(startToken.token);
-      unclosed[startToken.token.startLine] = startToken.token;
+    let searchFrom = 0;
+    while (true) {
+      const { token, ok } = parseXMLStartToken(line.slice(searchFrom), lineNum);
+      if (!ok) break;
+      searchFrom += token.openEndCol;
+      token.openEndCol = searchFrom;
+      if (!tokenIsAnchor(token) && !tokenIsSelfClosing(token)) stack.push(token);
     }
-
-    let searchFrom = startToken.ok ? startToken.token.openEndCol : 0;
     while (stack.length > 0) {
       const top = stack[stack.length - 1];
       const [closeStart, found] = findClosingTagStart(line, top.tagName, searchFrom);
@@ -569,7 +566,6 @@ const collectXMLBlocks = (
         openEndCol: top.openEndCol,
         closeStartCol: closeStart,
       });
-      delete unclosed[top.startLine];
       stack.pop();
       searchFrom = closeStart + 1;
     }
@@ -585,6 +581,10 @@ const collectXMLBlocks = (
     return a.startLine - b.startLine;
   });
 
+  const matchedLines = new Set(blocks.map((block) => block.startLine));
+  for (const token of stack) {
+    if (!matchedLines.has(token.startLine)) unclosed[token.startLine] ??= token;
+  }
   return [blocks, unclosed];
 };
 

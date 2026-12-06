@@ -476,12 +476,15 @@ def _collect_xml_blocks(
         if _parse_standalone_anchor_tag(line)[1] or _extract_xml_comment_anchor(line):
             continue
 
-        token, ok = _parse_xml_start_token(line, line_num)
-        if ok and not _token_is_anchor(token) and not _token_is_self_closing(token):
-            stack.append(token)
-            unclosed[token.start_line] = token
-
-        search_from = token.open_end_col if ok else 0
+        search_from = 0
+        while True:
+            token, ok = _parse_xml_start_token(line[search_from:], line_num)
+            if not ok:
+                break
+            search_from += token.open_end_col
+            token.open_end_col = search_from
+            if not _token_is_anchor(token) and not _token_is_self_closing(token):
+                stack.append(token)
         while stack:
             top = stack[-1]
             close_start, found = _find_closing_tag_start(
@@ -499,13 +502,16 @@ def _collect_xml_blocks(
                     close_start_col=close_start,
                 )
             )
-            unclosed.pop(top.start_line, None)
             stack.pop()
             search_from = close_start + 1
 
     blocks.sort(
         key=lambda block: (block.start_line, -block.end_line, block.open_end_col)
     )
+    matched_lines = {block.start_line for block in blocks}
+    for token in stack:
+        if token.start_line not in matched_lines:
+            unclosed.setdefault(token.start_line, token)
     return blocks, unclosed
 
 
