@@ -30,17 +30,44 @@ const renderNodes = (nodes: ReadonlyArray<Node>, inputs: FormatInputs): string =
   return out;
 };
 
+const objectConstructor = Function.prototype.toString.call(Object);
+
+const isRecord = (value: object): boolean => {
+  const prototype = Object.getPrototypeOf(value);
+  if (prototype === null || prototype === Object.prototype) return true;
+  // A JSON object can come from another realm with its own Object.prototype.
+  const ctor: unknown = Object.getOwnPropertyDescriptor(prototype, "constructor")?.value;
+  return (
+    typeof ctor === "function" &&
+    ctor.prototype === prototype &&
+    Function.prototype.toString.call(ctor) === objectConstructor
+  );
+};
+
+const stringifyValue = (value: unknown, ancestors?: Set<unknown>): string => {
+  if (Array.isArray(value)) {
+    const seen = ancestors ?? new Set<unknown>();
+    // Native array stringification treats a recursive occurrence as empty.
+    if (seen.has(value)) return "";
+    seen.add(value);
+    const rendered = value
+      .map((item) => (item == null ? "" : stringifyValue(item, seen)))
+      .join(",");
+    seen.delete(value);
+    return rendered;
+  }
+  if (value !== null && typeof value === "object" && isRecord(value)) {
+    return "[object Object]";
+  }
+  return String(value);
+};
+
 const renderNode = (node: Node, inputs: FormatInputs): string => {
   switch (node.kind) {
     case "text":
       return node.value;
     case "variable": {
-      // Validation should have caught missing variables already; fall through
-      // to `String(undefined)` only as a defensive default — but in practice
-      // `validateInputs` runs first. SPEC §5.2 pins String(value) spellings
-      // for JSON scalars, arrays and plain objects across ports.
-      const value = inputs.variables[node.name];
-      return String(value);
+      return stringifyValue(inputs.variables[node.name]);
     }
     case "if": {
       const raw = inputs.flags[node.flag];
