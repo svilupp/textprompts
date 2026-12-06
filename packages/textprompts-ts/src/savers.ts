@@ -53,7 +53,7 @@ const isPlainObject = (v: unknown): v is Record<string, unknown> =>
   v !== null &&
   !Array.isArray(v) &&
   !(v instanceof Date) &&
-  Object.getPrototypeOf(v) === Object.prototype;
+  (Object.getPrototypeOf(v) === Object.prototype || Object.getPrototypeOf(v) === null);
 
 // ---------------------------------------------------------------------------
 // TOML serializer for the full v2 meta object.
