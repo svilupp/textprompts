@@ -1,18 +1,12 @@
 # Migrating from v1 to v2
 
-> **Target:** textprompts v2.0. The TypeScript reference implementation ships
-> in `packages/textprompts-ts` (v2.0.0). The Python engine ships once the TS
-> reference and the `docs/specs/fixtures/` conformance corpus stabilize.
-> v1 means the `1.x` line currently published on PyPI / npm; v2 means the
-> major-version release described by
-> [`docs/specs/SPEC_conditional_syntax_v2.md`](../../specs/SPEC_conditional_syntax_v2.md).
+This guide covers [v2 prompt syntax](../../specs/SPEC_conditional_syntax_v2.md). The packages version independently. Python supports this syntax from PyPI release `textprompts 2.0.0`. TypeScript supports it from npm release `textprompts@1.0.0`.
 
 This page is a diff-style reference for moving an existing v1 prompt + caller to v2. Every breaking change called out in SPEC §1.1 has a code-level before/after below. When a v1 pattern hits the v2 parser, the exception you get is documented in [`error-debugging.md`](./error-debugging.md).
 
-## 0. TypeScript caller diffs (v2.0.0)
+## 0. TypeScript caller changes
 
-The TypeScript port is the v2 reference. Every diff below works in
-`textprompts@2.0.0`.
+These examples use the TypeScript reference implementation of v2 syntax.
 
 **Positional → named placeholders + single-object `format`:**
 

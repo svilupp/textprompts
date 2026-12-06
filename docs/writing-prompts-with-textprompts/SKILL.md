@@ -7,7 +7,7 @@ description: Author and edit textprompts prompt files. Use when writing or editi
 
 <!-- {% raw %} -->
 
-> **Status note.** This skill describes the conditional-syntax prompt-file format defined in `docs/specs/SPEC_conditional_syntax_v2.md`. The TypeScript port in `packages/textprompts-ts/` is the reference implementation; the Python engine (`src/textprompts/`) ships once the TS reference and the `docs/specs/fixtures/` corpus stabilize. Each language port versions independently — consult the port's own `CHANGELOG.md` for which release contains the syntax described here. The surface, syntax, and metadata model below are normative — see the SPEC for the full specification. Rule citations such as "(SPEC §5.2)" refer to that document.
+The Python and TypeScript packages implement [v2 prompt syntax](../specs/SPEC_conditional_syntax_v2.md) and run the shared conformance fixtures. Package versions are independent. See the [migration guide](references/migration-from-v1.md) for release numbers.
 
 This skill teaches humans and LLMs how to write `.txt` prompt files in the textprompts format. The format is intentionally minimal: prose with `{name}` holes, optional frontmatter for metadata, and a small conditional syntax (`{if}`, `{switch}`) for feature-flag-style prompt management.
 
