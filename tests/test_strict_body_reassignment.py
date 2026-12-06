@@ -85,3 +85,40 @@ def test_public_constructor_and_string_assignment_bind_the_body():
     assert prompt.prompt.format(flags={"tier": "trial"}) == "NEW OTHER"
     prompt.meta = None
     assert prompt.prompt.format(flags={"tier": "trial"}) == "NEW OTHER"
+
+
+@pytest.mark.parametrize("deep", [False, True])
+@pytest.mark.parametrize("use_update", [False, True])
+def test_copy_with_replaced_metadata_isolates_both_formatters(deep, use_update):
+    original = Prompt.from_string(HEADER + BODY, metadata="strict")
+    edited_meta = original.meta.model_copy(deep=True)
+    edited_meta.flags["tier"].values += ("trial",)
+    if use_update:
+        copied = original.model_copy(update={"meta": edited_meta}, deep=deep)
+    else:
+        copied = original.model_copy(deep=deep)
+        copied.meta = edited_meta
+
+    for target in (original, original.prompt):
+        with pytest.raises(FormatError) as error:
+            target.format(flags={"tier": "trial"})
+        assert error.value.code == "E_INVALID_FLAG_VALUE"
+    for target in (copied, copied.prompt):
+        assert target.format(flags={"tier": "trial"}) == "OTHER"
+
+
+@pytest.mark.parametrize("deep", [False, True])
+@pytest.mark.parametrize("as_prompt_string", [False, True])
+def test_copy_with_replaced_body_binds_both_formatters(deep, as_prompt_string):
+    original = Prompt.from_string(HEADER + BODY, metadata="strict")
+    body = "NEW " + BODY
+    if as_prompt_string:
+        body = PromptString(body)
+    changed = original.model_copy(update={"prompt": body}, deep=deep)
+
+    for target in (changed, changed.prompt):
+        assert target.format(flags={"tier": "free"}) == "NEW FREE"
+        with pytest.raises(FormatError) as error:
+            target.format(flags={"tier": "trial"})
+        assert error.value.code == "E_INVALID_FLAG_VALUE"
+    assert original.prompt.format(flags={"tier": "free"}) == "FREE"

@@ -271,4 +271,6 @@ body raises `E_UNDECLARED_FLAG` at formatting time, just as loading that body
 in strict mode would. Enum case validity and per-switch coverage checks also
 apply. Assignment remains lazy: malformed syntax is reported when formatting.
 The public `Prompt(path=..., meta=..., prompt=...)` constructor binds the same
-validation context using the default allow mode.
+validation context using the default allow mode. Copying with
+`model_copy(update=...)` also binds the copied body's validation context.
+Replacing the copy's metadata preserves the original body's behavior.

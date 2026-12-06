@@ -1,6 +1,7 @@
+from collections.abc import Mapping
 from datetime import date
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Literal, Union
+from typing import TYPE_CHECKING, Any, Literal, Self, Union
 
 from pydantic import BaseModel, Field, PrivateAttr, field_validator
 
@@ -84,10 +85,22 @@ class Prompt(BaseModel):
             value = PromptString(value)
         super().__setattr__(name, value)
         if name in {"prompt", "meta"}:
-            self._bind_body()
+            self._bind_body(isolate=name == "meta")
 
-    def _bind_body(self) -> None:
+    def model_copy(
+        self, *, update: Mapping[str, Any] | None = None, deep: bool = False
+    ) -> Self:
+        copied = super().model_copy(update=update, deep=deep)
+        if update and ("prompt" in update or "meta" in update):
+            # Pydantic's trusted updates bypass __setattr__.
+            copied._bind_body(isolate=True)
+        return copied
+
+    def _bind_body(self, *, isolate: bool = False) -> None:
         """Keep replacements and constructor-created bodies on the same contract."""
+        if isolate:
+            # Shallow copies share the original string until one is rebound.
+            super().__setattr__("prompt", PromptString(self.prompt))
         self.prompt._live_meta = self.meta or PromptMeta()
         self.prompt._inferred_flags = self._inferred_flags
         self.prompt._metadata_mode = self._metadata_mode
