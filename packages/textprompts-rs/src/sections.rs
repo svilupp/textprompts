@@ -814,7 +814,6 @@ fn collect_xml_blocks(
     body_start: usize,
 ) -> (Vec<XmlBlock>, IndexMap<usize, XmlStart>) {
     let mut blocks = Vec::new();
-    let mut unclosed = IndexMap::new();
     let mut stack: Vec<XmlStart> = Vec::new();
     let mut fence = Fence::default();
     for line_num in body_start..=lines.len() {
@@ -825,22 +824,19 @@ fn collect_xml_blocks(
         if standalone_anchor(line).is_some() || comment_anchor(line).is_some() {
             continue;
         }
-        let token = xml_start(line, line_num);
-        let mut search_from = token.as_ref().map_or(0, |token| token.open_end_col);
-        if let Some(token) =
-            token.filter(|token| !token.tag_name.eq_ignore_ascii_case("a") && !token.self_closing)
-        {
-            // Match inline and multiline elements through the same stack so an
-            // inner close cannot also close a same-name outer element.
-            unclosed.insert(line_num, token.clone());
-            stack.push(token);
+        let mut search_from = 0;
+        while let Some(mut token) = xml_start(&line[search_from..], line_num) {
+            search_from += token.open_end_col;
+            token.open_end_col = search_from;
+            if !token.tag_name.eq_ignore_ascii_case("a") && !token.self_closing {
+                stack.push(token);
+            }
         }
         while let Some(top) = stack.last() {
             let Some(close) = closing_tag(line, &top.tag_name, search_from) else {
                 break;
             };
             let top = stack.pop().unwrap();
-            unclosed.shift_remove(&top.start_line);
             blocks.push(XmlBlock {
                 token: top,
                 end_line: line_num,
@@ -856,6 +852,13 @@ fn collect_xml_blocks(
             block.token.open_end_col,
         )
     });
+    let matched_lines: HashSet<_> = blocks.iter().map(|block| block.token.start_line).collect();
+    let mut unclosed = IndexMap::new();
+    for token in stack {
+        if !matched_lines.contains(&token.start_line) {
+            unclosed.entry(token.start_line).or_insert(token);
+        }
+    }
     (blocks, unclosed)
 }
 
@@ -1326,6 +1329,25 @@ mod tests {
             assert_eq!(doc.sections()[0].char_count, body.len());
             assert_eq!(doc.get_section_text("note_id").as_deref(), Some(body));
         }
+    }
+
+    #[test]
+    fn compact_nested_sections_keep_both_bodies_and_anchors() {
+        let leaf = "<section id='leaf'>café</section>";
+        let inner = format!("<section id='inner'>{leaf}</section>");
+        let outer = format!("{inner} keep");
+        let source = format!("<section id='outer'>{outer}</section>");
+        let doc = parse_sections(&source);
+        assert_eq!(doc.anchors().len(), 3);
+        assert_eq!(
+            doc.get_section_text("outer").as_deref(),
+            Some(outer.as_str())
+        );
+        assert_eq!(doc.get_section_text("inner").as_deref(), Some(leaf));
+        assert_eq!(doc.get_section_text("leaf").as_deref(), Some("café"));
+        assert_eq!(doc.sections()[0].children, [1]);
+        assert_eq!(doc.sections()[1].children, [2]);
+        assert_eq!(doc.sections()[2].char_count, "café".len());
     }
 
     #[test]
